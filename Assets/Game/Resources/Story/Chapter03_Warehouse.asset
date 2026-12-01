@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17542f8a694019641b607fa1806a66e9, type: 3}
+  m_Name: Chapter03_Warehouse
+  m_EditorClassIdentifier: 
+  chapterId: Chapter03_Warehouse
+  title: "\u7B2C\u4E09\u7AE0 \xB7 \u9E3F\u95E8\u5BB4"
+  location: "\u9E3F\u95E8\u5BB4\u4ED3\u5E93 \xB7 \u96E8\u591C"
+  objective: "\u505A\u51FA\u6700\u540E\u7684\u9009\u62E9\u3002"
+  startNodeId: start
+  nodes:
+  - id: start
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u65C1\u767D"
+      text: "\u9E3F\u95E8\u5BB4\u3002\u957F\u684C\u3002\u4E09\u79CD\u89C4\u77E9\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    - speaker: "\u5468\u4F2F"
+      text: "\u6C5F\u6E56\uFF0C\u672C\u5C31\u662F\u4EBA\u8D70\u8336\u51C9\u3002"
+      portrait: {fileID: 21300000, guid: 990c64ac93acca948abd3354036c7489, type: 3}
+      portraitRight: 1
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u8BC1\u636E\u9F50\u4E86\uFF0C\u53EA\u5DEE\u4F60\u7684\u9009\u62E9\u3002"
+      portrait: {fileID: 21300000, guid: 9b86d5e68d281a04593336f451ad5554, type: 3}
+      portraitRight: 1
+    choices:
+    - text: "\u628A\u5DE6\u8F6E\u4EA4\u7ED9\u6881\u8B66\u5B98\u3002"
+      nextNodeId: final
+      trustDelta: 0
+      submitEvidenceIds: []
+      submitRevolver: 1
+      setFlag: 
+      requiresB2: 0
+    - text: "\u628A\u5DE6\u8F6E\u7559\u5728\u8EAB\u4E0A\u3002"
+      nextNodeId: final
+      trustDelta: 0
+      submitEvidenceIds: []
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    nextNodeId: 
+    returnToExploration: 0
+  - id: final
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u65C1\u767D"
+      text: "\u4E09\u4E2A\u4EBA\u3002\u4E09\u79CD\u89C4\u77E9\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u8FD9\u4E00\u6B21\uFF0C\u6211\u9009\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
+    choices:
+    - text: "\u4EA4\u51FA\u8BC1\u636E\uFF0C\u914D\u5408\u8B66\u65B9\u3002"
+      nextNodeId: 
+      trustDelta: 0
+      submitEvidenceIds:
+      - letter
+      - ledger
+      - tape
+      submitRevolver: 1
+      setFlag: ending_b2
+      requiresB2: 1
+    - text: "\u6263\u4E0B\u6273\u673A\uFF0C\u4EB2\u624B\u4E86\u7ED3\u3002"
+      nextNodeId: 
+      trustDelta: 0
+      submitEvidenceIds: []
+      submitRevolver: 0
+      setFlag: ending_b1
+      requiresB2: 0
+    - text: "\u51FA\u5356\u540C\u4F34\uFF0C\u6295\u9760\u5468\u4F2F\u3002"
+      nextNodeId: 
+      trustDelta: 0
+      submitEvidenceIds: []
+      submitRevolver: 0
+      setFlag: ending_a
+      requiresB2: 0
+    nextNodeId: 
+    returnToExploration: 0

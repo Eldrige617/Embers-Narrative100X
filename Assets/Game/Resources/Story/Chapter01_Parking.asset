@@ -1,0 +1,166 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17542f8a694019641b607fa1806a66e9, type: 3}
+  m_Name: Chapter01_Parking
+  m_EditorClassIdentifier: 
+  chapterId: Chapter01_Parking
+  title: "\u7B2C\u4E00\u7AE0 \xB7 \u6F5C\u4F0F\u4E1C\u5174"
+  location: "\u96E8\u591C\u505C\u8F66\u573A \xB7 23:47"
+  objective: "\u5148\u548C\u9B3C\u54E5\u8C08\u8C08\uFF0C\u518D\u53BB\u4ED3\u5E93\u5916\u5F00\u7BB1\u3002"
+  startNodeId: start
+  nodes:
+  - id: npc_ghost
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: ghost_talked
+    lines:
+    - speaker: "\u9B3C\u54E5"
+      text: "\u8D27\u5728\u4ED3\u5E93\u5916\u7684\u50A8\u7269\u7BB1\u91CC\u3002\u62FF\u4E86\u5C31\u8D70\uFF0C\u522B\u591A\u95EE\u3002"
+      portrait: {fileID: 21300000, guid: f59a54ffde5143f488a4d4db49d4046f, type: 3}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u4F60\u4ECA\u665A\u4E00\u76F4\u5728\u770B\u7801\u5934\u3002"
+      portrait: {fileID: 21300000, guid: 7eccd986bc7dbca45aa480853e34e3c9, type: 3}
+      portraitRight: 1
+    - speaker: "\u9B3C\u54E5"
+      text: "\u5468\u4F2F\u7684\u4EBA\u6765\u4E86\u3002\u522B\u4ECE\u6B63\u95E8\u8D70\u3002"
+      portrait: {fileID: 21300000, guid: f59a54ffde5143f488a4d4db49d4046f, type: 3}
+      portraitRight: 1
+    - speaker: "\u65C1\u767D"
+      text: "\u4ED6\u628A\u5E3D\u6A90\u538B\u5F97\u66F4\u4F4E\uFF0C\u9000\u56DE\u96E8\u91CC\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    choices: []
+    nextNodeId: 
+    returnToExploration: 1
+  - id: start
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u65C1\u767D"
+      text: "\u9B3C\u54E5\u8BF4\u7684\u50A8\u7269\u7BB1\u5C31\u5728\u4ED3\u5E93\u5916\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u5148\u770B\u770B\u91CC\u9762\u6709\u4EC0\u4E48\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
+    choices:
+    - text: "\u6253\u5F00\u50A8\u7269\u7BB1\u3002"
+      nextNodeId: open
+      trustDelta: 0
+      submitEvidenceIds: []
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    - text: "\u5148\u89C2\u5BDF\u56DB\u5468\u3002"
+      nextNodeId: observe
+      trustDelta: 0
+      submitEvidenceIds: []
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    nextNodeId: 
+    returnToExploration: 0
+  - id: observe
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u65C1\u767D"
+      text: "\u96E8\u91CC\u505C\u7740\u4E00\u8F86\u6CA1\u7184\u706B\u7684\u8F66\u3002\u8F66\u7A97\u540E\u6709\u4EBA\u5F71\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u2026\u2026\u6709\u4EBA\u5728\u76EF\u6211\u3002"
+      portrait: {fileID: 21300000, guid: 7eccd986bc7dbca45aa480853e34e3c9, type: 3}
+      portraitRight: 1
+    choices: []
+    nextNodeId: open
+    returnToExploration: 0
+  - id: open
+    enterGrantEvidenceIds:
+    - letter
+    enterTrustDelta: 10
+    enterSetFlag: 
+    lines:
+    - speaker: "\u65C1\u767D"
+      text: "\u50A8\u7269\u7BB1\u91CC\u662F\u4E00\u5C01\u624B\u5199\u5BC6\u4FE1\u3002\u843D\u6B3E\uFF1A\u5468\u4F2F\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u4ED6\u7EC8\u4E8E\u9732\u51FA\u5C3E\u5DF4\u4E86\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u4EC7\u6068\uFF0C\u4E0D\u80FD\u5F53\u4F5C\u8BC1\u636E\u3002"
+      portrait: {fileID: 21300000, guid: 9b86d5e68d281a04593336f451ad5554, type: 3}
+      portraitRight: 1
+    choices:
+    - text: "\u628A\u5BC6\u4FE1\u4EA4\u7ED9\u6881\u8B66\u5B98\u3002"
+      nextNodeId: submit
+      trustDelta: 5
+      submitEvidenceIds:
+      - letter
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    - text: "\u628A\u5BC6\u4FE1\u7559\u5728\u8EAB\u4E0A\u3002"
+      nextNodeId: keep
+      trustDelta: 0
+      submitEvidenceIds: []
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    nextNodeId: 
+    returnToExploration: 0
+  - id: submit
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u5355\u51ED\u4E00\u5C01\u5BC6\u4FE1\uFF0C\u8FD8\u4E0D\u8DB3\u4EE5\u9001\u4ED6\u4E0A\u6CD5\u5EAD\u3002"
+      portrait: {fileID: 21300000, guid: 9b86d5e68d281a04593336f451ad5554, type: 3}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u6211\u77E5\u9053\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
+    choices: []
+    nextNodeId: end
+    returnToExploration: 0
+  - id: keep
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u6C88\u70EC"
+      text: "\u8FD8\u4E0D\u5230\u65F6\u5019\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
+    choices: []
+    nextNodeId: end
+    returnToExploration: 0
+  - id: end
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u65C1\u767D"
+      text: "\u96E8\u66F4\u5927\u4E86\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    choices: []
+    nextNodeId: 
+    returnToExploration: 0

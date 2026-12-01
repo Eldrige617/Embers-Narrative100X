@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6583b4e440d9e784b949fb742969fdb0, type: 3}
+  m_Name: Evidence_Ledger
+  m_EditorClassIdentifier: 
+  id: ledger
+  displayName: "\u8D22\u52A1\u8D26\u672C\u6B8B\u9875"
+  description: "\u5468\u4F2F\u632A\u7528\u5C71\u8054\u8D44\u4EA7\u3001\u6536\u4E70\u5185\u7EBF\u7684\u8D26\u76EE\u6B8B\u9875\u3002"
+  source: "\u7EA2\u59D0\u4EA4\u4ED8"
+  required: 1
+  order: 2

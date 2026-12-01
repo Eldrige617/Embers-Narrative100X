@@ -1,0 +1,1259 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Embers.Core;
+using Embers.Data;
+using Embers.Story;
+using Embers.UI;
+using Embers.World;
+using TMPro;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace Embers.EditorTools
+{
+    /// <summary>
+    /// 一键生成《余烬》的可玩脚手架：数据资产、Prefab、5 个场景、Build Settings。
+    /// 菜单：Embers / 1. Build Scaffold。
+    /// </summary>
+    public static class ScaffoldBuilder
+    {
+        private const string Root = "Assets/Game";
+        private const string Art = Root + "/Art";
+        private const string Data = Root + "/Data";
+        private const string Prefabs = Root + "/Prefabs";
+        private const string Scenes = Root + "/Scenes";
+
+        private static Font font;
+        private static TMP_FontAsset defaultTmpFont;
+
+        [MenuItem("Embers/1. Build Scaffold", priority = 1)]
+        public static void BuildAll()
+        {
+            try
+            {
+                EnsureFolders();
+                ConfigureProject();
+
+                defaultTmpFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+                if (defaultTmpFont == null) throw new Exception("缺少 TMP 默认字体，请先导入 TMP Essential Resources");
+
+                var sprites = ImportArt();
+                var catalog = BuildEvidence();
+                var chapters = BuildChapters(sprites);
+                var gameManagerPrefab = BuildGameManagerPrefab(catalog);
+                var uiPrefab = BuildUIRootPrefab(sprites);
+                var playerPrefab = BuildPlayerPrefab(sprites);
+
+                BuildScenes(uiPrefab, gameManagerPrefab, playerPrefab, sprites);
+                ConfigureBuildSettings();
+
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+                Debug.Log("[Embers] Scaffold build complete. Scenes: Boot, Chapter01_Parking, Chapter02_Hospital, Chapter03_Warehouse, Ending");
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+        }
+
+        [MenuItem("Embers/2. Validate Scaffold", priority = 2)]
+        public static void ValidateAll()
+        {
+            var errors = new List<string>();
+
+            if (AssetDatabase.LoadAssetAtPath<EvidenceCatalog>(Data + "/EvidenceCatalog.asset") == null)
+                errors.Add("Missing EvidenceCatalog");
+
+            foreach (var chapter in new[] { "Chapter01_Parking", "Chapter02_Hospital", "Chapter03_Warehouse" })
+            {
+                var asset = AssetDatabase.LoadAssetAtPath<StoryChapter>(Root + "/Resources/Story/" + chapter + ".asset");
+                if (asset == null) errors.Add("Missing story: " + chapter);
+                else if (asset.nodes == null || asset.nodes.Count == 0) errors.Add("Empty story: " + chapter);
+            }
+
+            foreach (var scene in new[] { "Boot", "Chapter01_Parking", "Chapter02_Hospital", "Chapter03_Warehouse", "Ending" })
+            {
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(Scenes + "/" + scene + ".unity") == null)
+                    errors.Add("Missing scene: " + scene);
+            }
+
+            var uiPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/UIRoot.prefab");
+            if (uiPrefab == null) errors.Add("Missing UIRoot prefab");
+            else
+            {
+                foreach (var path in new[]
+                {
+                    "TitlePanel/NewGameButton", "TitlePanel/ContinueButton", "TitlePanel/QuitButton",
+                    "HUDPanel/ChapterText", "HUDPanel/EvidenceText",
+                    "DialoguePanel/NameText", "DialoguePanel/BodyText", "DialoguePanel/Choices/Choice0",
+                    "EvidencePanel/Row0/Name", "EvidencePanel/Row3/Stamp", "EvidencePanel/CloseButton", "PausePanel/ResumeButton", "EndingPanel/EndingTitle", "Toast/ToastText"
+                })
+                {
+                    if (uiPrefab.transform.Find(path) == null) errors.Add("UIRoot missing: " + path);
+                }
+                if (uiPrefab.GetComponent<UIRoot>() == null) errors.Add("UIRoot component missing");
+            }
+
+            var gmPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/GameManager.prefab");
+            if (gmPrefab == null) errors.Add("Missing GameManager prefab");
+            else if (gmPrefab.GetComponent<GameManager>() == null || gmPrefab.GetComponent<SceneFlow>() == null)
+                errors.Add("GameManager prefab components missing");
+
+            var state = new GameState();
+            state.AddEvidence("letter");
+            state.SubmitEvidence("letter");
+            state.AddEvidence("ledger");
+            state.SubmitEvidence("ledger");
+            state.AddEvidence("tape");
+            state.SubmitEvidence("tape");
+            state.revolverHandedIn = true;
+            state.trust = 50;
+            if (!state.HasSubmitted("tape")) errors.Add("GameState submit logic failed");
+            if (state.trust != 50) errors.Add("GameState trust logic failed");
+
+            if (errors.Count == 0)
+            {
+                Debug.Log("[Embers] Validation passed: 5 scenes, 3 chapters, evidence catalog, state logic.");
+                if (Application.isBatchMode) EditorApplication.Exit(0);
+            }
+            else
+            {
+                foreach (var e in errors) Debug.LogError("[Embers] Validation: " + e);
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+        }
+
+        [MenuItem("Embers/3. Delete Save File", priority = 20)]
+        public static void DeleteSave()
+        {
+            SaveSystem.Delete();
+            Debug.Log("[Embers] Save deleted: " + SaveSystem.Path);
+        }
+
+        // ------------------------------------------------------------------ folders / settings
+        private static void EnsureFolders()
+        {
+            foreach (var d in new[]
+            {
+                Art + "/Backgrounds", Art + "/Characters", Art + "/Props", Art + "/UI",
+                Data + "/Evidence", Data + "/Story", Prefabs, Scenes, Root + "/Resources/Story",
+                Root + "/Scripts/Core", Root + "/Scripts/Data", Root + "/Scripts/Story", Root + "/Scripts/UI",
+                Root + "/Editor", Root + "/Audio", Root + "/Fonts"
+            })
+            {
+                if (!Directory.Exists(d)) Directory.CreateDirectory(d);
+            }
+            AssetDatabase.Refresh();
+        }
+
+        private static void ConfigureProject()
+        {
+            PlayerSettings.companyName = "Group X";
+            PlayerSettings.productName = "余烬 Embers";
+            PlayerSettings.defaultScreenWidth = 1920;
+            PlayerSettings.defaultScreenHeight = 1080;
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.resizableWindow = true;
+            PlayerSettings.colorSpace = ColorSpace.Gamma;
+            EditorSettings.serializationMode = SerializationMode.ForceText;
+        }
+
+        // ------------------------------------------------------------------ art
+        private static Dictionary<string, Sprite> ImportArt()
+        {
+            var result = new Dictionary<string, Sprite>();
+            var paths = new Dictionary<string, string>
+            {
+                { "parking", Art + "/Backgrounds/bg_parking.png" },
+                { "hospital", Art + "/Backgrounds/bg_hospital.png" },
+                { "warehouse", Art + "/Backgrounds/bg_warehouse.png" },
+                { "shop", Art + "/Backgrounds/bg_shop.png" },
+                { "study", Art + "/Backgrounds/bg_study.png" },
+                { "briefcase", Art + "/Backgrounds/briefcase.png" },
+                { "liang", Art + "/Characters/char_liang.png" },
+                { "gui", Art + "/Characters/char_gui.png" },
+                { "hong", Art + "/Characters/char_hong_walk.png" },
+                { "zhou", Art + "/Characters/char_zhou_walk.png" },
+                { "qi", Art + "/Characters/char_qi_walk.png" },
+                { "young", Art + "/Characters/char_shen_young.png" },
+                { "father", Art + "/Characters/char_father.png" },
+                { "advisor", Art + "/Characters/char_advisor.png" },
+                { "face_calm", Art + "/Characters/face_calm.png" },
+                { "face_sad", Art + "/Characters/face_sad.png" },
+                { "face_angry", Art + "/Characters/face_angry.png" },
+                { "face_alert", Art + "/Characters/face_alert.png" },
+                { "face_smile", Art + "/Characters/face_smile.png" },
+                { "face_shock", Art + "/Characters/face_shock.png" },
+                { "shen_hero", Art + "/Characters/char_shen_hero.png" },
+                { "shen_sprite", Art + "/Characters/char_shen_sprite.png" },
+                { "gun", Art + "/Props/gun.png" },
+                { "tape", Art + "/Props/tape.png" },
+                { "papers", Art + "/Props/papers.png" },
+                { "platform", Art + "/Props/platform.png" },
+                { "crate", Art + "/Props/crate.png" },
+                { "checkpoint", Art + "/Props/checkpoint.png" },
+                { "pit", Art + "/Props/pit.png" },
+                { "logo", Art + "/UI/logo.png" },
+            };
+
+            foreach (var kv in paths)
+            {
+                var sprite = ImportSprite(kv.Value);
+                if (sprite != null) result[kv.Key] = sprite;
+                else Debug.LogWarning("[Embers] 无法导入: " + kv.Value);
+            }
+            return result;
+        }
+
+        private static Sprite ImportSprite(string path)
+        {
+            var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (importer == null) return null;
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = 100f;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.maxTextureSize = 2048;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        // ------------------------------------------------------------------ evidence
+        private static EvidenceCatalog BuildEvidence()
+        {
+            var letter = MakeEvidence("Evidence_Letter", "letter", "周伯手写密信", "周伯勾结外部势力、策划山联内乱的手写密信。", "鬼哥储物箱", true, 1);
+            var ledger = MakeEvidence("Evidence_Ledger", "ledger", "财务账本残页", "周伯挪用山联资产、收买内线的账目残页。", "红姐交付", true, 2);
+            var tape = MakeEvidence("Evidence_Tape", "tape", "目击证人录音磁带", "老幕僚录下的周伯酒后自白。", "和胜联据点", true, 3);
+            var revolver = MakeEvidence("Evidence_Revolver", "revolver", "父亲旧左轮", "沈父遗物，也是本案凶器。上交或扣下，决定结局。", "随身携带", true, 4);
+            var receipt = MakeEvidence("Evidence_Receipt", "receipt", "鬼哥收受好处的收条", "揭露鬼哥与周伯利益交易的收条。", "赌场后台", false, 5);
+            var roster = MakeEvidence("Evidence_Roster", "roster", "帮派人员花名册", "周伯团伙骨干名单。", "红姐情报", false, 6);
+            var tip = MakeEvidence("Evidence_Tip", "tip", "匿名告密信", "侧面佐证周伯残暴，无法律效力。", "街边混混", false, 7);
+
+            var catalog = LoadOrCreate<EvidenceCatalog>(Data + "/EvidenceCatalog.asset");
+            catalog.evidence = new List<EvidenceDefinition> { letter, ledger, tape, revolver, receipt, roster, tip };
+            EditorUtility.SetDirty(catalog);
+            return catalog;
+        }
+
+        private static EvidenceDefinition MakeEvidence(string file, string id, string name, string desc, string source, bool required, int order)
+        {
+            var path = Data + "/Evidence/" + file + ".asset";
+            var def = LoadOrCreate<EvidenceDefinition>(path);
+            def.id = id;
+            def.displayName = name;
+            def.description = desc;
+            def.source = source;
+            def.required = required;
+            def.order = order;
+            EditorUtility.SetDirty(def);
+            return def;
+        }
+
+        // ------------------------------------------------------------------ story
+        private static Dictionary<string, StoryChapter> BuildChapters(Dictionary<string, Sprite> s)
+        {
+            var chapters = new Dictionary<string, StoryChapter>();
+            chapters["Chapter01_Parking"] = BuildChapter01(s);
+            chapters["Chapter02_Hospital"] = BuildChapter02(s);
+            chapters["Chapter03_Warehouse"] = BuildChapter03(s);
+            Debug.Log("[Embers] BuildChapters: " + (chapters["Chapter01_Parking"] != null) + "/" + (chapters["Chapter02_Hospital"] != null) + "/" + (chapters["Chapter03_Warehouse"] != null));
+            return chapters;
+        }
+
+        private static StoryChapter NewChapter(string id, string title, string location, string objective)
+        {
+            var path = Root + "/Resources/Story/" + id + ".asset";
+            var ch = LoadOrCreate<StoryChapter>(path);
+            ch.chapterId = id;
+            ch.title = title;
+            ch.location = location;
+            ch.objective = objective;
+            ch.startNodeId = "start";
+            ch.nodes = new List<StoryNode>();
+            return ch;
+        }
+
+        private static StoryLine L(string speaker, string text, Sprite portrait = null)
+        {
+            return new StoryLine { speaker = speaker, text = text, portrait = portrait, portraitRight = true };
+        }
+
+        private static StoryChoice C(string text, string next, int trust = 0, string[] submit = null, bool revolver = false, string flag = null, bool requiresB2 = false)
+        {
+            var c = new StoryChoice
+            {
+                text = text,
+                nextNodeId = next,
+                trustDelta = trust,
+                submitRevolver = revolver,
+                setFlag = flag,
+                requiresB2 = requiresB2
+            };
+            if (submit != null) c.submitEvidenceIds.AddRange(submit);
+            return c;
+        }
+
+        private static StoryNode N(string id)
+        {
+            return new StoryNode { id = id, enterGrantEvidenceIds = new List<string>() };
+        }
+
+        private static StoryChapter BuildChapter01(Dictionary<string, Sprite> s)
+        {
+            var ch = NewChapter("Chapter01_Parking", "第一章 · 潜伏东兴", "雨夜停车场 · 23:47", "先和鬼哥谈谈，再去仓库外开箱。");
+
+            var ghost = N("npc_ghost");
+            ghost.enterSetFlag = "ghost_talked";
+            ghost.returnToExploration = true;
+            ghost.lines.Add(L("鬼哥", "货在仓库外的储物箱里。拿了就走，别多问。", s["gui"]));
+            ghost.lines.Add(L("沈烬", "你今晚一直在看码头。", s["face_alert"]));
+            ghost.lines.Add(L("鬼哥", "周伯的人来了。别从正门走。", s["gui"]));
+            ghost.lines.Add(L("旁白", "他把帽檐压得更低，退回雨里。"));
+
+            var start = N("start");
+            start.lines.Add(L("旁白", "鬼哥说的储物箱就在仓库外。"));
+            start.lines.Add(L("沈烬", "先看看里面有什么。", s["face_calm"]));
+            start.choices.Add(C("打开储物箱。", "open"));
+            start.choices.Add(C("先观察四周。", "observe"));
+
+            var observe = N("observe");
+            observe.lines.Add(L("旁白", "雨里停着一辆没熄火的车。车窗后有人影。"));
+            observe.lines.Add(L("沈烬", "……有人在盯我。", s["face_alert"]));
+            observe.nextNodeId = "open";
+
+            var open = N("open");
+            open.enterGrantEvidenceIds.Add("letter");
+            open.enterTrustDelta = 10;
+            open.lines.Add(L("旁白", "储物箱里是一封手写密信。落款：周伯。"));
+            open.lines.Add(L("沈烬", "他终于露出尾巴了。", s["face_calm"]));
+            open.lines.Add(L("梁警官", "仇恨，不能当作证据。", s["liang"]));
+            open.choices.Add(C("把密信交给梁警官。", "submit", 5, new[] { "letter" }));
+            open.choices.Add(C("把密信留在身上。", "keep"));
+
+            var submit = N("submit");
+            submit.lines.Add(L("梁警官", "单凭一封密信，还不足以送他上法庭。", s["liang"]));
+            submit.lines.Add(L("沈烬", "我知道。", s["face_calm"]));
+            submit.nextNodeId = "end";
+
+            var keep = N("keep");
+            keep.lines.Add(L("沈烬", "还不到时候。", s["face_calm"]));
+            keep.nextNodeId = "end";
+
+            var end = N("end");
+            end.lines.Add(L("旁白", "雨更大了。"));
+
+            ch.nodes.AddRange(new[] { ghost, start, observe, open, submit, keep, end });
+            EditorUtility.SetDirty(ch);
+            Debug.Log("[Embers] BuildChapter01 returning " + (ch != null) + " nodes=" + ch.nodes.Count);
+            return ch;
+        }
+
+        private static StoryChapter BuildChapter02(Dictionary<string, Sprite> s)
+        {
+            var ch = NewChapter("Chapter02_Hospital", "第二章 · 裂痕", "永昌泰医院 · 病房 7 · 02:14", "听完阿七那句话。");
+            var start = N("start");
+            start.lines.Add(L("旁白", "永昌泰医院。凌晨两点。"));
+            start.lines.Add(L("阿七", "哥，你到底有没有信过我一次？", s["qi"]));
+            start.lines.Add(L("沈烬", "……", s["face_sad"]));
+            start.choices.Add(C("把计划全部告诉他。", "truth", 25));
+            start.choices.Add(C("继续隐瞒。", "hide", -15));
+
+            var truth = N("truth");
+            truth.lines.Add(L("阿七", "那就别再一个人扛。", s["qi"]));
+            truth.lines.Add(L("沈烬", "……好。", s["face_calm"]));
+            truth.nextNodeId = "submit";
+
+            var hide = N("hide");
+            hide.lines.Add(L("阿七", "我懂了。", s["qi"]));
+            hide.nextNodeId = "submit";
+
+            var submit = N("submit");
+            submit.enterGrantEvidenceIds.Add("ledger");
+            submit.enterGrantEvidenceIds.Add("tape");
+            submit.lines.Add(L("梁警官", "账本和磁带呢？", s["liang"]));
+            submit.lines.Add(L("沈烬", "在这里。", s["face_calm"]));
+            submit.choices.Add(C("交给梁警官。", "end", 10, new[] { "ledger", "tape" }));
+            submit.choices.Add(C("再等等。", "end"));
+
+            var end = N("end");
+            end.lines.Add(L("旁白", "病房里只剩雨声。"));
+
+            ch.nodes.AddRange(new[] { start, truth, hide, submit, end });
+            EditorUtility.SetDirty(ch);
+            return ch;
+        }
+
+        private static StoryChapter BuildChapter03(Dictionary<string, Sprite> s)
+        {
+            var ch = NewChapter("Chapter03_Warehouse", "第三章 · 鸿门宴", "鸿门宴仓库 · 雨夜", "做出最后的选择。");
+            var start = N("start");
+            start.lines.Add(L("旁白", "鸿门宴。长桌。三种规矩。"));
+            start.lines.Add(L("周伯", "江湖，本就是人走茶凉。", s["zhou"]));
+            start.lines.Add(L("梁警官", "证据齐了，只差你的选择。", s["liang"]));
+            start.choices.Add(C("把左轮交给梁警官。", "final", 0, null, true));
+            start.choices.Add(C("把左轮留在身上。", "final"));
+
+            var final = N("final");
+            final.lines.Add(L("旁白", "三个人。三种规矩。"));
+            final.lines.Add(L("沈烬", "这一次，我选。", s["face_calm"]));
+            final.choices.Add(C("交出证据，配合警方。", "", 0, new[] { "letter", "ledger", "tape" }, true, "ending_b2", true));
+            final.choices.Add(C("扣下扳机，亲手了结。", "", 0, null, false, "ending_b1"));
+            final.choices.Add(C("出卖同伴，投靠周伯。", "", 0, null, false, "ending_a"));
+
+            ch.nodes.AddRange(new[] { start, final });
+            EditorUtility.SetDirty(ch);
+            return ch;
+        }
+
+        // ------------------------------------------------------------------ prefabs
+        private static GameObject BuildPlayerPrefab(Dictionary<string, Sprite> s)
+        {
+            var root = new GameObject("Player");
+            root.tag = "Player";
+            root.layer = 6;
+
+            var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer));
+            spriteGo.transform.SetParent(root.transform, false);
+            var sr = spriteGo.GetComponent<SpriteRenderer>();
+            sr.sprite = s["shen_sprite"];
+            sr.sortingOrder = 5;
+            spriteGo.transform.localScale = Vector3.one * 0.14f;
+            spriteGo.transform.localPosition = new Vector3(0f, 1.02f, 0f);
+
+            var rb = root.AddComponent<Rigidbody2D>();
+            rb.gravityScale = 2.5f;
+            rb.freezeRotation = true;
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+            var col = root.AddComponent<BoxCollider2D>();
+            col.size = new Vector2(0.9f, 2.0f);
+            col.offset = new Vector2(0f, 1.0f);
+
+            var motor = root.AddComponent<PlayerMotor2D>();
+            motor.spriteRenderer = sr;
+            motor.groundMask = 1 << 11;
+            motor.moveSpeed = 6f;
+            motor.jumpSpeed = 8.5f;
+            motor.gravityScale = 2.5f;
+
+            var path = Prefabs + "/Player.prefab";
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+        private static GameObject BuildGameManagerPrefab(EvidenceCatalog catalog)
+        {
+            var root = new GameObject("GameManager");
+            var gm = root.AddComponent<GameManager>();
+            gm.evidenceCatalog = catalog;
+            root.AddComponent<SceneFlow>();
+            var audio = root.AddComponent<AudioDirector>();
+            audio.rainLoop = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/rain_loop.wav");
+            audio.gunshot = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/gunshot.wav");
+            audio.uiClick = AssetDatabase.LoadAssetAtPath<AudioClip>(Root + "/Audio/ui_click.wav");
+            root.AddComponent<AudioSource>();
+
+            var path = Prefabs + "/GameManager.prefab";
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        private static GameObject BuildUIRootPrefab(Dictionary<string, Sprite> s)
+        {
+            var root = new GameObject("UIRoot", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 10;
+            var scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+            root.AddComponent<UIRoot>();
+
+            var eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+            eventSystem.transform.SetParent(root.transform, false);
+
+            BuildTitlePanel(root.transform, s);
+            BuildHudPanel(root.transform);
+            BuildDialoguePanel(root.transform);
+            BuildEvidencePanel(root.transform, s);
+            BuildPausePanel(root.transform);
+            BuildEndingPanel(root.transform, s);
+            BuildToast(root.transform);
+            BuildFader(root.transform);
+
+            var path = Prefabs + "/UIRoot.prefab";
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        // ------------------------------------------------------------------ UI helpers
+        private static readonly Color Bone = new Color32(232, 223, 201, 255);
+        private static readonly Color Red = new Color32(190, 48, 37, 255);
+        private static readonly Color Muted = new Color32(157, 145, 128, 255);
+        private static readonly Color Ink = new Color32(8, 8, 10, 255);
+        private static readonly Color Gold = new Color32(217, 160, 91, 255);
+
+        private static RectTransform NewRect(string name, Transform parent, params Type[] components)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            if (components != null && components.Length > 0)
+            {
+                foreach (var c in components) go.AddComponent(c);
+            }
+            var rt = go.GetComponent<RectTransform>();
+            rt.SetParent(parent, false);
+            return rt;
+        }
+
+        private static void Stretch(RectTransform rt, float l = 0f, float b = 0f, float r = 0f, float t = 0f)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.offsetMin = new Vector2(l, b);
+            rt.offsetMax = new Vector2(-r, -t);
+        }
+
+        private static void Place(RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 1f);
+            rt.anchoredPosition = new Vector2(x, -y);
+            rt.sizeDelta = new Vector2(w, h);
+        }
+
+        private static void PlaceRight(RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(1f, 1f);
+            rt.anchoredPosition = new Vector2(-x, -y);
+            rt.sizeDelta = new Vector2(w, h);
+        }
+
+        private static void PlaceBottom(RectTransform rt, float x, float bottom, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
+            rt.pivot = new Vector2(0f, 0f);
+            rt.anchoredPosition = new Vector2(x, bottom);
+            rt.sizeDelta = new Vector2(w, h);
+        }
+
+        private static void PlaceBottomRight(RectTransform rt, float x, float bottom, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(1f, 0f);
+            rt.anchoredPosition = new Vector2(-x, bottom);
+            rt.sizeDelta = new Vector2(w, h);
+        }
+
+        private static Image AddImage(Transform parent, string name, Sprite sprite, Color color, bool raycast = false)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var img = go.GetComponent<Image>();
+            img.sprite = sprite;
+            img.color = color;
+            img.raycastTarget = raycast;
+            img.preserveAspect = false;
+            return img;
+        }
+
+        private static TextMeshProUGUI AddText(Transform parent, string name, string value, int size, Color color,
+            TextAnchor anchor = TextAnchor.MiddleLeft, bool serif = false, bool title = false, FontStyles style = FontStyles.Normal)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI));
+            go.transform.SetParent(parent, false);
+            var text = go.GetComponent<TextMeshProUGUI>();
+            text.font = defaultTmpFont;
+            text.fontSize = size;
+            text.color = color;
+            text.alignment = anchor == TextAnchor.MiddleCenter ? TextAlignmentOptions.Center
+                : anchor == TextAnchor.MiddleRight ? TextAlignmentOptions.Right
+                : TextAlignmentOptions.Left;
+            text.text = value;
+            text.enableWordWrapping = true;
+            text.overflowMode = TextOverflowModes.Overflow;
+            text.lineSpacing = 5f;
+            text.richText = true;
+            text.raycastTarget = false;
+            text.fontStyle = style;
+            if (serif || title)
+            {
+                var role = go.AddComponent<TMPFontRole>();
+                role.serif = true;
+                role.title = title;
+            }
+            return text;
+        }
+
+        private static Button AddButton(Transform parent, string name, string label, int size, Color color, Color labelColor)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var img = go.GetComponent<Image>();
+            img.color = color;
+            var btn = go.GetComponent<Button>();
+            btn.targetGraphic = img;
+            btn.transition = Selectable.Transition.ColorTint;
+            var colors = btn.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.08f, 1.05f, 1f, 1f);
+            colors.pressedColor = new Color(0.8f, 0.75f, 0.7f, 1f);
+            colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.7f);
+            btn.colors = colors;
+            var nav = btn.navigation;
+            nav.mode = Navigation.Mode.None;
+            btn.navigation = nav;
+
+            var text = AddText(go.transform, "Label", label, size, labelColor, TextAnchor.MiddleCenter);
+            Stretch(text.rectTransform, 18f, 0f, 18f, 0f);
+            return btn;
+        }
+
+        private static GameObject AddPanel(Transform parent, string name, Sprite bg, Color overlay, bool active = false)
+        {
+            var image = AddImage(parent, name, bg, bg != null ? Color.white : new Color(0f, 0f, 0f, 0f), true);
+            var rt = image.rectTransform;
+            Stretch(rt);
+            if (overlay.a > 0.001f)
+            {
+                var dim = AddImage(rt, "Overlay", null, overlay, true);
+                Stretch(dim.rectTransform);
+            }
+            image.gameObject.SetActive(active);
+            return image.gameObject;
+        }
+
+        // ------------------------------------------------------------------ panels
+        private static void BuildTitlePanel(Transform root, Dictionary<string, Sprite> s)
+        {
+            var panel = AddPanel(root, "TitlePanel", s["parking"], new Color(0f, 0f, 0f, 0.62f), true);
+            panel.AddComponent<TitleUI>();
+
+            var kicker = AddText(panel.transform, "Kicker", "GROUP X   ·   NARRATIVE 100X   ·   ASSIGNMENT 08", 15, Red, TextAnchor.MiddleLeft, serif: false);
+            Place(kicker.rectTransform, 90f, 64f, 900f, 28f);
+            var topRight = AddText(panel.transform, "TopRight", "ASSIGNMENT 08   ·   2026", 13, Muted, TextAnchor.MiddleRight);
+            PlaceRight(topRight.rectTransform, 90f, 64f, 600f, 28f);
+
+            var logo = AddImage(panel.transform, "Logo", s["logo"], Color.white, false);
+            Place(logo.rectTransform, 86f, 240f, 620f, 262f);
+            logo.preserveAspect = true;
+
+            var tagline = AddText(panel.transform, "Tagline", "不让人站在你身后，就不会被背后捅刀。\n但也永远，没有人替你挡刀。", 20, Muted, TextAnchor.MiddleLeft, serif: true);
+            Place(tagline.rectTransform, 96f, 560f, 760f, 92f);
+            tagline.lineSpacing = 8f;
+
+            var line = AddImage(panel.transform, "VerticalLine", null, new Color(Red.r, Red.g, Red.b, 0.55f), false);
+            Place(line.rectTransform, 930f, 220f, 1f, 590f);
+
+            AddMenuButton(panel.transform, "NewGameButton", "开 始 新 游 戏", "NEW GAME", "01", 1030f, 300f, true);
+            AddMenuButton(panel.transform, "ContinueButton", "继 续", "CONTINUE", "02", 1030f, 408f, false);
+            AddMenuButton(panel.transform, "QuitButton", "退 出", "QUIT", "03", 1030f, 516f, false);
+
+            var warning = AddText(panel.transform, "Warning", "本作含暴力、创伤与犯罪题材描写。建议 16 岁以上体验。", 14, Muted);
+            PlaceBottom(warning.rectTransform, 90f, 48f, 900f, 50f);
+            var version = AddText(panel.transform, "Version", "v0.2  ·  UI PASS  ·  1920×1080  ·  2D NARRATIVE ACTION", 12, Muted, TextAnchor.MiddleRight);
+            PlaceBottomRight(version.rectTransform, 90f, 48f, 700f, 40f);
+        }
+
+        private static Button AddMenuButton(Transform parent, string name, string cn, string en, string number, float x, float y, bool active)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var img = go.GetComponent<Image>();
+            img.color = active ? new Color(0.05f, 0.045f, 0.045f, 0.86f) : new Color(0.03f, 0.03f, 0.04f, 0.52f);
+            var btn = go.GetComponent<Button>();
+            btn.targetGraphic = img;
+            btn.transition = Selectable.Transition.ColorTint;
+            var colors = btn.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.15f, 1.08f, 1f, 1f);
+            colors.pressedColor = new Color(0.8f, 0.75f, 0.7f, 1f);
+            btn.colors = colors;
+            var nav = btn.navigation;
+            nav.mode = Navigation.Mode.None;
+            btn.navigation = nav;
+            Place(go.GetComponent<RectTransform>(), x, y, 620f, 92f);
+
+            var no = AddText(go.transform, "Number", number, 12, active ? Red : Muted);
+            Place(no.rectTransform, 24f, 18f, 80f, 24f);
+            var cnText = AddText(go.transform, "CN", cn, 28, active ? Bone : Muted, TextAnchor.MiddleLeft, serif: true);
+            Place(cnText.rectTransform, 72f, 12f, 430f, 44f);
+            var enText = AddText(go.transform, "EN", en, 10, active ? new Color(0.72f, 0.66f, 0.56f) : new Color(0.52f, 0.47f, 0.40f));
+            Place(enText.rectTransform, 74f, 58f, 430f, 20f);
+            enText.characterSpacing = 12f;
+
+            if (active)
+            {
+                var bar = AddImage(go.transform, "ActiveBar", null, Red, false);
+                Place(bar.rectTransform, 0f, 0f, 3f, 92f);
+            }
+            return btn;
+        }
+        private static void BuildHudPanel(Transform root)
+        {
+            var panel = AddPanel(root, "HUDPanel", null, Color.clear);
+            panel.GetComponent<Image>().raycastTarget = false;
+            panel.AddComponent<HUDUI>();
+            var rt = panel.GetComponent<RectTransform>();
+            Stretch(rt);
+
+            var chapter = AddText(panel.transform, "ChapterText", "第一章 · 潜伏东兴", 30, Bone, TextAnchor.MiddleLeft, serif: true, title: true);
+            Place(chapter.rectTransform, 80f, 40f, 900f, 46f);
+            var location = AddText(panel.transform, "LocationText", "雨夜停车场 · 23:47", 14, Muted);
+            Place(location.rectTransform, 82f, 90f, 800f, 28f);
+            location.characterSpacing = 2f;
+
+            var evidence = AddText(panel.transform, "EvidenceText", "证据  00      TAB 查看", 16, Bone, TextAnchor.MiddleRight);
+            PlaceRight(evidence.rectTransform, 80f, 44f, 520f, 34f);
+            evidence.characterSpacing = 4f;
+            var time = AddText(panel.transform, "TimeText", "23:47", 26, Bone, TextAnchor.MiddleRight, serif: true);
+            PlaceRight(time.rectTransform, 80f, 82f, 260f, 34f);
+
+            var objectiveBox = AddImage(panel.transform, "ObjectiveBox", null, new Color(0.03f, 0.03f, 0.04f, 0.62f), false);
+            PlaceBottomRight(objectiveBox.rectTransform, 80f, 58f, 520f, 96f);
+            var objectiveLabel = AddText(objectiveBox.transform, "ObjectiveLabel", "CURRENT OBJECTIVE", 9, Red);
+            Place(objectiveLabel.rectTransform, 18f, 12f, 300f, 20f);
+            objectiveLabel.characterSpacing = 8f;
+            var objective = AddText(objectiveBox.transform, "ObjectiveText", "目标：找到鬼哥的储物箱。", 15, Bone, TextAnchor.MiddleRight);
+            PlaceBottomRight(objective.rectTransform, 18f, 16f, 480f, 44f);
+
+            var hint = AddText(panel.transform, "HintText", "A / D  移动      SPACE  跳跃 / 互动      TAB  证据      ESC  暂停", 12, Muted);
+            PlaceBottom(hint.rectTransform, 80f, 52f, 1100f, 30f);
+            hint.characterSpacing = 2f;
+
+            var line = AddImage(panel.transform, "TopLine", null, new Color(Red.r, Red.g, Red.b, 0.45f), false);
+            Place(line.rectTransform, 80f, 140f, 380f, 1f);
+            var line2 = AddImage(panel.transform, "TopLineSoft", null, new Color(Bone.r, Bone.g, Bone.b, 0.12f), false);
+            Place(line2.rectTransform, 80f, 141f, 1760f, 1f);
+
+            var prompt = AddImage(panel.transform, "PromptPanel", null, new Color(0.03f, 0.03f, 0.04f, 0.86f), false);
+            var prt = prompt.rectTransform;
+            prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0f);
+            prt.pivot = new Vector2(0.5f, 0f);
+            prt.anchoredPosition = new Vector2(0f, 138f);
+            prt.sizeDelta = new Vector2(560f, 54f);
+            var promptText = AddText(prompt.transform, "PromptText", "按 E 查看储物箱", 15, Bone, TextAnchor.MiddleCenter);
+            Stretch(promptText.rectTransform, 18f, 0f, 18f, 0f);
+            prompt.gameObject.SetActive(false);
+
+            panel.SetActive(false);
+        }
+        private static void BuildDialoguePanel(Transform root)
+        {
+            var panel = AddPanel(root, "DialoguePanel", null, Color.clear);
+            panel.GetComponent<Image>().raycastTarget = false;
+            panel.AddComponent<DialogueUI>();
+
+            var topBar = AddImage(panel.transform, "TopBar", null, new Color(0f, 0f, 0f, 0.92f), false);
+            Place(topBar.rectTransform, 0f, 0f, 1920f, 74f);
+            var bottomBar = AddImage(panel.transform, "BottomBar", null, new Color(0f, 0f, 0f, 0.92f), false);
+            PlaceBottom(bottomBar.rectTransform, 0f, 0f, 1920f, 26f);
+
+            var loc = AddText(panel.transform, "LocLabel", "雨夜 · 东兴后巷      DIALOGUE", 10, Muted);
+            Place(loc.rectTransform, 80f, 92f, 700f, 22f);
+            loc.characterSpacing = 5f;
+
+            var box = AddImage(panel.transform, "Box", null, new Color(0.025f, 0.025f, 0.03f, 0.94f), true);
+            PlaceBottom(box.rectTransform, 60f, 38f, 1800f, 380f);
+            var topEdge = AddImage(box.transform, "TopEdge", null, new Color(Bone.r, Bone.g, Bone.b, 0.18f), false);
+            Place(topEdge.rectTransform, 0f, 0f, 1800f, 1f);
+            var leftEdge = AddImage(box.transform, "LeftEdge", null, Red, false);
+            Place(leftEdge.rectTransform, 0f, 0f, 2f, 380f);
+
+            var name = AddText(panel.transform, "NameText", "梁警官", 20, Red);
+            PlaceBottom(name.rectTransform, 100f, 342f, 700f, 30f);
+            name.characterSpacing = 8f;
+            var body = AddText(panel.transform, "BodyText", "", 30, Bone, TextAnchor.MiddleLeft, serif: true);
+            PlaceBottom(body.rectTransform, 100f, 195f, 1140f, 130f);
+            body.lineSpacing = 10f;
+
+            var hint = AddText(panel.transform, "ContinueHint", "SPACE / 点击  继续", 12, Muted, TextAnchor.MiddleRight);
+            PlaceBottomRight(hint.rectTransform, 104f, 54f, 420f, 26f);
+
+            var frame = AddImage(panel.transform, "PortraitFrame", null, new Color(0f, 0f, 0f, 0.5f), false);
+            PlaceBottomRight(frame.rectTransform, 72f, 44f, 330f, 548f);
+            var portrait = AddImage(panel.transform, "Portrait", null, Color.white, false);
+            PlaceBottomRight(portrait.rectTransform, 80f, 52f, 314f, 532f);
+            portrait.preserveAspect = true;
+            portrait.enabled = false;
+
+            var choices = NewRect("Choices", panel.transform);
+            PlaceBottom(choices, 100f, 52f, 1120f, 160f);
+            for (int i = 0; i < 3; i++)
+            {
+                var b = AddButton(choices, "Choice" + i, (i + 1).ToString("00") + "   选项", 19, new Color(0.07f, 0.065f, 0.06f, 0.94f), Bone);
+                var brt = b.GetComponent<RectTransform>();
+                PlaceBottom(brt, 0f, 108f - i * 54f, 1080f, 46f);
+                var label = b.GetComponentInChildren<TMP_Text>();
+                if (label != null)
+                {
+                    label.alignment = TextAlignmentOptions.Left;
+                    Stretch(label.rectTransform, 24f, 0f, 24f, 0f);
+                }
+                var bar = AddImage(b.transform, "Accent", null, new Color(Red.r, Red.g, Red.b, 0.55f), false);
+                Place(bar.rectTransform, 0f, 0f, 2f, 46f);
+                b.gameObject.SetActive(false);
+            }
+            choices.gameObject.SetActive(false);
+
+            panel.SetActive(false);
+        }
+        private static void BuildEvidencePanel(Transform root, Dictionary<string, Sprite> s)
+        {
+            var panel = AddPanel(root, "EvidencePanel", s["briefcase"], new Color(0f, 0f, 0f, 0.72f));
+            panel.AddComponent<EvidenceUI>();
+
+            var left = AddImage(panel.transform, "LeftPanel", null, new Color(0.02f, 0.02f, 0.025f, 0.66f), true);
+            Place(left.rectTransform, 0f, 0f, 1080f, 1080f);
+
+            var title = AddText(panel.transform, "EvidenceTitle", "证 据  /  EVIDENCE", 40, Bone, TextAnchor.MiddleLeft, serif: true, title: true);
+            Place(title.rectTransform, 80f, 56f, 900f, 56f);
+            var sub = AddText(panel.transform, "EvidenceSub", "CASE FILE   ·   山联灭门 / 1996   ·   提交对象：梁警官", 12, Red);
+            Place(sub.rectTransform, 82f, 116f, 900f, 26f);
+            sub.characterSpacing = 4f;
+
+            for (int i = 0; i < 4; i++)
+            {
+                var row = AddImage(panel.transform, "Row" + i, null, new Color(0.04f, 0.04f, 0.045f, 0.58f), false);
+                Place(row.rectTransform, 70f, 180f + i * 118f, 940f, 104f);
+                var hair = AddImage(row.transform, "Hair", null, new Color(Bone.r, Bone.g, Bone.b, 0.12f), false);
+                PlaceBottom(hair.rectTransform, 0f, 0f, 940f, 1f);
+
+                var idx = AddText(row.transform, "Index", (i + 1).ToString("00"), 12, Muted);
+                Place(idx.rectTransform, 20f, 22f, 50f, 22f);
+                var nm = AddText(row.transform, "Name", "—", 23, Bone, TextAnchor.MiddleLeft, serif: true);
+                Place(nm.rectTransform, 70f, 14f, 620f, 34f);
+                var src = AddText(row.transform, "Source", "", 11, Muted);
+                Place(src.rectTransform, 70f, 54f, 650f, 36f);
+                var stamp = AddText(row.transform, "Stamp", "未 提 交", 10, Muted, TextAnchor.MiddleRight);
+                PlaceRight(stamp.rectTransform, 18f, 34f, 180f, 26f);
+                stamp.characterSpacing = 4f;
+            }
+
+            var optional = AddText(panel.transform, "OptionalLine", "可选证据：鬼哥收条 / 帮派花名册 / 匿名告密信", 11, Muted);
+            Place(optional.rectTransform, 80f, 690f, 920f, 28f);
+
+            var side = AddImage(panel.transform, "SidePanel", null, new Color(0.025f, 0.025f, 0.03f, 0.62f), false);
+            Place(side.rectTransform, 1130f, 180f, 700f, 560f);
+            var hand = AddText(side.transform, "HandLabel", "HAND IN TO", 9, Red);
+            Place(hand.rectTransform, 30f, 24f, 300f, 20f);
+            hand.characterSpacing = 8f;
+
+            var portrait = AddImage(side.transform, "LiangPortrait", s["liang"], Color.white, false);
+            Place(portrait.rectTransform, 30f, 62f, 120f, 160f);
+            portrait.preserveAspect = true;
+            var who = AddText(side.transform, "Who", "梁 警 官", 26, Bone, TextAnchor.MiddleLeft, serif: true);
+            Place(who.rectTransform, 172f, 70f, 420f, 36f);
+            var role = AddText(side.transform, "Role", "山联旧案负责人\n只谈证据，不谈感情", 11, Muted);
+            Place(role.rectTransform, 174f, 112f, 420f, 50f);
+
+            var quote = AddText(side.transform, "Quote", "“仇恨，不能当作证据。”", 21, Bone, TextAnchor.MiddleLeft, serif: true);
+            Place(quote.rectTransform, 30f, 260f, 620f, 48f);
+            var note = AddText(side.transform, "Note", "必要证据会随剧情自动进入背包。\n持有 ≠ 提交。是否交出去，才是选择。", 12, Muted);
+            Place(note.rectTransform, 30f, 320f, 620f, 80f);
+
+            var close = AddButton(panel.transform, "CloseButton", "关 闭   TAB", 16, new Color(0.05f, 0.045f, 0.04f, 0.9f), Bone);
+            PlaceRight(close.GetComponent<RectTransform>(), 86f, 60f, 240f, 52f);
+
+            panel.SetActive(false);
+        }
+        private static void BuildPausePanel(Transform root)
+        {
+            var panel = AddPanel(root, "PausePanel", null, new Color(0f, 0f, 0f, 0.9f));
+            panel.AddComponent<PauseUI>();
+
+            var zan = AddText(panel.transform, "PauseZan", "暂", 120, Bone, TextAnchor.MiddleLeft, serif: true, title: true);
+            Place(zan.rectTransform, 96f, 160f, 200f, 160f);
+            var ting = AddText(panel.transform, "PauseTing", "停", 120, Bone, TextAnchor.MiddleLeft, serif: true, title: true);
+            Place(ting.rectTransform, 96f, 320f, 200f, 160f);
+            var paused = AddText(panel.transform, "PauseEn", "PAUSED", 11, Red);
+            Place(paused.rectTransform, 104f, 520f, 220f, 22f);
+            paused.characterSpacing = 12f;
+
+            var resume = AddButton(panel.transform, "ResumeButton", "继 续 游 戏", 22, new Color(0.06f, 0.055f, 0.05f, 0.9f), Bone);
+            Place(resume.GetComponent<RectTransform>(), 600f, 330f, 420f, 64f);
+            var evidence = AddButton(panel.transform, "EvidenceButton", "证 据", 22, new Color(0.06f, 0.055f, 0.05f, 0.9f), Bone);
+            Place(evidence.GetComponent<RectTransform>(), 600f, 410f, 420f, 64f);
+            var titleBtn = AddButton(panel.transform, "TitleButton", "返 回 标 题", 22, new Color(0.06f, 0.055f, 0.05f, 0.9f), Muted);
+            Place(titleBtn.GetComponent<RectTransform>(), 600f, 490f, 420f, 64f);
+
+            var record = AddImage(panel.transform, "RecordPanel", null, new Color(0.03f, 0.03f, 0.035f, 0.55f), false);
+            Place(record.rectTransform, 1140f, 250f, 650f, 520f);
+            var rk = AddText(record.transform, "RecordKicker", "CURRENT RECORD", 9, Red);
+            Place(rk.rectTransform, 30f, 24f, 300f, 20f);
+            rk.characterSpacing = 8f;
+            var ch = AddText(record.transform, "RecordChapter", "第二章 · 裂痕", 28, Bone, TextAnchor.MiddleLeft, serif: true);
+            Place(ch.rectTransform, 30f, 58f, 560f, 40f);
+            var loc = AddText(record.transform, "RecordLocation", "永昌泰医院 · 病房 7 · 02:14", 12, Muted);
+            Place(loc.rectTransform, 30f, 102f, 560f, 28f);
+
+            var deaths = AddText(record.transform, "Deaths", "03", 34, Bone, TextAnchor.MiddleLeft, serif: true);
+            Place(deaths.rectTransform, 30f, 160f, 130f, 46f);
+            var deathsL = AddText(record.transform, "DeathsLabel", "DEATHS", 9, Muted);
+            Place(deathsL.rectTransform, 32f, 208f, 130f, 20f);
+            deathsL.characterSpacing = 6f;
+
+            var ev = AddText(record.transform, "EvidenceCount", "04", 34, Bone, TextAnchor.MiddleLeft, serif: true);
+            Place(ev.rectTransform, 190f, 160f, 130f, 46f);
+            var evL = AddText(record.transform, "EvidenceLabel", "EVIDENCE", 9, Muted);
+            Place(evL.rectTransform, 192f, 208f, 150f, 20f);
+            evL.characterSpacing = 6f;
+
+            var chap = AddText(record.transform, "ChapterCount", "02", 34, Bone, TextAnchor.MiddleLeft, serif: true);
+            Place(chap.rectTransform, 360f, 160f, 130f, 46f);
+            var chapL = AddText(record.transform, "ChapterLabel", "CHAPTER", 9, Muted);
+            Place(chapL.rectTransform, 362f, 208f, 130f, 20f);
+            chapL.characterSpacing = 6f;
+
+            var quote = AddText(record.transform, "PauseQuote", "“有些人，只能背对着说话。”", 18, Bone, TextAnchor.MiddleLeft, serif: true);
+            Place(quote.rectTransform, 30f, 300f, 580f, 60f);
+            var hint = AddText(panel.transform, "PauseHint", "ESC 返回游戏      ↑ ↓ 选择      ENTER 确认", 11, Muted);
+            PlaceBottom(hint.rectTransform, 96f, 48f, 900f, 26f);
+
+            panel.SetActive(false);
+        }
+        private static void BuildEndingPanel(Transform root, Dictionary<string, Sprite> s)
+        {
+            var panel = AddPanel(root, "EndingPanel", s["parking"], new Color(0f, 0f, 0f, 0.62f));
+            panel.AddComponent<EndingUI>();
+
+            var warm = AddImage(panel.transform, "Warm", null, new Color(0.36f, 0.22f, 0.12f, 0.14f), false);
+            Stretch(warm.rectTransform);
+
+            var kicker = AddText(panel.transform, "EndingKicker", "ENDING B2   ·   THE FIRE", 12, Red, TextAnchor.MiddleCenter);
+            Place(kicker.rectTransform, 0f, 170f, 1920f, 28f);
+            kicker.characterSpacing = 8f;
+
+            var title = AddText(panel.transform, "EndingTitle", "生 火", 150, Bone, TextAnchor.MiddleCenter, serif: true, title: true);
+            Place(title.rectTransform, 0f, 210f, 1920f, 200f);
+            var body = AddText(panel.transform, "EndingBody", "", 24, Bone, TextAnchor.MiddleCenter, serif: true);
+            Place(body.rectTransform, 420f, 440f, 1080f, 170f);
+            body.lineSpacing = 10f;
+            var state = AddText(panel.transform, "EndingState", "", 14, Gold, TextAnchor.MiddleCenter);
+            Place(state.rectTransform, 0f, 620f, 1920f, 30f);
+            state.characterSpacing = 4f;
+
+            var sealBg = AddImage(panel.transform, "SealBg", null, new Color(0.08f, 0.03f, 0.03f, 0.88f), false);
+            Place(sealBg.rectTransform, 1540f, 470f, 110f, 110f);
+            foreach (var edge in new[] { "Top", "Bottom", "Left", "Right" })
+            {
+                var e = AddImage(sealBg.transform, "Edge" + edge, null, new Color(Red.r, Red.g, Red.b, 0.85f), false);
+                if (edge == "Top") Place(e.rectTransform, 0f, 0f, 110f, 2f);
+                else if (edge == "Bottom") PlaceBottom(e.rectTransform, 0f, 0f, 110f, 2f);
+                else if (edge == "Left") Place(e.rectTransform, 0f, 0f, 2f, 110f);
+                else PlaceRight(e.rectTransform, 0f, 0f, 2f, 110f);
+            }
+            var seal = AddText(panel.transform, "SealText", "烬", 46, Red, TextAnchor.MiddleCenter, serif: true);
+            Place(seal.rectTransform, 1540f, 470f, 110f, 110f);
+            seal.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -6f);
+
+            var replay = AddButton(panel.transform, "ReplayButton", "重 新 开 始", 19, new Color(0.06f, 0.055f, 0.05f, 0.9f), Bone);
+            Place(replay.GetComponent<RectTransform>(), 640f, 740f, 300f, 56f);
+            var back = AddButton(panel.transform, "ReturnTitleButton", "返 回 标 题", 19, new Color(0.06f, 0.055f, 0.05f, 0.9f), Muted);
+            Place(back.GetComponent<RectTransform>(), 980f, 740f, 300f, 56f);
+
+            panel.SetActive(false);
+        }
+        private static void BuildFader(Transform root)
+        {
+            var go = new GameObject("FadePanel", typeof(RectTransform), typeof(Image), typeof(CanvasGroup), typeof(ScreenFader));
+            go.transform.SetParent(root, false);
+            Stretch(go.GetComponent<RectTransform>());
+            var img = go.GetComponent<Image>();
+            img.color = Color.black;
+            img.raycastTarget = false;
+            var group = go.GetComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            group.interactable = false;
+        }
+        private static void BuildToast(Transform root)
+        {
+            var rt = NewRect("Toast", root);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -150f);
+            rt.sizeDelta = new Vector2(900f, 56f);
+            var group = rt.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            group.interactable = false;
+            rt.gameObject.AddComponent<ToastUI>();
+
+            var bg = AddImage(rt, "ToastBG", null, new Color(0.04f, 0.03f, 0.03f, 0.9f), false);
+            Stretch(bg.rectTransform);
+            var text = AddText(rt, "ToastText", "", 20, Bone, TextAnchor.MiddleCenter);
+            Stretch(text.rectTransform, 20f, 0f, 20f, 0f);
+        }
+
+        // ------------------------------------------------------------------ scenes
+        private static void BuildScenes(GameObject uiPrefab, GameObject gmPrefab, GameObject playerPrefab, Dictionary<string, Sprite> s)
+        {
+            BuildScene("Boot", s["parking"], null, true, false, false, uiPrefab, gmPrefab, playerPrefab, s);
+            BuildScene("Chapter01_Parking", s["parking"], "Chapter01_Parking", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
+            BuildScene("Chapter02_Hospital", s["hospital"], "Chapter02_Hospital", false, false, false, uiPrefab, gmPrefab, playerPrefab, s);
+            BuildScene("Chapter03_Warehouse", s["warehouse"], "Chapter03_Warehouse", false, false, false, uiPrefab, gmPrefab, playerPrefab, s);
+            BuildScene("Ending", s["parking"], null, false, true, false, uiPrefab, gmPrefab, playerPrefab, s);
+        }
+
+        private static void BuildScene(string name, Sprite background, string chapterId, bool boot, bool ending, bool exploration,
+            GameObject uiPrefab, GameObject gmPrefab, GameObject playerPrefab, Dictionary<string, Sprite> sprites)
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var camGo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
+            camGo.tag = "MainCamera";
+            var cam = camGo.GetComponent<Camera>();
+            cam.orthographic = true;
+            cam.orthographicSize = 5.4f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Color.black;
+            camGo.transform.position = new Vector3(0f, 0f, -10f);
+
+            var bgGo = new GameObject("Background", typeof(SpriteRenderer));
+            var sr = bgGo.GetComponent<SpriteRenderer>();
+            sr.sprite = background;
+            sr.sortingOrder = -10;
+            bgGo.transform.position = Vector3.zero;
+
+            var gm = (GameObject)PrefabUtility.InstantiatePrefab(gmPrefab);
+            gm.name = "GameManager";
+
+            var ui = (GameObject)PrefabUtility.InstantiatePrefab(uiPrefab);
+            ui.name = "UIRoot";
+
+            if (!string.IsNullOrEmpty(chapterId))
+            {
+                var spGo = new GameObject("StoryPlayer");
+                var sp = spGo.AddComponent<StoryPlayer>();
+                sp.chapterId = chapterId;
+                sp.autoStart = !exploration;
+
+                if (exploration && playerPrefab != null)
+                {
+                    BuildExploration(camGo, sp, playerPrefab, sprites);
+                }
+                Debug.Log("[Embers] Scene " + name + " story=" + chapterId + " exploration=" + exploration);
+            }
+
+            if (boot) new GameObject("BootController").AddComponent<BootController>();
+            if (ending) new GameObject("EndingController").AddComponent<EndingController>();
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, Scenes + "/" + name + ".unity");
+        }
+
+        private static void BuildExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
+        {
+            // 三块背景：停车场 → 后巷 → 仓库外，保证走到最右侧仍有画面。
+            for (int i = 1; i <= 2; i++)
+            {
+                var bg = new GameObject(i == 1 ? "Background_RoomB" : "Background_RoomC", typeof(SpriteRenderer));
+                var bgsr = bg.GetComponent<SpriteRenderer>();
+                bgsr.sprite = s["parking"];
+                bgsr.color = i == 1 ? new Color(0.78f, 0.84f, 0.9f, 1f) : new Color(0.62f, 0.68f, 0.75f, 1f);
+                bgsr.sortingOrder = -10;
+                bg.transform.position = new Vector3(19.2f * i, 0f, 0f);
+            }
+
+            CreateGround("Ground_A", 0f, 19.2f, s);
+            CreateGround("Ground_B", 16f, 8f, s);
+            CreateGround("Ground_C", 27.2f, 9.6f, s);
+
+            CreatePit("Pit_A", 10.8f, 2.4f, s);
+            CreatePit("Pit_B", 21.2f, 2.4f, s);
+            CreateDeathZone("DeathZone_A", 10.8f, -6f, 2.4f, 4f);
+            CreateDeathZone("DeathZone_B", 21.2f, -6f, 2.4f, 4f);
+
+            var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
+            player.name = "Player";
+            player.transform.position = new Vector3(-6.5f, -3.2f, 0f);
+            var motor = player.GetComponent<PlayerMotor2D>();
+            motor.groundMask = 1 << 11;
+
+            CreateNpc("GhostNPC", -0.5f, -3.2f, story, motor, s);
+
+            CreateCheckpoint("Checkpoint_A", 4f, -3.2f, "cp01", s);
+            CreateCheckpoint("Checkpoint_B", 17f, -3.2f, "cp02", s);
+
+            var crate = new GameObject("StorageBox", typeof(SpriteRenderer), typeof(BoxCollider2D), typeof(Interactable));
+            crate.transform.position = new Vector3(28f, -2.42f, 0f);
+            crate.transform.localScale = Vector3.one * 0.65f;
+            var csr = crate.GetComponent<SpriteRenderer>();
+            csr.sprite = s["crate"];
+            csr.sortingOrder = 4;
+            var ccol = crate.GetComponent<BoxCollider2D>();
+            ccol.isTrigger = true;
+            ccol.size = new Vector2(2.2f, 2.2f);
+            var inter = crate.GetComponent<Interactable>();
+            inter.prompt = "按 E 查看储物箱";
+            inter.requiredFlag = "ghost_talked";
+            inter.storyPlayer = story;
+            inter.player = motor;
+            inter.startNodeId = "start";
+
+            CreateRoomZone("Room_B", 12.2f, "后巷 · 23:58", "找到鬼哥的储物箱。");
+            CreateRoomZone("Room_C", 22.6f, "仓库外 · 00:06", "找到鬼哥的储物箱。");
+
+            var follow = camGo.AddComponent<CameraFollow2D>();
+            follow.target = player.transform;
+            follow.minX = -0.2f;
+            follow.maxX = 22f;
+            follow.fixedY = 0.2f;
+        }
+
+        private static void CreateGround(string name, float x, float width, Dictionary<string, Sprite> s)
+        {
+            var ground = new GameObject(name, typeof(SpriteRenderer), typeof(BoxCollider2D));
+            ground.layer = 11;
+            ground.transform.position = new Vector3(x, -3.7f, 0f);
+            ground.transform.localScale = new Vector3(width / 5.12f, 1f, 1f);
+            var sr = ground.GetComponent<SpriteRenderer>();
+            sr.sprite = s["platform"];
+            sr.sortingOrder = 2;
+            var col = ground.GetComponent<BoxCollider2D>();
+            col.size = new Vector2(5.12f, 0.96f);
+        }
+
+        private static void CreatePit(string name, float x, float width, Dictionary<string, Sprite> s)
+        {
+            var pit = new GameObject(name, typeof(SpriteRenderer));
+            pit.transform.position = new Vector3(x, -5.5f, 0f);
+            pit.transform.localScale = new Vector3(width / 1.28f, 4f / 1.28f, 1f);
+            var sr = pit.GetComponent<SpriteRenderer>();
+            sr.sprite = s["pit"];
+            sr.color = new Color(0f, 0f, 0f, 0.96f);
+            sr.sortingOrder = 1;
+        }
+
+        private static void CreateDeathZone(string name, float x, float y, float width, float height)
+        {
+            var go = new GameObject(name, typeof(BoxCollider2D), typeof(DeathZone));
+            go.transform.position = new Vector3(x, y, 0f);
+            var col = go.GetComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            col.size = new Vector2(width, height);
+        }
+
+        private static void CreateNpc(string name, float x, float groundY, StoryPlayer story, PlayerMotor2D player, Dictionary<string, Sprite> s)
+        {
+            var root = new GameObject(name, typeof(BoxCollider2D), typeof(Interactable));
+            root.transform.position = new Vector3(x, groundY, 0f);
+            var col = root.GetComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            col.size = new Vector2(1.8f, 2.4f);
+            col.offset = new Vector2(0f, 1.1f);
+
+            var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer));
+            spriteGo.transform.SetParent(root.transform, false);
+            spriteGo.transform.localPosition = new Vector3(0f, 1.02f, 0f);
+            spriteGo.transform.localScale = Vector3.one * 0.14f;
+            var sr = spriteGo.GetComponent<SpriteRenderer>();
+            sr.sprite = s["gui"];
+            sr.flipX = true;
+            sr.sortingOrder = 5;
+
+            var inter = root.GetComponent<Interactable>();
+            inter.prompt = "按 E 和鬼哥说话";
+            inter.startNodeId = "npc_ghost";
+            inter.storyPlayer = story;
+            inter.player = player;
+        }
+
+        private static void CreateCheckpoint(string name, float x, float groundY, string id, Dictionary<string, Sprite> s)
+        {
+            var go = new GameObject(name, typeof(SpriteRenderer), typeof(BoxCollider2D), typeof(Checkpoint));
+            go.transform.position = new Vector3(x, groundY + 0.88f, 0f);
+            go.transform.localScale = Vector3.one * 0.9f;
+            var sr = go.GetComponent<SpriteRenderer>();
+            sr.sprite = s["checkpoint"];
+            sr.sortingOrder = 3;
+            var col = go.GetComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            col.size = new Vector2(1.8f, 2.2f);
+
+            var respawn = new GameObject("RespawnPoint");
+            respawn.transform.SetParent(go.transform, false);
+            respawn.transform.localPosition = new Vector3(0f, -0.88f / 0.9f, 0f);
+
+            var cp = go.GetComponent<Checkpoint>();
+            cp.id = id;
+            cp.respawnPoint = respawn.transform;
+            cp.lamp = sr;
+        }
+
+        private static void CreateRoomZone(string name, float x, string location, string objective)
+        {
+            var go = new GameObject(name, typeof(BoxCollider2D), typeof(RoomZone));
+            go.transform.position = new Vector3(x, 0f, 0f);
+            var col = go.GetComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            col.size = new Vector2(2f, 10f);
+            var zone = go.GetComponent<RoomZone>();
+            zone.location = location;
+            zone.objective = objective;
+        }
+        private static void ConfigureBuildSettings()
+        {
+            var list = new List<EditorBuildSettingsScene>
+            {
+                new EditorBuildSettingsScene(Scenes + "/Boot.unity", true),
+                new EditorBuildSettingsScene(Scenes + "/Chapter01_Parking.unity", true),
+                new EditorBuildSettingsScene(Scenes + "/Chapter02_Hospital.unity", true),
+                new EditorBuildSettingsScene(Scenes + "/Chapter03_Warehouse.unity", true),
+                new EditorBuildSettingsScene(Scenes + "/Ending.unity", true),
+            };
+            EditorBuildSettings.scenes = list.ToArray();
+        }
+
+        private static T LoadOrCreate<T>(string path) where T : ScriptableObject
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (asset != null) return asset;
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir)) Directory.CreateDirectory(dir);
+            asset = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
