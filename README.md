@@ -1,0 +1,125 @@
+# 余烬 · EMBERS
+
+> Narrative 100X · Assignment 8 · Group X  
+> 一个以 1990 年代临州为背景的 2D 叙事分支动作游戏原型。
+
+![TMP UI 总览](deliverable/Unity_脚手架_截图/00_总览.jpg)
+
+## 当前状态
+
+这是一个**可玩的 Unity 垂直切片**，不是完整游戏：
+
+- 标题 → 第一章 → 第二章 → 第三章 → 三种结局的窄流程已跑通。
+- 第一章已从对话场景升级为**可走动探索**：
+  - 停车场 → 后巷 → 仓库外，三段场景、两段深坑。
+  - 两个检查点、死亡淡出/重生、死亡计数。
+  - 鬼哥 NPC：先和鬼哥说话，才能打开仓库外的储物箱。
+  - 开箱拿密信 → 交给/保留 → 章末转第二章。
+- 6 屏 UI 已换成 **TextMeshPro**：标题、HUD、对话、证据、暂停、结局。
+- 数据驱动：`StoryChapter` ScriptableObject 控制台词、立绘、选项、信任、证据和 flag。
+- 证据 / 信任 / B2 判定 / JSON 存档 / 三结局已接入。
+
+## 快速开始
+
+1. 安装 **Unity 2022.3.62f3c1**（Unity China/Tuanjie 版本即可）。
+2. 用 Unity Hub 打开本仓库根目录。
+3. 打开 `Assets/Game/Scenes/Boot.unity`。
+4. 按 **Play** → 开始新游戏。
+
+### 操作
+
+| 输入 | 行为 |
+|---|---|
+| `A` / `D` 或方向键 | 第一章走动 |
+| `Space` | 第一章跳跃；对话中推进 / 补全打字机 |
+| `E` | 靠近鬼哥 / 储物箱时交互 |
+| `R` | 探索中回到最近检查点；对话中重置当前节点 |
+| 鼠标左键 | 推进对话 |
+| `1` / `2` / `3` 或点击 | 选择选项 |
+| `Tab` | 证据公文包 |
+| `Esc` | 暂停 / 关闭证据 |
+
+## 第一章流程
+
+```text
+Boot（标题）
+  └─ 开始新游戏 → Chapter01_Parking
+       ├─ 停车场：走到鬼哥面前，按 E
+       ├─ 鬼哥：警告 → ghost_talked → 返回探索
+       ├─ 后巷 / 深坑 / 检查点
+       ├─ 仓库外：按 E 打开储物箱
+       ├─ 密信：交给梁警官 / 留在身上
+       ├─ 章末 → Chapter02_Hospital
+       ├─ 第二章：阿七真相 / 隐瞒
+       ├─ 第三章：上交左轮 / 鸿门宴三选一
+       └─ Ending A / B1 / B2
+```
+
+## 工程结构
+
+```text
+Assets/Game/
+├── Art/                 # 背景、角色、道具
+├── Audio/               # 雨声、枪声、UI click
+├── Data/Evidence/       # 7 个 EvidenceDefinition + EvidenceCatalog
+├── Editor/              # ScaffoldBuilder / ScaffoldRender
+├── Prefabs/             # GameManager / UIRoot / Player
+├── Resources/
+│   ├── Fonts/           # Deng / STSong / STZhongsong（运行时动态 TMP 字体）
+│   └── Story/           # 3 个 StoryChapter 资产
+├── Scenes/
+│   ├── Boot.unity
+│   ├── Chapter01_Parking.unity
+│   ├── Chapter02_Hospital.unity
+│   ├── Chapter03_Warehouse.unity
+│   └── Ending.unity
+└── Scripts/
+    ├── Core/            # GameManager / GameState / SaveSystem / SceneFlow / AudioDirector
+    ├── Data/            # StoryChapter / EvidenceDefinition / EvidenceCatalog
+    ├── Story/           # StoryPlayer / BootController / EndingController
+    ├── UI/              # UIRoot / HUD / Dialogue / Evidence / Pause / Ending / FontProvider
+    └── World/           # PlayerMotor2D / Interactable / Checkpoint / DeathZone / CameraFollow2D
+```
+
+## 编辑器工具
+
+- `Embers / 1. Build Scaffold`：重新生成证据资产、3 章剧情、UI/Player/GameManager 预制体、5 个场景和 Build Settings。
+- `Embers / 2. Validate Scaffold`：检查场景、章节、证据目录、状态逻辑和 UI 关键节点。
+
+> **注意**：`Build Scaffold` 会覆盖生成场景和 Prefab。手工改过场景后不要再点它，先备份。
+
+## 已验证
+
+- `Embers / 2. Validate Scaffold`：5 场景、3 章、证据目录、状态逻辑、UI 节点全部通过。
+- 运行时冒烟：Boot → Chapter01 玩家/鬼哥/储物箱/检查点/死亡区正常；鬼哥对话结束回探索；储物箱可开启；死亡后回检查点，`deaths +1`。
+
+## 交付物
+
+- [脚手架使用与继续制作指南](Docs/Embers_Scaffold_Guide.md)
+- [快速说明](deliverable/Unity_脚手架说明.md)
+- [UI 设计稿](deliverable/UI_界面设计/)
+- [21 格分镜](deliverable/分镜_21镜/)
+- [Assignment 8 PDF](deliverable/GroupX_Narrative100X_Assignment%208.pdf)
+- [Assignment 8 PPTX](deliverable/GroupX_Narrative100X_Assignment%208.pptx)
+- [预告片创作文档](deliverable/余烬_预告片创作文档.md)
+- [预告片海报](deliverable/余烬_预告片海报_1920x1080.png)
+- 预告片 MP4：见 GitHub **Releases**（111MB，未放进 Git 历史）。
+
+## 已知限制
+
+- 移动/探索目前只在第一章；第二章、第三章仍是对话场景。
+- 没有战斗、敌人 AI、Tilemap、复杂碰撞或关卡流式加载。
+- 立绘/美术/音频为课程原型占位素材，未做正式资产管线。
+- TMP 中文字体在运行时动态生成；首次进入标题会有一次性创建开销。
+- UI 仍缺手柄导航、按钮动效、多分辨率精修。
+
+## 下一轮
+
+1. 第一章叙事补完：停车场到仓库之间的剧情事件、梁警官电话、章末独白。
+2. 第二、三章探索化：医院病房、仓库长桌复用现有探索层。
+3. 战斗原型：最轻的“举枪 / 瞄准 / 一枪”，不先做完整战斗系统。
+4. UI 动效、手柄、16:10 / 21:9 适配。
+
+## 素材说明
+
+本项目中的图片、字体、音频和影视素材仅用于课程作业/原型演示，版权归原权利人或课程素材库所有；未经授权请勿商用或再分发。代码与叙事文本为 Group X 课程作业内容。
