@@ -6,7 +6,7 @@ This release packages the current Unity playable slice and the 3'59" trailer.
 
 ## Included in this release
 
-- `余烬_游戏预告片_3分59秒.mp4` — final trailer (1920×1080, 3:59).
+- [`EMBERS_Trailer_3m59s_1080p.mp4`](https://github.com/Eldrige617/Embers-Narrative100X/releases/download/v0.3-scaffold/EMBERS_Trailer_3m59s_1080p.mp4) — final trailer (1920×1080, 3:59).
 
 The Unity project, TMP UI, Chapter 01 exploration, NPC event chain, design boards, storyboard and Assignment 8 PDF/PPTX are in the repository.
 

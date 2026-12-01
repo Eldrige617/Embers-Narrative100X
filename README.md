@@ -103,7 +103,7 @@ Assets/Game/
 - [Assignment 8 PPTX](deliverable/GroupX_Narrative100X_Assignment%208.pptx)
 - [预告片创作文档](deliverable/余烬_预告片创作文档.md)
 - [预告片海报](deliverable/余烬_预告片海报_1920x1080.png)
-- 预告片 MP4：见 GitHub **Releases**（111MB，未放进 Git 历史）。
+- [预告片 MP4（3分59秒 · 1080p）](https://github.com/Eldrige617/Embers-Narrative100X/releases/download/v0.3-scaffold/EMBERS_Trailer_3m59s_1080p.mp4)（111MB，未放进 Git 历史）。
 
 ## 已知限制
 
