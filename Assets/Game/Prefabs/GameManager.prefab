@@ -68,6 +68,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d81d992597e952a4fb8fb12df3bc0568, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  useFade: 1
+  fadeOutDuration: 0.35
+  fadeInDuration: 0.5
 --- !u!114 &8362309494617316768
 MonoBehaviour:
   m_ObjectHideFlags: 0

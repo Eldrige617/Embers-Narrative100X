@@ -44,6 +44,15 @@ namespace Embers.Core
         public float fadeOutDuration = 0.35f;
         public float fadeInDuration = 0.5f;
 
+        // 兼容旧 Prefab：字段是后来加的，旧序列化数据里可能全是 0。
+        private bool ShouldFade
+        {
+            get { return useFade || (fadeOutDuration <= 0f && fadeInDuration <= 0f); }
+        }
+
+        private float FadeOutTime { get { return fadeOutDuration > 0f ? fadeOutDuration : 0.35f; } }
+        private float FadeInTime { get { return fadeInDuration > 0f ? fadeInDuration : 0.5f; } }
+
         /// <summary>转场期间 UIRoot 不要提前清掉黑屏，否则会闪一下新场景。</summary>
         public static bool IsTransitioning { get; private set; }
 
@@ -96,13 +105,13 @@ namespace Embers.Core
             Time.timeScale = 1f;
 
             var fader = UIRoot.Instance != null ? UIRoot.Instance.Fader : null;
-            if (useFade && fader != null) yield return fader.FadeOut(fadeOutDuration);
+            if (ShouldFade && fader != null) yield return fader.FadeOut(FadeOutTime);
 
             var async = SceneManager.LoadSceneAsync(sceneName);
             if (async == null)
             {
                 Debug.LogError("[Embers] 场景加载失败: " + sceneName);
-                if (useFade && fader != null) yield return fader.FadeIn(fadeInDuration);
+                if (ShouldFade && fader != null) yield return fader.FadeIn(FadeInTime);
                 loading = false;
                 IsTransitioning = false;
                 yield break;
@@ -118,7 +127,7 @@ namespace Embers.Core
             yield return null;
 
             var currentFader = UIRoot.Instance != null ? UIRoot.Instance.Fader : null;
-            if (useFade && currentFader != null) yield return currentFader.FadeIn(fadeInDuration);
+            if (ShouldFade && currentFader != null) yield return currentFader.FadeIn(FadeInTime);
 
             loading = false;
             IsTransitioning = false;
