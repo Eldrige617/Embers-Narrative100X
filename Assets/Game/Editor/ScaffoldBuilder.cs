@@ -1219,6 +1219,10 @@ namespace Embers.EditorTools
                 {
                     BuildExploration(camGo, sp, playerPrefab, sprites);
                 }
+                else
+                {
+                    BuildNpcs(chapterId, sprites);
+                }
                 Debug.Log("[Embers] Scene " + name + " story=" + chapterId + " exploration=" + exploration);
             }
 
@@ -1287,6 +1291,43 @@ namespace Embers.EditorTools
             follow.minX = -0.2f;
             follow.maxX = 22f;
             follow.fixedY = 0.2f;
+        }
+
+        private static void BuildNpcs(string chapterId, Dictionary<string, Sprite> s)
+        {
+            if (chapterId == "Chapter02_Hospital")
+            {
+                BuildNpc("阿七", "阿七", new Vector3(-3.8f, -1.35f, 0f));
+                BuildNpc("红姐", "红姐", new Vector3(0.6f, -1.35f, 0f));
+                BuildNpc("梁警官", "梁警官", new Vector3(4.8f, -1.35f, 0f));
+            }
+            else if (chapterId == "Chapter03_Warehouse")
+            {
+                BuildNpc("梁警官", "梁警官", new Vector3(-3.8f, -1.25f, 0f));
+                BuildNpc("周伯", "周伯", new Vector3(3.8f, -1.25f, 0f));
+            }
+        }
+
+        private static void BuildNpc(string name, string character, Vector3 position)
+        {
+            var root = new GameObject("NPC_" + name);
+            root.transform.position = position;
+
+            var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer), typeof(Animator));
+            spriteGo.transform.SetParent(root.transform, false);
+            spriteGo.transform.localScale = Vector3.one * 0.14f;
+            spriteGo.transform.localPosition = new Vector3(0f, 0.75f, 0f);
+
+            var sr = spriteGo.GetComponent<SpriteRenderer>();
+            sr.sortingOrder = 4;
+            var idlePath = "Assets/Game/Animation/" + character + "/待机/" + character + "_待机_01.png";
+            sr.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(idlePath);
+
+            var animator = spriteGo.GetComponent<Animator>();
+            var controllerPath = "Assets/Game/Animation/" + character + "/" + character + "_Idle.controller";
+            animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(controllerPath);
+            if (animator.runtimeAnimatorController == null)
+                Debug.LogWarning("[Embers] NPC 缺少 Idle Controller: " + controllerPath);
         }
 
         private static void CreateGround(string name, float x, float width, Dictionary<string, Sprite> s)

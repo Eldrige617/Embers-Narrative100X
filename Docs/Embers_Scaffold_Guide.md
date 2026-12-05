@@ -54,9 +54,10 @@
 ### 角色动画
 
 - 队友的帧动画已导入 Assets/Game/Animation/：9 个角色 × 待机/行走/奔跑。
-- 目前只有玩家接入：Player.prefab/Sprite 上有 Animator + PlayerAnimationController。
+- 玩家：Player.prefab/Sprite 上有 Animator + PlayerAnimationController。
+- 周伯/梁警官/红姐/阿七：已生成 *_Idle.anim / *_Idle.controller，接到 Chapter02/03 的 NPC_* 物体上。
 - 动画素材默认面朝右，PlayerMotor2D 与 PlayerAnimationController 都按这个方向翻转。
-- 执行 Embers / 1. Build Scaffold 会保留玩家动画配置；其他 NPC 的动画接入是后续工作。
+- 执行 Embers / 1. Build Scaffold 会保留玩家与四个 NPC 的动画配置；鬼哥/沈父/老幕僚/帮派龙套的接入是后续工作。
 
 ### 已实现的流程
 

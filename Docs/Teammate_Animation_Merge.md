@@ -58,7 +58,28 @@ horizontal < 0  -> flipX = true
 
 这与 `PlayerAnimationController` 保持一致。
 
-### 5. 生成器同步
+### 5. 四个 NPC 的 Animator
+
+队友只给了帧图，没有给这四个角色生成 .anim / .controller，所以补了：
+
+- 周伯_Idle.anim / 周伯_Idle.controller
+- 梁警官_Idle.anim / 梁警官_Idle.controller
+- 红姐_Idle.anim / 红姐_Idle.controller
+- 阿七_Idle.anim / 阿七_Idle.controller
+
+每个 controller 只有一个默认 Idle 状态，播放 4 张待机帧循环。
+
+场景接入：
+
+| 场景 | NPC |
+|---|---|
+| Chapter02_Hospital | NPC_阿七、NPC_红姐、NPC_梁警官 |
+| Chapter03_Warehouse | NPC_梁警官、NPC_周伯 |
+
+生成工具：[NpcAnimationBuilder.cs](../Assets/Game/Editor/NpcAnimationBuilder.cs)  
+菜单：Embers / 5. Build NPC Animations
+
+### 6. 生成器同步
 
 `ScaffoldBuilder.BuildPlayerPrefab()` 现在也会：
 
