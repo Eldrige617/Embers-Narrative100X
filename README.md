@@ -96,6 +96,7 @@ Assets/Game/
 
 ## 交付物
 
+- [最新 v0.4 Story Complete](https://github.com/Eldrige617/Embers-Narrative100X/releases/tag/v0.4-story)
 - [完整剧情大纲](Docs/Story_Outline.md)
 
 - [脚手架使用与继续制作指南](Docs/Embers_Scaffold_Guide.md)
@@ -118,7 +119,7 @@ Assets/Game/
 
 ## 下一轮
 
-1. 第一章叙事补完：停车场到仓库之间的剧情事件、梁警官电话、章末独白。
+1. 第一章增加更多场景事件与镜头；三章主线已经完成。
 2. 第二、三章探索化：医院病房、仓库长桌复用现有探索层。
 3. 战斗原型：最轻的“举枪 / 瞄准 / 一枪”，不先做完整战斗系统。
 4. UI 动效、手柄、16:10 / 21:9 适配。
