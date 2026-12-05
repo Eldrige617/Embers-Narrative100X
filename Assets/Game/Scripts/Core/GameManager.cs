@@ -96,6 +96,20 @@ namespace Embers.Core
             var loaded = SaveSystem.Load();
             if (loaded != null) state = loaded;
             EnsureStarterEvidence();
+
+            // 已经看完结局的存档不再把玩家送回 Ending 场景，
+            // 否则标题界面的“继续”看起来就像“点开始却进结尾”。
+            if (state.currentChapter == SceneNames.Ending || state.currentChapter == "Ending")
+            {
+                state = new GameState();
+                EnsureStarterEvidence();
+                state.currentChapter = SceneNames.Chapter01;
+                Save();
+                OnStateChanged?.Invoke();
+                Toast("上一条时间线已经结束。新的雨夜开始了。");
+                return;
+            }
+
             OnStateChanged?.Invoke();
         }
 

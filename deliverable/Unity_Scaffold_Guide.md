@@ -27,7 +27,7 @@
 1. 用 Unity 打开 `D:\Unity 2D\Narrative`（版本 2022.3.62f3c1）。
 2. 等待脚本编译完成；如 Console 有报错，先解决报错再继续。
 3. 打开 `Assets/Game/Scenes/Boot.unity`。
-4. 按 **Play**。
+4. 按 **Play**：编辑器会自动从 Boot（标题界面）开始，而不受当前打开的是哪个场景影响。
 5. 点击“开始新游戏”。
 
 ### 操作
@@ -42,6 +42,12 @@
 | 鼠标点击选项 / 1 2 3 | 选择选项 |
 | Tab | 打开/关闭证据公文包 |
 | Esc | 暂停 / 关闭证据 |
+
+### 初始页面 / 继续
+
+- 编辑器里按 Play 会自动从 Boot 开始；也可以点菜单 Embers / 0. Play From Title。
+- 打包后的第一个启动场景仍然是 Build Settings 里的 Boot。
+- 如果存档已经通关（currentChapter == Ending），标题界面的“继续”会重置到第一章，不会再次进入 Ending。
 
 ### 场景转场
 
