@@ -24,11 +24,23 @@ MonoBehaviour:
     enterSetFlag: 
     lines:
     - speaker: "\u65C1\u767D"
-      text: "\u6C38\u660C\u6CF0\u533B\u9662\u3002\u51CC\u6668\u4E24\u70B9\u3002"
+      text: "\u6C38\u660C\u6CF0\u533B\u9662\uFF0C\u51CC\u6668\u4E24\u70B9\u3002\u8D70\u5ECA\u5C3D\u5934\u53EA\u6709\u4E00\u95F4\u75C5\u623F\u8FD8\u4EAE\u7740\u3002"
       portrait: {fileID: 0}
       portraitRight: 1
+    - speaker: "\u65C1\u767D"
+      text: "\u963F\u4E03\u9760\u5728\u5E8A\u5934\uFF0C\u5DE6\u624B\u7F20\u7740\u6E17\u8840\u7684\u7EB1\u5E03\u3002\u7A97\u5916\u7684\u96E8\u628A\u9713\u8679\u6CE1\u6210\u4E00\u7247\u7EA2\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u533B\u751F\u8BF4\u4F60\u8981\u89C2\u5BDF\u4E8C\u5341\u56DB\u5C0F\u65F6\u3002"
+      portrait: {fileID: 21300000, guid: 46b7cbbcb415ada44898f77bb0e44105, type: 3}
+      portraitRight: 1
     - speaker: "\u963F\u4E03"
-      text: "\u54E5\uFF0C\u4F60\u5230\u5E95\u6709\u6CA1\u6709\u4FE1\u8FC7\u6211\u4E00\u6B21\uFF1F"
+      text: "\u6B7B\u4E0D\u4E86\u3002\u54E5\uFF0C\u4F60\u5148\u56DE\u7B54\u6211\u3002"
+      portrait: {fileID: 21300000, guid: 9898123e3bfbca6419a6bdba2c8873cf, type: 3}
+      portraitRight: 1
+    - speaker: "\u963F\u4E03"
+      text: "\u5341\u5E74\u524D\u6C88\u5BB6\u51FA\u4E8B\u90A3\u665A\uFF0C\u4F60\u4E3A\u4EC0\u4E48\u6CA1\u6765\u627E\u6211\uFF1F"
       portrait: {fileID: 21300000, guid: 9898123e3bfbca6419a6bdba2c8873cf, type: 3}
       portraitRight: 1
     - speaker: "\u6C88\u70EC"
@@ -51,34 +63,101 @@ MonoBehaviour:
       setFlag: 
       requiresB2: 0
     nextNodeId: 
+    enterSfx: 
     returnToExploration: 0
   - id: truth
     enterGrantEvidenceIds: []
     enterTrustDelta: 0
     enterSetFlag: 
     lines:
+    - speaker: "\u6C88\u70EC"
+      text: "\u56E0\u4E3A\u6211\u4E0D\u77E5\u9053\u8FD8\u80FD\u4FE1\u8C01\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u5468\u4F2F\u7684\u4EBA\u5728\u8B66\u5C40\u91CC\u3002\u6211\u627E\u8C01\uFF0C\u8C01\u6B7B\u3002"
+      portrait: {fileID: 21300000, guid: 7eccd986bc7dbca45aa480853e34e3c9, type: 3}
+      portraitRight: 1
+    - speaker: "\u963F\u4E03"
+      text: "\u90A3\u4F60\u73B0\u5728\u4FE1\u6211\uFF1F"
+      portrait: {fileID: 21300000, guid: 9898123e3bfbca6419a6bdba2c8873cf, type: 3}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u6211\u4FE1\u3002\u6240\u4EE5\u6211\u628A\u547D\u4EA4\u7ED9\u4F60\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
     - speaker: "\u963F\u4E03"
       text: "\u90A3\u5C31\u522B\u518D\u4E00\u4E2A\u4EBA\u625B\u3002"
       portrait: {fileID: 21300000, guid: 9898123e3bfbca6419a6bdba2c8873cf, type: 3}
       portraitRight: 1
+    - speaker: "\u963F\u4E03"
+      text: "\u7EA2\u59D0\u8BA9\u6211\u628A\u8FD9\u4E2A\u7ED9\u4F60\u3002\u5979\u8BF4\uFF0C\u5468\u4F2F\u7684\u8D26\u4E0D\u6B62\u4E00\u672C\u3002"
+      portrait: {fileID: 21300000, guid: 9898123e3bfbca6419a6bdba2c8873cf, type: 3}
+      portraitRight: 1
+    choices:
+    - text: "\u6536\u4E0B\u963F\u4E03\u7ED9\u7684\u544A\u5BC6\u4FE1\u3002"
+      nextNodeId: tip
+      trustDelta: 0
+      submitEvidenceIds: []
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    - text: "\u8BA9\u4ED6\u7559\u7740\uFF0C\u522B\u628A\u4ED6\u4E5F\u62D6\u8FDB\u6765\u3002"
+      nextNodeId: submit
+      trustDelta: 0
+      submitEvidenceIds: []
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    nextNodeId: 
+    enterSfx: 
+    returnToExploration: 0
+  - id: tip
+    enterGrantEvidenceIds:
+    - tip
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u963F\u4E03"
+      text: "\u4E00\u4E2A\u8857\u8FB9\u6DF7\u6DF7\u5199\u7684\u3002\u4ED6\u4E0D\u6562\u7F72\u540D\u3002"
+      portrait: {fileID: 21300000, guid: 9898123e3bfbca6419a6bdba2c8873cf, type: 3}
+      portraitRight: 1
     - speaker: "\u6C88\u70EC"
-      text: "\u2026\u2026\u597D\u3002"
+      text: "\u533F\u540D\u4FE1\u4E0D\u80FD\u4E0A\u6CD5\u5EAD\uFF0C\u4F46\u80FD\u8BA9\u6211\u77E5\u9053\u8BE5\u627E\u8C01\u3002"
       portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
+    - speaker: "\u963F\u4E03"
+      text: "\u54E5\uFF0C\u522B\u518D\u4E00\u4E2A\u4EBA\u53BB\u3002"
+      portrait: {fileID: 21300000, guid: 9898123e3bfbca6419a6bdba2c8873cf, type: 3}
       portraitRight: 1
     choices: []
     nextNodeId: submit
+    enterSfx: 
     returnToExploration: 0
   - id: hide
     enterGrantEvidenceIds: []
     enterTrustDelta: 0
     enterSetFlag: 
     lines:
+    - speaker: "\u6C88\u70EC"
+      text: "\u8FD8\u4E0D\u662F\u65F6\u5019\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
     - speaker: "\u963F\u4E03"
       text: "\u6211\u61C2\u4E86\u3002"
       portrait: {fileID: 21300000, guid: 9898123e3bfbca6419a6bdba2c8873cf, type: 3}
       portraitRight: 1
+    - speaker: "\u963F\u4E03"
+      text: "\u4F60\u8C01\u90FD\u4E0D\u4FE1\uFF0C\u5305\u62EC\u6211\u3002"
+      portrait: {fileID: 21300000, guid: 9898123e3bfbca6419a6bdba2c8873cf, type: 3}
+      portraitRight: 1
+    - speaker: "\u65C1\u767D"
+      text: "\u4ED6\u628A\u8138\u8F6C\u5411\u7A97\u5916\u3002\u540A\u74F6\u91CC\u7684\u6DB2\u4F53\u4E00\u6EF4\u4E00\u6EF4\u5F80\u4E0B\u6389\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
     choices: []
     nextNodeId: submit
+    enterSfx: 
     returnToExploration: 0
   - id: submit
     enterGrantEvidenceIds:
@@ -87,6 +166,14 @@ MonoBehaviour:
     enterTrustDelta: 0
     enterSetFlag: 
     lines:
+    - speaker: "\u65C1\u767D"
+      text: "\u7EA2\u59D0\u628A\u8D26\u672C\u548C\u78C1\u5E26\u653E\u5728\u5E8A\u5934\u67DC\u4E0A\uFF0C\u6CA1\u8FDB\u95E8\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u5C71\u8054\u7684\u8D26\u3002\u8FD8\u6709\u8001\u5E55\u50DA\u6B7B\u524D\u5F55\u7684\u90A3\u6BB5\u8BDD\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
     - speaker: "\u6881\u8B66\u5B98"
       text: "\u8D26\u672C\u548C\u78C1\u5E26\u5462\uFF1F"
       portrait: {fileID: 21300000, guid: 9b86d5e68d281a04593336f451ad5554, type: 3}
@@ -95,9 +182,13 @@ MonoBehaviour:
       text: "\u5728\u8FD9\u91CC\u3002"
       portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
       portraitRight: 1
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u5355\u6709\u8FD9\u4E9B\u8FD8\u4E0D\u591F\u3002\u5468\u4F2F\u4F1A\u8BF4\u662F\u4F2A\u9020\u7684\u3002"
+      portrait: {fileID: 21300000, guid: 9b86d5e68d281a04593336f451ad5554, type: 3}
+      portraitRight: 1
     choices:
-    - text: "\u4EA4\u7ED9\u6881\u8B66\u5B98\u3002"
-      nextNodeId: end
+    - text: "\u5168\u90E8\u4EA4\u7ED9\u6881\u8B66\u5B98\u3002"
+      nextNodeId: red
       trustDelta: 10
       submitEvidenceIds:
       - ledger
@@ -105,24 +196,112 @@ MonoBehaviour:
       submitRevolver: 0
       setFlag: 
       requiresB2: 0
+    - text: "\u53EA\u4EA4\u8D26\u672C\uFF0C\u78C1\u5E26\u7559\u4E0B\u3002"
+      nextNodeId: red
+      trustDelta: 5
+      submitEvidenceIds:
+      - ledger
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
     - text: "\u518D\u7B49\u7B49\u3002"
-      nextNodeId: end
+      nextNodeId: red
+      trustDelta: -5
+      submitEvidenceIds: []
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    nextNodeId: 
+    enterSfx: 
+    returnToExploration: 0
+  - id: red
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u65C1\u767D"
+      text: "\u8D70\u5ECA\u5C3D\u5934\uFF0C\u7EA2\u59D0\u9760\u7740\u81EA\u52A8\u552E\u8D27\u673A\uFF0C\u624B\u91CC\u5939\u7740\u4E00\u652F\u6CA1\u70B9\u7684\u70DF\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    - speaker: "\u7EA2\u59D0"
+      text: "\u82B1\u540D\u518C\u5728\u6211\u8FD9\u513F\u3002\u5468\u4F2F\u7684\u4EBA\uFF0C\u4ECA\u665A\u90FD\u4F1A\u53BB\u9E3F\u95E8\u5BB4\u3002"
+      portrait: {fileID: 21300000, guid: 44227ad1ec593d746a3faa022ba02170, type: 3}
+      portraitRight: 1
+    - speaker: "\u7EA2\u59D0"
+      text: "\u4F60\u8981\u4E0D\u8981\uFF1F"
+      portrait: {fileID: 21300000, guid: 44227ad1ec593d746a3faa022ba02170, type: 3}
+      portraitRight: 1
+    choices:
+    - text: "\u6536\u4E0B\u82B1\u540D\u518C\u3002"
+      nextNodeId: red_take
+      trustDelta: 5
+      submitEvidenceIds: []
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    - text: "\u4E0D\u8FDE\u7D2F\u5979\u3002"
+      nextNodeId: red_refuse
       trustDelta: 0
       submitEvidenceIds: []
       submitRevolver: 0
       setFlag: 
       requiresB2: 0
     nextNodeId: 
+    enterSfx: 
+    returnToExploration: 0
+  - id: red_take
+    enterGrantEvidenceIds:
+    - roster
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u7EA2\u59D0"
+      text: "\u522B\u6B7B\u3002\u6B7B\u4E86\uFF0C\u5C31\u6CA1\u4EBA\u8BB0\u5F97\u4ED6\u4EEC\u4E86\u3002"
+      portrait: {fileID: 21300000, guid: 44227ad1ec593d746a3faa022ba02170, type: 3}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u4F60\u4E5F\u662F\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
+    choices: []
+    nextNodeId: end
+    enterSfx: 
+    returnToExploration: 0
+  - id: red_refuse
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u6C88\u70EC"
+      text: "\u4F60\u7559\u7740\u3002\u4ECA\u665A\u4E4B\u540E\uFF0C\u4E34\u5DDE\u9700\u8981\u6709\u4EBA\u6D3B\u7740\u4F5C\u8BC1\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
+    - speaker: "\u7EA2\u59D0"
+      text: "\u2026\u2026\u597D\u3002"
+      portrait: {fileID: 21300000, guid: 44227ad1ec593d746a3faa022ba02170, type: 3}
+      portraitRight: 1
+    choices: []
+    nextNodeId: end
+    enterSfx: 
     returnToExploration: 0
   - id: end
     enterGrantEvidenceIds: []
     enterTrustDelta: 0
     enterSetFlag: 
     lines:
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u4ECA\u665A\u4E4B\u540E\uFF0C\u4E34\u5DDE\u8981\u4E48\u6362\u4E00\u79CD\u89C4\u77E9\uFF0C\u8981\u4E48\u6362\u4E00\u4E2A\u6B7B\u4EBA\u3002"
+      portrait: {fileID: 21300000, guid: 9b86d5e68d281a04593336f451ad5554, type: 3}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u90A3\u5C31\u4ECA\u665A\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
     - speaker: "\u65C1\u767D"
-      text: "\u75C5\u623F\u91CC\u53EA\u5269\u96E8\u58F0\u3002"
+      text: "\u96E8\u6CA1\u6709\u505C\u3002\u5929\u5FEB\u4EAE\u4E86\u3002"
       portrait: {fileID: 0}
       portraitRight: 1
     choices: []
     nextNodeId: 
+    enterSfx: 
     returnToExploration: 0

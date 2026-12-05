@@ -35,6 +35,8 @@ namespace Embers.Data
         public List<StoryLine> lines = new List<StoryLine>();
         public List<StoryChoice> choices = new List<StoryChoice>();
         public string nextNodeId;
+        /// <summary>进入节点时播放的音效：gunshot / rain_stop。</summary>
+        public string enterSfx;
         /// <summary>对话结束后回到探索，不完成整章（用于 NPC/可重复事件）。</summary>
         public bool returnToExploration;
     }

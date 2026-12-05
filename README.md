@@ -17,6 +17,7 @@
   - 开箱拿密信 → 交给/保留 → 章末转第二章。
 - 6 屏 UI 已换成 **TextMeshPro**：标题、HUD、对话、证据、暂停、结局。
 - 数据驱动：`StoryChapter` ScriptableObject 控制台词、立绘、选项、信任、证据和 flag。
+- **三章剧情已写完**：第一/二/三章主线、三件可选证据、三个结局与独立尾声；B2 需要“持有必要证据 + 左轮上交 + 信任 ≥ 50”。
 - 证据 / 信任 / B2 判定 / JSON 存档 / 三结局已接入。
 
 ## 快速开始
@@ -45,14 +46,14 @@
 Boot（标题）
   └─ 开始新游戏 → Chapter01_Parking
        ├─ 停车场：走到鬼哥面前，按 E
-       ├─ 鬼哥：警告 → ghost_talked → 返回探索
+       ├─ 鬼哥：警告 / 可选「收条」→ ghost_talked → 返回探索
        ├─ 后巷 / 深坑 / 检查点
        ├─ 仓库外：按 E 打开储物箱
        ├─ 密信：交给梁警官 / 留在身上
        ├─ 章末 → Chapter02_Hospital
-       ├─ 第二章：阿七真相 / 隐瞒
+       ├─ 第二章：阿七真相 / 隐瞒；可选告密信 / 花名册
        ├─ 第三章：上交左轮 / 鸿门宴三选一
-       └─ Ending A / B1 / B2
+       └─ Ending A 余烬 / B1 灰烬 / B2 生火
 ```
 
 ## 工程结构
@@ -62,7 +63,7 @@ Assets/Game/
 ├── Art/                 # 背景、角色、道具
 ├── Audio/               # 雨声、枪声、UI click
 ├── Data/Evidence/       # 7 个 EvidenceDefinition + EvidenceCatalog
-├── Editor/              # ScaffoldBuilder / ScaffoldRender
+├── Editor/              # ScaffoldBuilder / StoryBranchTest / ScaffoldRender
 ├── Prefabs/             # GameManager / UIRoot / Player
 ├── Resources/
 │   ├── Fonts/           # Deng / STSong / STZhongsong（运行时动态 TMP 字体）
@@ -95,6 +96,8 @@ Assets/Game/
 
 ## 交付物
 
+- [完整剧情大纲](Docs/Story_Outline.md)
+
 - [脚手架使用与继续制作指南](Docs/Embers_Scaffold_Guide.md)
 - [快速说明](deliverable/Unity_脚手架说明.md)
 - [UI 设计稿](deliverable/UI_界面设计/)
@@ -107,8 +110,8 @@ Assets/Game/
 
 ## 已知限制
 
-- 移动/探索目前只在第一章；第二章、第三章仍是对话场景。
-- 没有战斗、敌人 AI、Tilemap、复杂碰撞或关卡流式加载。
+- 移动/探索目前只在第一章；第二章、第三章是对话+选择场景，尚未做走动探索。
+- 没有战斗、敌人 AI、Tilemap、复杂碰撞或关卡流式加载；三章剧情已完整可通。
 - 立绘/美术/音频为课程原型占位素材，未做正式资产管线。
 - TMP 中文字体在运行时动态生成；首次进入标题会有一次性创建开销。
 - UI 仍缺手柄导航、按钮动效、多分辨率精修。

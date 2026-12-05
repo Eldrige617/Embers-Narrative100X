@@ -77,6 +77,7 @@ namespace Embers.EditorTools
                 var asset = AssetDatabase.LoadAssetAtPath<StoryChapter>(Root + "/Resources/Story/" + chapter + ".asset");
                 if (asset == null) errors.Add("Missing story: " + chapter);
                 else if (asset.nodes == null || asset.nodes.Count == 0) errors.Add("Empty story: " + chapter);
+                else ValidateStoryGraph(asset, errors);
             }
 
             foreach (var scene in new[] { "Boot", "Chapter01_Parking", "Chapter02_Hospital", "Chapter03_Warehouse", "Ending" })
@@ -128,6 +129,40 @@ namespace Embers.EditorTools
             {
                 foreach (var e in errors) Debug.LogError("[Embers] Validation: " + e);
                 if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+        }
+
+        private static void ValidateStoryGraph(StoryChapter chapter, List<string> errors)
+        {
+            var ids = new HashSet<string>();
+            foreach (var node in chapter.nodes)
+            {
+                if (node == null || string.IsNullOrEmpty(node.id))
+                {
+                    errors.Add(chapter.chapterId + ": 存在空节点或空 id");
+                    continue;
+                }
+                if (!ids.Add(node.id)) errors.Add(chapter.chapterId + ": 重复节点 " + node.id);
+            }
+
+            if (!ids.Contains(chapter.startNodeId))
+                errors.Add(chapter.chapterId + ": startNodeId 不存在: " + chapter.startNodeId);
+
+            foreach (var node in chapter.nodes)
+            {
+                if (node == null) continue;
+                if (!string.IsNullOrEmpty(node.nextNodeId) && !ids.Contains(node.nextNodeId))
+                    errors.Add(chapter.chapterId + "/" + node.id + ": nextNodeId 不存在: " + node.nextNodeId);
+
+                if (node.choices != null)
+                {
+                    foreach (var choice in node.choices)
+                    {
+                        if (choice == null) continue;
+                        if (!string.IsNullOrEmpty(choice.nextNodeId) && !ids.Contains(choice.nextNodeId))
+                            errors.Add(chapter.chapterId + "/" + node.id + ": choice 目标不存在: " + choice.nextNodeId);
+                    }
+                }
             }
         }
 
@@ -314,14 +349,29 @@ namespace Embers.EditorTools
 
             var ghost = N("npc_ghost");
             ghost.enterSetFlag = "ghost_talked";
-            ghost.returnToExploration = true;
             ghost.lines.Add(L("鬼哥", "货在仓库外的储物箱里。拿了就走，别多问。", s["gui"]));
             ghost.lines.Add(L("沈烬", "你今晚一直在看码头。", s["face_alert"]));
             ghost.lines.Add(L("鬼哥", "周伯的人来了。别从正门走。", s["gui"]));
-            ghost.lines.Add(L("旁白", "他把帽檐压得更低，退回雨里。"));
+            ghost.lines.Add(L("沈烬", "他给了你什么？", s["face_calm"]));
+            ghost.lines.Add(L("鬼哥", "……一张收条。够我闭嘴，也够你保命。", s["gui"]));
+            ghost.choices.Add(C("收下那张收条。", "ghost_receipt"));
+            ghost.choices.Add(C("不问了，转身离开。", "ghost_leave"));
+
+            var ghostReceipt = N("ghost_receipt");
+            ghostReceipt.returnToExploration = true;
+            ghostReceipt.enterGrantEvidenceIds.Add("receipt");
+            ghostReceipt.lines.Add(L("鬼哥", "周伯给的钱，我一分没花。收条上有他的印。", s["gui"]));
+            ghostReceipt.lines.Add(L("沈烬", "你留着命，比留着钱有用。", s["face_calm"]));
+            ghostReceipt.lines.Add(L("旁白", "鬼哥把收条塞进他手里，转身走进雨里。"));
+
+            var ghostLeave = N("ghost_leave");
+            ghostLeave.returnToExploration = true;
+            ghostLeave.lines.Add(L("旁白", "鬼哥没有再说。他把帽檐压低，退回雨里。"));
+            ghostLeave.lines.Add(L("沈烬", "每个人都有自己的价码。", s["face_sad"]));
 
             var start = N("start");
             start.lines.Add(L("旁白", "鬼哥说的储物箱就在仓库外。"));
+            start.lines.Add(L("旁白", "箱子是旧的，锁却换过。雨水顺着铁皮往下淌。"));
             start.lines.Add(L("沈烬", "先看看里面有什么。", s["face_calm"]));
             start.choices.Add(C("打开储物箱。", "open"));
             start.choices.Add(C("先观察四周。", "observe"));
@@ -329,66 +379,116 @@ namespace Embers.EditorTools
             var observe = N("observe");
             observe.lines.Add(L("旁白", "雨里停着一辆没熄火的车。车窗后有人影。"));
             observe.lines.Add(L("沈烬", "……有人在盯我。", s["face_alert"]));
+            observe.lines.Add(L("旁白", "他数了三秒。车没有动，人影也没有动。"));
             observe.nextNodeId = "open";
 
             var open = N("open");
             open.enterGrantEvidenceIds.Add("letter");
             open.enterTrustDelta = 10;
-            open.lines.Add(L("旁白", "储物箱里是一封手写密信。落款：周伯。"));
-            open.lines.Add(L("沈烬", "他终于露出尾巴了。", s["face_calm"]));
+            open.lines.Add(L("旁白", "储物箱里是一封手写密信，和一张旧照片。"));
+            open.lines.Add(L("旁白", "照片上，父亲、周伯、还有一个年轻时的鬼哥，站在山联招牌下。"));
+            open.lines.Add(L("沈烬", "周伯的字。他亲手把山联卖给了和胜联。", s["face_calm"]));
+            open.lines.Add(L("沈烬", "十年。他终于肯自己写下来。", s["face_alert"]));
             open.lines.Add(L("梁警官", "仇恨，不能当作证据。", s["liang"]));
             open.choices.Add(C("把密信交给梁警官。", "submit", 5, new[] { "letter" }));
             open.choices.Add(C("把密信留在身上。", "keep"));
 
             var submit = N("submit");
             submit.lines.Add(L("梁警官", "单凭一封密信，还不足以送他上法庭。", s["liang"]));
-            submit.lines.Add(L("沈烬", "我知道。", s["face_calm"]));
+            submit.lines.Add(L("梁警官", "但至少，能让他睡不着。", s["liang"]));
+            submit.lines.Add(L("沈烬", "我要的不是他睡不着。", s["face_calm"]));
             submit.nextNodeId = "end";
 
             var keep = N("keep");
             keep.lines.Add(L("沈烬", "还不到时候。", s["face_calm"]));
+            keep.lines.Add(L("旁白", "他把信折好，贴着胸口放进内袋。纸页被雨打湿了一角。"));
             keep.nextNodeId = "end";
 
             var end = N("end");
-            end.lines.Add(L("旁白", "雨更大了。"));
+            end.lines.Add(L("梁警官", "阿七在医院。他出事了。", s["liang"]));
+            end.lines.Add(L("沈烬", "谁干的？", s["face_alert"]));
+            end.lines.Add(L("梁警官", "周伯的人。你现在去，还来得及见他最后一面。", s["liang"]));
+            end.lines.Add(L("旁白", "雨更大了。远处医院的灯，像一枚没熄的烟头。"));
 
-            ch.nodes.AddRange(new[] { ghost, start, observe, open, submit, keep, end });
+            ch.nodes.AddRange(new[] { ghost, ghostReceipt, ghostLeave, start, observe, open, submit, keep, end });
             EditorUtility.SetDirty(ch);
-            Debug.Log("[Embers] BuildChapter01 returning " + (ch != null) + " nodes=" + ch.nodes.Count);
             return ch;
         }
 
         private static StoryChapter BuildChapter02(Dictionary<string, Sprite> s)
         {
             var ch = NewChapter("Chapter02_Hospital", "第二章 · 裂痕", "永昌泰医院 · 病房 7 · 02:14", "听完阿七那句话。");
+
             var start = N("start");
-            start.lines.Add(L("旁白", "永昌泰医院。凌晨两点。"));
-            start.lines.Add(L("阿七", "哥，你到底有没有信过我一次？", s["qi"]));
+            start.lines.Add(L("旁白", "永昌泰医院，凌晨两点。走廊尽头只有一间病房还亮着。"));
+            start.lines.Add(L("旁白", "阿七靠在床头，左手缠着渗血的纱布。窗外的雨把霓虹泡成一片红。"));
+            start.lines.Add(L("沈烬", "医生说你要观察二十四小时。", s["face_sad"]));
+            start.lines.Add(L("阿七", "死不了。哥，你先回答我。", s["qi"]));
+            start.lines.Add(L("阿七", "十年前沈家出事那晚，你为什么没来找我？", s["qi"]));
             start.lines.Add(L("沈烬", "……", s["face_sad"]));
             start.choices.Add(C("把计划全部告诉他。", "truth", 25));
             start.choices.Add(C("继续隐瞒。", "hide", -15));
 
             var truth = N("truth");
+            truth.lines.Add(L("沈烬", "因为我不知道还能信谁。", s["face_calm"]));
+            truth.lines.Add(L("沈烬", "周伯的人在警局里。我找谁，谁死。", s["face_alert"]));
+            truth.lines.Add(L("阿七", "那你现在信我？", s["qi"]));
+            truth.lines.Add(L("沈烬", "我信。所以我把命交给你。", s["face_calm"]));
             truth.lines.Add(L("阿七", "那就别再一个人扛。", s["qi"]));
-            truth.lines.Add(L("沈烬", "……好。", s["face_calm"]));
-            truth.nextNodeId = "submit";
+            truth.lines.Add(L("阿七", "红姐让我把这个给你。她说，周伯的账不止一本。", s["qi"]));
+            truth.choices.Add(C("收下阿七给的告密信。", "tip"));
+            truth.choices.Add(C("让他留着，别把他也拖进来。", "submit"));
+
+            var tip = N("tip");
+            tip.enterGrantEvidenceIds.Add("tip");
+            tip.lines.Add(L("阿七", "一个街边混混写的。他不敢署名。", s["qi"]));
+            tip.lines.Add(L("沈烬", "匿名信不能上法庭，但能让我知道该找谁。", s["face_calm"]));
+            tip.lines.Add(L("阿七", "哥，别再一个人去。", s["qi"]));
+            tip.nextNodeId = "submit";
 
             var hide = N("hide");
+            hide.lines.Add(L("沈烬", "还不是时候。", s["face_calm"]));
             hide.lines.Add(L("阿七", "我懂了。", s["qi"]));
+            hide.lines.Add(L("阿七", "你谁都不信，包括我。", s["qi"]));
+            hide.lines.Add(L("旁白", "他把脸转向窗外。吊瓶里的液体一滴一滴往下掉。"));
             hide.nextNodeId = "submit";
 
             var submit = N("submit");
             submit.enterGrantEvidenceIds.Add("ledger");
             submit.enterGrantEvidenceIds.Add("tape");
+            submit.lines.Add(L("旁白", "红姐把账本和磁带放在床头柜上，没进门。"));
+            submit.lines.Add(L("沈烬", "山联的账。还有老幕僚死前录的那段话。", s["face_calm"]));
             submit.lines.Add(L("梁警官", "账本和磁带呢？", s["liang"]));
             submit.lines.Add(L("沈烬", "在这里。", s["face_calm"]));
-            submit.choices.Add(C("交给梁警官。", "end", 10, new[] { "ledger", "tape" }));
-            submit.choices.Add(C("再等等。", "end"));
+            submit.lines.Add(L("梁警官", "单有这些还不够。周伯会说是伪造的。", s["liang"]));
+            submit.choices.Add(C("全部交给梁警官。", "red", 10, new[] { "ledger", "tape" }));
+            submit.choices.Add(C("只交账本，磁带留下。", "red", 5, new[] { "ledger" }));
+            submit.choices.Add(C("再等等。", "red", -5));
+
+            var red = N("red");
+            red.lines.Add(L("旁白", "走廊尽头，红姐靠着自动售货机，手里夹着一支没点的烟。"));
+            red.lines.Add(L("红姐", "花名册在我这儿。周伯的人，今晚都会去鸿门宴。", s["hong"]));
+            red.lines.Add(L("红姐", "你要不要？", s["hong"]));
+            red.choices.Add(C("收下花名册。", "red_take", 5));
+            red.choices.Add(C("不连累她。", "red_refuse"));
+
+            var redTake = N("red_take");
+            redTake.enterGrantEvidenceIds.Add("roster");
+            redTake.lines.Add(L("红姐", "别死。死了，就没人记得他们了。", s["hong"]));
+            redTake.lines.Add(L("沈烬", "你也是。", s["face_calm"]));
+            redTake.nextNodeId = "end";
+
+            var redRefuse = N("red_refuse");
+            redRefuse.lines.Add(L("沈烬", "你留着。今晚之后，临州需要有人活着作证。", s["face_calm"]));
+            redRefuse.lines.Add(L("红姐", "……好。", s["hong"]));
+            redRefuse.nextNodeId = "end";
 
             var end = N("end");
-            end.lines.Add(L("旁白", "病房里只剩雨声。"));
+            end.lines.Add(L("梁警官", "今晚之后，临州要么换一种规矩，要么换一个死人。", s["liang"]));
+            end.lines.Add(L("沈烬", "那就今晚。", s["face_calm"]));
+            end.lines.Add(L("旁白", "雨没有停。天快亮了。"));
 
-            ch.nodes.AddRange(new[] { start, truth, hide, submit, end });
+            ch.nodes.AddRange(new[] { start, truth, tip, hide, submit, red, redTake, redRefuse, end });
             EditorUtility.SetDirty(ch);
             return ch;
         }
@@ -396,21 +496,60 @@ namespace Embers.EditorTools
         private static StoryChapter BuildChapter03(Dictionary<string, Sprite> s)
         {
             var ch = NewChapter("Chapter03_Warehouse", "第三章 · 鸿门宴", "鸿门宴仓库 · 雨夜", "做出最后的选择。");
+
             var start = N("start");
-            start.lines.Add(L("旁白", "鸿门宴。长桌。三种规矩。"));
+            start.lines.Add(L("旁白", "鸿门宴仓库。长桌。三把椅子。一盏吊灯。"));
+            start.lines.Add(L("旁白", "桌上是热茶，墙上是旧山联旗。门外停着两辆没熄火的车。"));
+            start.lines.Add(L("周伯", "坐。你父亲当年也坐这个位置。", s["zhou"]));
+            start.lines.Add(L("沈烬", "他坐的时候，你站在他身后。", s["face_alert"]));
             start.lines.Add(L("周伯", "江湖，本就是人走茶凉。", s["zhou"]));
             start.lines.Add(L("梁警官", "证据齐了，只差你的选择。", s["liang"]));
-            start.choices.Add(C("把左轮交给梁警官。", "final", 0, null, true));
-            start.choices.Add(C("把左轮留在身上。", "final"));
+            start.choices.Add(C("把左轮交给梁警官。", "hand_in", 0, null, true));
+            start.choices.Add(C("把左轮留在身上。", "keep_gun"));
+
+            var handIn = N("hand_in");
+            handIn.lines.Add(L("梁警官", "这把枪，会作为物证。", s["liang"]));
+            handIn.lines.Add(L("周伯", "你连你父亲最后的东西也交？", s["zhou"]));
+            handIn.lines.Add(L("沈烬", "他留下的不是枪。是让我别变成你。", s["face_calm"]));
+            handIn.nextNodeId = "final";
+
+            var keepGun = N("keep_gun");
+            keepGun.lines.Add(L("周伯", "你还是沈家的种。", s["zhou"]));
+            keepGun.lines.Add(L("梁警官", "沈烬。枪在你手里，选择也在你手里。", s["liang"]));
+            keepGun.nextNodeId = "final";
 
             var final = N("final");
+            final.lines.Add(L("旁白", "周伯把茶杯推过来。杯底压着一张旧照片。"));
+            final.lines.Add(L("周伯", "阿七在医院，红姐在门外。你以为你还有别的路？", s["zhou"]));
+            final.lines.Add(L("梁警官", "把东西给我，我保他们。", s["liang"]));
+            final.lines.Add(L("周伯", "或者，坐下。椅子还是热的。", s["zhou"]));
             final.lines.Add(L("旁白", "三个人。三种规矩。"));
             final.lines.Add(L("沈烬", "这一次，我选。", s["face_calm"]));
-            final.choices.Add(C("交出证据，配合警方。", "", 0, new[] { "letter", "ledger", "tape" }, true, "ending_b2", true));
-            final.choices.Add(C("扣下扳机，亲手了结。", "", 0, null, false, "ending_b1"));
-            final.choices.Add(C("出卖同伴，投靠周伯。", "", 0, null, false, "ending_a"));
+            final.choices.Add(C("交出证据，配合警方。", "ending_b2", 0, new[] { "letter", "ledger", "tape" }, true, "ending_b2", true));
+            final.choices.Add(C("扣下扳机，亲手了结。", "ending_b1", 0, null, false, "ending_b1"));
+            final.choices.Add(C("出卖同伴，投靠周伯。", "ending_a", 0, null, false, "ending_a"));
 
-            ch.nodes.AddRange(new[] { start, final });
+            var endingB2 = N("ending_b2");
+            endingB2.enterSfx = "rain_stop";
+            endingB2.lines.Add(L("旁白", "枪被放在桌上。梁把证据一件件装进证物袋。"));
+            endingB2.lines.Add(L("周伯", "你以为一张法庭传票，能杀得了我？", s["zhou"]));
+            endingB2.lines.Add(L("梁警官", "不能。但能让你坐在这里，听别人念你的名字。", s["liang"]));
+            endingB2.lines.Add(L("旁白", "门外，阿七扶着墙站着；红姐把伞递给他。"));
+            endingB2.lines.Add(L("旁白", "雨停了。天光从铁窗的缝里漏进来。"));
+
+            var endingB1 = N("ending_b1");
+            endingB1.enterSfx = "gunshot";
+            endingB1.lines.Add(L("旁白", "枪响。周伯倒下时，茶还是热的。"));
+            endingB1.lines.Add(L("梁警官", "沈烬。把枪放下。", s["liang"]));
+            endingB1.lines.Add(L("旁白", "阿七在门外喊他的名字。他没有回头。"));
+            endingB1.lines.Add(L("旁白", "雨没有停。临州多了一个死人，少了一个答案。"));
+
+            var endingA = N("ending_a");
+            endingA.lines.Add(L("周伯", "聪明。椅子是你的了。", s["zhou"]));
+            endingA.lines.Add(L("旁白", "梁被按在桌上。阿七的电话再也没人接。"));
+            endingA.lines.Add(L("旁白", "沈烬坐下。窗外的雨声，像很多年前那一夜。"));
+
+            ch.nodes.AddRange(new[] { start, handIn, keepGun, final, endingB2, endingB1, endingA });
             EditorUtility.SetDirty(ch);
             return ch;
         }

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using Embers.Core;
 using Embers.Data;
 using Embers.UI;
@@ -124,6 +124,11 @@ namespace Embers.Story
             }
             if (node.enterTrustDelta != 0) gm.AddTrust(node.enterTrustDelta);
             if (!string.IsNullOrEmpty(node.enterSetFlag)) gm.SetFlag(node.enterSetFlag);
+            if (!string.IsNullOrEmpty(node.enterSfx) && gm.Audio != null)
+            {
+                if (node.enterSfx == "gunshot") gm.Audio.PlayGunshot();
+                else if (node.enterSfx == "rain_stop") gm.Audio.StopRain();
+            }
         }
 
         private void ShowNext()

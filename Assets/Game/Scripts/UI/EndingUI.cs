@@ -1,4 +1,4 @@
-﻿using Embers.Core;
+using Embers.Core;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
@@ -54,7 +54,7 @@ namespace Embers.UI
                     Set("ENDING B2  ·  THE FIRE", "生 火", "雨停了。\n沈烬把证据交给梁警官，也把后背交给了阿七和红姐。\n法庭的灯亮起时，他终于不再站在雨里。", "信任达成 · 证据提交 · 弧光完整");
                     break;
                 case "ending_b1":
-                    Set("ENDING B1  ·  NEXT BEST", "次结局", "周伯死了。\n仇报了，但枪声把所有人留在了原地。\n梁警官在门外等着，雨没有停。", "信任同伴 · 坚持私刑 · 弧光 50%");
+                    Set("ENDING B1  ·  ASHES", "灰 烬", "周伯死了。\n仇报了，但枪声把所有人留在了原地。\n梁警官在门外等着，雨没有停。", "信任同伴 · 坚持私刑 · 弧光 50%");
                     break;
                 default:
                     Set("ENDING A  ·  EMBERS", "余 烬", "他坐上了那把椅子。\n椅子还是热的，门还是背对的。\n雨声盖过了所有人的名字。", "出卖同伴 · 弧光 0%");

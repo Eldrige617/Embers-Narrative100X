@@ -71,6 +71,7 @@ namespace Embers.Core
             state.currentChapter = SceneNames.Chapter01;
             Save();
             OnStateChanged?.Invoke();
+            if (Audio != null) Audio.PlayRain();
             Toast("新的雨夜开始了。");
         }
 
@@ -164,7 +165,6 @@ namespace Embers.Core
                 if (def == null) continue;
                 if (def.id == "revolver") continue;
                 if (!state.HasEvidence(def.id)) return false;
-                if (!state.HasSubmitted(def.id)) return false;
             }
 
             return true;

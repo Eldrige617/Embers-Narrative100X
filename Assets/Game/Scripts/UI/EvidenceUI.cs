@@ -14,6 +14,7 @@ namespace Embers.UI
         private readonly TMP_Text[] sources = new TMP_Text[4];
         private readonly TMP_Text[] stamps = new TMP_Text[4];
         private TMP_Text optionalLine;
+        private TMP_Text noteText;
         private Button closeButton;
 
         private void Awake()
@@ -25,6 +26,7 @@ namespace Embers.UI
                 stamps[i] = FindText("Row" + i + "/Stamp");
             }
             optionalLine = FindText("OptionalLine");
+            noteText = FindText("SidePanel/Note");
             var t = transform.Find("CloseButton");
             if (t != null) closeButton = t.GetComponent<Button>();
             if (closeButton != null) closeButton.onClick.AddListener(Close);
@@ -54,7 +56,7 @@ namespace Embers.UI
             {
                 if (def == null) continue;
                 if (def.required) required.Add(def);
-                else optional.Add(def.displayName);
+                else optional.Add(def.displayName + (gm.State.HasEvidence(def.id) ? "（已获得）" : "（未获得）"));
             }
             required.Sort((a, b) => a.order.CompareTo(b.order));
 
@@ -92,6 +94,13 @@ namespace Embers.UI
                 var sb = new StringBuilder("可选证据：");
                 sb.Append(optional.Count > 0 ? string.Join("  /  ", optional) : "无");
                 optionalLine.text = sb.ToString();
+            }
+
+            if (noteText != null)
+            {
+                noteText.text = gm.CanUnlockB2()
+                    ? "证据链完整。\n鸿门宴上，你可以选择配合警方。"
+                    : "还差一些东西。\n信任、证据，或者那把左轮。";
             }
         }
 
