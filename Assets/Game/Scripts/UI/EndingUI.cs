@@ -1,3 +1,9 @@
+// ============================================================
+// 《余烬》EMBERS · Unity 2D 叙事原型
+// 文件：EndingUI.cs
+// 职责：结局卡：根据 ending_a / ending_b1 / ending_b2 显示标题、正文与状态。
+// 说明：由 EndingController 调用；Replay / ReturnTitle 会走 SceneFlow 转场。
+// ============================================================
 using Embers.Core;
 using UnityEngine;
 using TMPro;
@@ -7,6 +13,7 @@ namespace Embers.UI
 {
     public class EndingUI : MonoBehaviour
     {
+        // 结局卡的标题、正文、状态与两个按钮。
         private TMP_Text kicker;
         private TMP_Text title;
         private TMP_Text body;
@@ -14,6 +21,7 @@ namespace Embers.UI
         private Button returnButton;
         private Button replayButton;
 
+        // Awake：绑定文本与按钮。
         private void Awake()
         {
             kicker = FindText("EndingKicker");
@@ -39,6 +47,7 @@ namespace Embers.UI
             return t != null ? t.GetComponent<Button>() : null;
         }
 
+        // 根据 ending_a / ending_b1 / ending_b2 选一套文案。
         public void Show(string flag)
         {
             if (string.IsNullOrEmpty(flag) && GameManager.Instance != null)
@@ -62,6 +71,7 @@ namespace Embers.UI
             }
         }
 
+        // 一次性写入四块文本，避免重复赋值代码。
         private void Set(string k, string t, string b, string s)
         {
             if (kicker != null) kicker.text = k;
@@ -70,11 +80,13 @@ namespace Embers.UI
             if (stateText != null) stateText.text = s;
         }
 
+        // 回标题：只发转场请求，BootController 负责显示标题。
         private void ReturnTitle()
         {
             if (SceneFlow.Instance != null) SceneFlow.Instance.LoadTitle();
         }
 
+        // 重玩：重置状态并转场到第一章。
         private void Replay()
         {
             if (GameManager.Instance != null)

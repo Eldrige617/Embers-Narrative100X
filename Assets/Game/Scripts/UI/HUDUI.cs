@@ -1,3 +1,9 @@
+// ============================================================
+// 《余烬》EMBERS · Unity 2D 叙事原型
+// 文件：HUDUI.cs
+// 职责：探索/对话 HUD：章节、地点、证据数、目标、交互提示。
+// 说明：常驻在 UIRoot 下；章节绑定与区域提示都走这里。
+// ============================================================
 using Embers.Core;
 using Embers.Data;
 using UnityEngine;
@@ -8,6 +14,7 @@ namespace Embers.UI
 {
     public class HUDUI : MonoBehaviour
     {
+        // HUD 上的四块文本 + 交互提示。
         private TMP_Text chapterText;
         private TMP_Text locationText;
         private TMP_Text evidenceText;
@@ -16,6 +23,7 @@ namespace Embers.UI
         private GameObject promptPanel;
         private TMP_Text promptText;
 
+        // Awake：按名字绑定文本；交互提示默认隐藏。
         private void Awake()
         {
             chapterText = FindText("ChapterText");
@@ -32,6 +40,7 @@ namespace Embers.UI
             }
         }
 
+        // 靠近 NPC/储物箱时显示“按 E ...”。
         public void ShowPrompt(string value)
         {
             if (promptPanel == null) return;
@@ -39,23 +48,27 @@ namespace Embers.UI
             promptPanel.SetActive(true);
         }
 
+        // 离开触发器时收起提示。
         public void HidePrompt()
         {
             if (promptPanel != null) promptPanel.SetActive(false);
         }
 
+        // 区域触发器更新地点/目标。
         public void SetLocation(string location, string objective)
         {
             if (locationText != null) locationText.text = location;
             if (objectiveText != null && !string.IsNullOrEmpty(objective)) objectiveText.text = "目标：" + objective;
         }
 
+        // 订阅状态变化；证据数会随获得/提交自动刷新。
         private void OnEnable()
         {
             if (GameManager.Instance != null) GameManager.Instance.OnStateChanged += Refresh;
             Refresh();
         }
 
+        // 面板关闭时退订，避免重复刷新。
         private void OnDisable()
         {
             if (GameManager.Instance != null) GameManager.Instance.OnStateChanged -= Refresh;
@@ -67,6 +80,7 @@ namespace Embers.UI
             return t != null ? t.GetComponent<TMP_Text>() : null;
         }
 
+        // 新章节开始时写入标题、地点、目标。
         public void Bind(StoryChapter storyChapter)
         {
             chapter = storyChapter;
@@ -76,6 +90,7 @@ namespace Embers.UI
             Refresh();
         }
 
+        // 刷新证据数量（00 格式）与当前章节信息。
         public void Refresh()
         {
             if (evidenceText == null || GameManager.Instance == null) return;

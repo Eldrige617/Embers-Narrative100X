@@ -1,3 +1,9 @@
+// ============================================================
+// 《余烬》EMBERS · Unity 2D 叙事原型
+// 文件：EvidenceUI.cs
+// 职责：证据公文包：4 行必要证据 + 可选证据提示 + B2 条件提示。
+// 说明：由 UIRoot 持有；Tab 打开，数据来自 GameManager.State 与 EvidenceCatalog。
+// ============================================================
 using System.Collections.Generic;
 using System.Text;
 using Embers.Core;
@@ -10,6 +16,7 @@ namespace Embers.UI
 {
     public class EvidenceUI : MonoBehaviour
     {
+        // 四行必要证据的 Name / Source / Stamp 文本引用。
         private readonly TMP_Text[] names = new TMP_Text[4];
         private readonly TMP_Text[] sources = new TMP_Text[4];
         private readonly TMP_Text[] stamps = new TMP_Text[4];
@@ -17,6 +24,7 @@ namespace Embers.UI
         private TMP_Text noteText;
         private Button closeButton;
 
+        // Awake：绑定四行文本、可选证据行、B2 提示和关闭按钮。
         private void Awake()
         {
             for (int i = 0; i < 4; i++)
@@ -38,11 +46,13 @@ namespace Embers.UI
             return t != null ? t.GetComponent<TMP_Text>() : null;
         }
 
+        // 每次打开都刷新，保证提交/获得证据后立刻看到新状态。
         private void OnEnable()
         {
             Refresh();
         }
 
+        // 重新生成证据列表：必要证据按 order 排序，可选证据显示是否获得。
         public void Refresh()
         {
             if (GameManager.Instance == null) return;
@@ -104,6 +114,7 @@ namespace Embers.UI
             }
         }
 
+        // 关闭公文包（UIRoot.HideEvidence 会恢复 TimeScale）。
         public void Close()
         {
             if (UIRoot.Instance != null) UIRoot.Instance.HideEvidence();

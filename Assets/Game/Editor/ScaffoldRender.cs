@@ -1,4 +1,10 @@
-﻿using System.IO;
+// ============================================================
+// 《余烬》EMBERS · Unity 2D 叙事原型
+// 文件：ScaffoldRender.cs
+// 职责：编辑器截图工具：在 Edit Mode 渲染 UIRoot 的 6 屏 PNG。
+// 说明：仅用于视觉 QA，不是运行时依赖。
+// ============================================================
+using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;

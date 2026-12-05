@@ -1,3 +1,9 @@
+// ============================================================
+// 《余烬》EMBERS · Unity 2D 叙事原型
+// 文件：ScaffoldBuilder.cs
+// 职责：编辑器一键生成/验证工具：证据、剧情、Prefab、5 个场景、Build Settings。
+// 说明：菜单 Embers/1、2；修改生成规则后重新 Build Scaffold。
+// ============================================================
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -33,6 +39,7 @@ namespace Embers.EditorTools
         private static TMP_FontAsset defaultTmpFont;
 
         [MenuItem("Embers/1. Build Scaffold", priority = 1)]
+        // 主入口：清空/重建证据、剧情、Prefab、5 个场景与 Build Settings。
         public static void BuildAll()
         {
             try
@@ -65,6 +72,7 @@ namespace Embers.EditorTools
         }
 
         [MenuItem("Embers/2. Validate Scaffold", priority = 2)]
+        // 校验入口：检查场景、章节、证据目录、UI 关键节点、剧情图与状态逻辑。
         public static void ValidateAll()
         {
             var errors = new List<string>();
@@ -132,6 +140,7 @@ namespace Embers.EditorTools
             }
         }
 
+        // 剧情图校验：节点 id 唯一、startNode 存在、所有跳转目标存在。
         private static void ValidateStoryGraph(StoryChapter chapter, List<string> errors)
         {
             var ids = new HashSet<string>();
@@ -202,6 +211,7 @@ namespace Embers.EditorTools
         }
 
         // ------------------------------------------------------------------ art
+        // 统一导入 Art 下的 Sprite，并设置 PPU/Filter，避免每张图手动改导入设置。
         private static Dictionary<string, Sprite> ImportArt()
         {
             var result = new Dictionary<string, Sprite>();
@@ -295,6 +305,7 @@ namespace Embers.EditorTools
         }
 
         // ------------------------------------------------------------------ story
+        // 生成三章 StoryChapter 资产（第一章也包含鬼哥/储物箱分支）。
         private static Dictionary<string, StoryChapter> BuildChapters(Dictionary<string, Sprite> s)
         {
             var chapters = new Dictionary<string, StoryChapter>();
@@ -555,6 +566,7 @@ namespace Embers.EditorTools
         }
 
         // ------------------------------------------------------------------ prefabs
+        // 生成第一章玩家 Prefab：Rigidbody2D + Collider + Sprite + PlayerMotor2D。
         private static GameObject BuildPlayerPrefab(Dictionary<string, Sprite> s)
         {
             var root = new GameObject("Player");
@@ -609,6 +621,7 @@ namespace Embers.EditorTools
             return prefab;
         }
 
+        // 生成常驻 UIRoot Prefab：标题/HUD/对话/证据/暂停/结局/Toast/FadePanel。
         private static GameObject BuildUIRootPrefab(Dictionary<string, Sprite> s)
         {
             var root = new GameObject("UIRoot", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -1141,6 +1154,7 @@ namespace Embers.EditorTools
         }
 
         // ------------------------------------------------------------------ scenes
+        // 生成 5 个场景；只有第一章带探索层。
         private static void BuildScenes(GameObject uiPrefab, GameObject gmPrefab, GameObject playerPrefab, Dictionary<string, Sprite> s)
         {
             BuildScene("Boot", s["parking"], null, true, false, false, uiPrefab, gmPrefab, playerPrefab, s);
@@ -1150,6 +1164,7 @@ namespace Embers.EditorTools
             BuildScene("Ending", s["parking"], null, false, true, false, uiPrefab, gmPrefab, playerPrefab, s);
         }
 
+        // 单个场景：相机、背景、GameManager、UIRoot、StoryPlayer/探索层。
         private static void BuildScene(string name, Sprite background, string chapterId, bool boot, bool ending, bool exploration,
             GameObject uiPrefab, GameObject gmPrefab, GameObject playerPrefab, Dictionary<string, Sprite> sprites)
         {
@@ -1197,6 +1212,7 @@ namespace Embers.EditorTools
             EditorSceneManager.SaveScene(scene, Scenes + "/" + name + ".unity");
         }
 
+        // 第一章探索层：三段地面/两个坑/两个检查点/鬼哥/储物箱/相机。
         private static void BuildExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
         {
             // 三块背景：停车场 → 后巷 → 仓库外，保证走到最右侧仍有画面。

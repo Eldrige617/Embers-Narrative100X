@@ -1,4 +1,10 @@
-﻿using System.Collections;
+// ============================================================
+// 《余烬》EMBERS · Unity 2D 叙事原型
+// 文件：PlayerMotor2D.cs
+// 职责：第一章玩家控制器：移动、跳跃、地面检测、检查点与死亡重生。
+// 说明：挂在 Player.prefab 上；R 可回检查点。
+// ============================================================
+using System.Collections;
 using Embers.Core;
 using Embers.UI;
 using UnityEngine;
@@ -13,6 +19,7 @@ namespace Embers.World
     public class PlayerMotor2D : MonoBehaviour
     {
         [Header("Move")]
+        // 移动/跳跃手感参数，全部可在 Inspector 调。
         public float moveSpeed = 6f;
         public float jumpSpeed = 8.5f;
         public float gravityScale = 2.5f;
@@ -27,6 +34,7 @@ namespace Embers.World
         [Header("Visual")]
         public SpriteRenderer spriteRenderer;
 
+        // 对话/死亡时关闭输入；StoryPlayer 会用到。
         public bool ControlEnabled { get; private set; } = true;
 
         private Rigidbody2D rb;
@@ -38,6 +46,7 @@ namespace Embers.World
         private Vector3 checkpointPosition;
         private bool dying;
 
+        // Awake：缓存 Rigidbody、记录初始出生点。
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
@@ -47,6 +56,7 @@ namespace Embers.World
             checkpointPosition = spawn;
         }
 
+        // 开关玩家输入；关闭时立刻水平减速。
         public void SetControl(bool enabled)
         {
             ControlEnabled = enabled;
@@ -57,17 +67,20 @@ namespace Embers.World
             }
         }
 
+        // 检查点调用：记录下一次死亡的重生位置。
         public void SetCheckpoint(Vector3 position)
         {
             checkpointPosition = position;
         }
 
+        // 立即传送到指定位置并清速度（R 键/死亡用）。
         public void Respawn(Vector3 position)
         {
             transform.position = position;
             if (rb != null) rb.velocity = Vector2.zero;
         }
 
+        // Update：输入、土狼时间、跳跃缓冲、R 回检查点、掉坑检测。
         private void Update()
         {
             if (Time.timeScale <= 0f) return;
@@ -111,6 +124,7 @@ namespace Embers.World
             if (transform.position.y < -9f) Die();
         }
 
+        // FixedUpdate：统一设置水平速度，保留重力产生的 Y 速度。
         private void FixedUpdate()
         {
             if (rb == null) return;
@@ -122,11 +136,13 @@ namespace Embers.World
             rb.velocity = new Vector2(horizontal * moveSpeed, rb.velocity.y);
         }
 
+        // 死亡入口：防止重复触发，启动淡出/重生协程。
         public void Die()
         {
             if (!dying) StartCoroutine(DieRoutine());
         }
 
+        // 死亡流程：淡出 → deaths+1 → 回检查点 → 淡入 → 恢复控制。
         private IEnumerator DieRoutine()
         {
             dying = true;
@@ -146,6 +162,7 @@ namespace Embers.World
             dying = false;
         }
 
+        // 用 OverlapBox 检测脚下 Ground 层，比射线更适合平台边缘。
         public bool IsGrounded()
         {
             var center = (Vector2)transform.position + Vector2.down * groundCheckOffset;

@@ -1,3 +1,9 @@
+// ============================================================
+// 《余烬》EMBERS · Unity 2D 叙事原型
+// 文件：PauseUI.cs
+// 职责：暂停菜单：继续、证据、返回标题，以及当前记录。
+// 说明：Esc 打开；会暂停 Time.timeScale。
+// ============================================================
 using Embers.Core;
 using Embers.Story;
 using TMPro;
@@ -8,6 +14,7 @@ namespace Embers.UI
 {
     public class PauseUI : MonoBehaviour
     {
+        // 三个菜单按钮 + 右侧记录卡文本。
         private Button resumeButton;
         private Button evidenceButton;
         private Button titleButton;
@@ -16,6 +23,7 @@ namespace Embers.UI
         private TMP_Text chapterText;
         private TMP_Text locationText;
 
+        // Awake：绑定按钮与记录卡字段。
         private void Awake()
         {
             resumeButton = FindButton("ResumeButton");
@@ -43,12 +51,14 @@ namespace Embers.UI
             return t != null ? t.GetComponent<TMP_Text>() : null;
         }
 
+        // Esc：打开/关闭暂停。
         public void Toggle()
         {
             if (gameObject.activeSelf) Close();
             else Open();
         }
 
+        // 打开暂停：刷新记录、TimeScale=0、播放点击音。
         public void Open()
         {
             RefreshRecord();
@@ -57,6 +67,7 @@ namespace Embers.UI
             if (UIRoot.Instance != null) UIRoot.Instance.PlayClick();
         }
 
+        // 关闭暂停并恢复 TimeScale。
         public void Close()
         {
             gameObject.SetActive(false);
@@ -64,6 +75,7 @@ namespace Embers.UI
             if (UIRoot.Instance != null) UIRoot.Instance.PlayClick();
         }
 
+        // 记录卡：死亡数、证据数、当前章节/地点。
         private void RefreshRecord()
         {
             if (GameManager.Instance == null) return;
@@ -79,12 +91,14 @@ namespace Embers.UI
             }
         }
 
+        // 从暂停直接打开证据；先关闭暂停。
         private void OpenEvidence()
         {
             Close();
             if (UIRoot.Instance != null) UIRoot.Instance.ToggleEvidence();
         }
 
+        // 返回标题：关闭暂停，交给 SceneFlow 走黑屏转场。
         private void ReturnTitle()
         {
             Close();

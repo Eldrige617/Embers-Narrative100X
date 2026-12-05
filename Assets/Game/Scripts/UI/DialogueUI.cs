@@ -1,4 +1,10 @@
-﻿using System;
+// ============================================================
+// 《余烬》EMBERS · Unity 2D 叙事原型
+// 文件：DialogueUI.cs
+// 职责：对话框：说话人、打字机正文、立绘、选项卡。
+// 说明：由 StoryPlayer 调用；只负责显示，不决定剧情。
+// ============================================================
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Embers.Core;
@@ -11,6 +17,7 @@ namespace Embers.UI
 {
     public class DialogueUI : MonoBehaviour
     {
+        // 以下引用全部按节点名查找，Prefab 改名前要同步改这里。
         private TMP_Text nameText;
         private TMP_Text bodyText;
         private Image portrait;
@@ -20,8 +27,10 @@ namespace Embers.UI
         private Coroutine typing;
         private string fullText = "";
 
+        // StoryPlayer 用它判断 Space 是“补全文本”还是“下一句”。
         public bool IsTyping { get; private set; }
 
+        // Awake：缓存文本、立绘、三个选项按钮。
         private void Awake()
         {
             nameText = FindText("NameText");
@@ -54,6 +63,7 @@ namespace Embers.UI
             return t != null ? t.GetComponent<Image>() : null;
         }
 
+        // 显示一句台词：名字、立绘、打字机；选项与继续提示先隐藏。
         public void ShowLine(StoryLine line)
         {
             gameObject.SetActive(true);
@@ -73,6 +83,7 @@ namespace Embers.UI
             typing = StartCoroutine(TypeRoutine(fullText));
         }
 
+        // 打字机：逐字显示，每字约 18ms；SkipTypewriter 可提前结束。
         private IEnumerator TypeRoutine(string full)
         {
             IsTyping = true;
@@ -87,6 +98,7 @@ namespace Embers.UI
             typing = null;
         }
 
+        // 立即补全当前句；不会自动推进到下一句。
         public void SkipTypewriter()
         {
             if (!IsTyping) return;
@@ -97,6 +109,7 @@ namespace Embers.UI
             typing = null;
         }
 
+        // 显示 2–3 个选项；B2 选项条件不足时显示 [条件不足] 并拦截点击。
         public void ShowChoices(List<StoryChoice> choices, Action<int> onSelect)
         {
             if (typing != null) StopCoroutine(typing);
@@ -138,6 +151,7 @@ namespace Embers.UI
             }
         }
 
+        // 给数字键 1/2/3 用的入口，等价于点击对应按钮。
         public void TriggerChoice(int index)
         {
             if (choiceButtons == null || index < 0 || index >= choiceButtons.Length) return;
@@ -145,6 +159,7 @@ namespace Embers.UI
             if (b != null && b.gameObject.activeInHierarchy && b.interactable) b.onClick.Invoke();
         }
 
+        // 隐藏对话框并停止打字机。
         public void Hide()
         {
             if (typing != null) StopCoroutine(typing);

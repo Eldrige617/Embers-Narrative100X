@@ -1,3 +1,9 @@
+// ============================================================
+// 《余烬》EMBERS · Unity 2D 叙事原型
+// 文件：SceneFlow.cs
+// 职责：场景名映射与黑屏转场：异步加载、淡出、淡入。
+// 说明：挂在 GameManager 上；所有章节/标题/结局切换都应走这里。
+// ============================================================
 using System.Collections;
 using Embers.UI;
 using UnityEngine;
@@ -40,8 +46,11 @@ namespace Embers.Core
     public class SceneFlow : MonoBehaviour
     {
         [Header("Black Fade")]
+        // 关闭后变硬切；一般保持 true。
         public bool useFade = true;
+        // 淡出时长：黑屏完全盖住旧场景所需时间。
         public float fadeOutDuration = 0.35f;
+        // 淡入时长：新场景从黑屏里显现所需时间。
         public float fadeInDuration = 0.5f;
 
         // 兼容旧 Prefab：字段是后来加的，旧序列化数据里可能全是 0。
@@ -70,21 +79,25 @@ namespace Embers.Core
             }
         }
 
+        // 章节 ID → 场景名；外部一般只调这三个入口。
         public void LoadChapter(string chapterId)
         {
             Load(SceneNames.ForChapter(chapterId));
         }
 
+        // 回标题：也会走黑屏转场，避免 Ending/暂停界面硬切。
         public void LoadTitle()
         {
             Load(SceneNames.Boot);
         }
 
+        // 进结局场景；具体 A/B1/B2 由 EndingController 读 flag。
         public void LoadEnding()
         {
             Load(SceneNames.Ending);
         }
 
+        // 统一入口：同场景直接刷新 UI，不同场景启动转场协程。
         public void Load(string sceneName)
         {
             if (string.IsNullOrEmpty(sceneName) || loading) return;
@@ -98,6 +111,7 @@ namespace Embers.Core
             StartCoroutine(LoadRoutine(sceneName));
         }
 
+        // 转场协程：淡出 → 异步加载到 90% → 激活 → 等一帧 → 淡入。
         private IEnumerator LoadRoutine(string sceneName)
         {
             loading = true;
@@ -107,6 +121,7 @@ namespace Embers.Core
             var fader = UIRoot.Instance != null ? UIRoot.Instance.Fader : null;
             if (ShouldFade && fader != null) yield return fader.FadeOut(FadeOutTime);
 
+            // 异步加载目标场景；创建后先关闭自动激活，避免玩家看到半成品。
             var async = SceneManager.LoadSceneAsync(sceneName);
             if (async == null)
             {
@@ -125,6 +140,8 @@ namespace Embers.Core
 
             // 等新场景的 Awake/Start 跑完、HUD 绑定完成，再淡入。
             yield return null;
+
+            // 新场景里 UIRoot 还是同一份，直接用它自己的 Fader 淡入。
 
             var currentFader = UIRoot.Instance != null ? UIRoot.Instance.Fader : null;
             if (ShouldFade && currentFader != null) yield return currentFader.FadeIn(FadeInTime);

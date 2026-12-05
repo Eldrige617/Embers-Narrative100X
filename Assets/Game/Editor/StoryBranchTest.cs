@@ -1,3 +1,9 @@
+// ============================================================
+// 《余烬》EMBERS · Unity 2D 叙事原型
+// 文件：StoryBranchTest.cs
+// 职责：剧情分支自动测试：不进入 Play Mode，直接跑 B2/B1/A 三条线。
+// 说明：菜单 Embers/4；同时校验 B2 条件与最终 flag。
+// ============================================================
 using System;
 using System.Collections.Generic;
 using Embers.Core;

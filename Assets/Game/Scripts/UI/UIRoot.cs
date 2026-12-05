@@ -1,3 +1,9 @@
+// ============================================================
+// 《余烬》EMBERS · Unity 2D 叙事原型
+// 文件：UIRoot.cs
+// 职责：常驻 UI 根：查找并持有标题/HUD/对话/证据/暂停/结局/Toast/黑幕。
+// 说明：DontDestroyOnLoad；所有面板切换都集中在这里。
+// ============================================================
 using Embers.Core;
 using Embers.Data;
 using UnityEngine;
@@ -10,8 +16,10 @@ namespace Embers.UI
     /// </summary>
     public class UIRoot : MonoBehaviour
     {
+        // 常驻 UI 单例；切场景后仍然存在。
         public static UIRoot Instance { get; private set; }
 
+        // 面板引用用属性暴露，其他系统只读；切换统一走 ShowXxx。
         public GameObject TitlePanel { get; private set; }
         public GameObject HUDPanel { get; private set; }
         public GameObject DialoguePanel { get; private set; }
@@ -27,6 +35,7 @@ namespace Embers.UI
         public EndingUI Ending { get; private set; }
         public ScreenFader Fader { get; private set; }
 
+        // Awake：单例保护 + 按名字查找所有面板 + 应用 TMP 中文字体。
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -62,6 +71,7 @@ namespace Embers.UI
             return t != null ? t.gameObject : null;
         }
 
+        // Start：订阅 Toast 事件；UIRoot 可能比 GameManager 晚初始化。
         private void Start()
         {
             if (GameManager.Instance != null)
@@ -70,6 +80,7 @@ namespace Embers.UI
             }
         }
 
+        // OnDestroy：退订事件，避免场景重载后重复提示。
         private void OnDestroy()
         {
             if (GameManager.Instance != null)
@@ -79,6 +90,7 @@ namespace Embers.UI
             if (Instance == this) Instance = null;
         }
 
+        // Update：Tab 证据、Esc 关闭证据/暂停；标题与结局界面屏蔽这两个键。
         private void Update()
         {
             if (TitlePanel != null && TitlePanel.activeSelf) return;
@@ -102,6 +114,7 @@ namespace Embers.UI
             }
         }
 
+        // 显示标题：隐藏其他面板、恢复 TimeScale、播雨声。
         public void ShowTitle()
         {
             SetOnly(TitlePanel);
@@ -111,6 +124,7 @@ namespace Embers.UI
             if (GameManager.Instance != null) GameManager.Instance.Audio.PlayRain();
         }
 
+        // 显示探索/对话：只保留 HUD，其他面板全部关闭。
         public void ShowGame()
         {
             if (TitlePanel != null) TitlePanel.SetActive(false);
@@ -123,6 +137,7 @@ namespace Embers.UI
             Time.timeScale = 1f;
         }
 
+        // 显示结局卡：藏 HUD，按 flag 让 EndingUI 选 A/B1/B2。
         public void ShowEnding(string flag)
         {
             if (TitlePanel != null) TitlePanel.SetActive(false);
@@ -138,6 +153,7 @@ namespace Embers.UI
             Time.timeScale = 1f;
         }
 
+        // 互斥显示：标题/HUD/结局三选一，对话框与证据始终关闭。
         private void SetOnly(GameObject panel)
         {
             if (TitlePanel != null) TitlePanel.SetActive(panel == TitlePanel);
@@ -148,27 +164,32 @@ namespace Embers.UI
             if (EndingPanel != null) EndingPanel.SetActive(panel == EndingPanel);
         }
 
+        // 新章节开始：把章节信息交给 HUD，再切到游戏界面。
         public void BindChapter(StoryChapter chapter)
         {
             if (HUD != null) HUD.Bind(chapter);
             ShowGame();
         }
 
+        // 探索交互提示（按 E 和鬼哥说话 / 查看储物箱）。
         public void ShowPrompt(string text)
         {
             if (HUD != null) HUD.ShowPrompt(text);
         }
 
+        // 离开触发器或进入对话时收起提示。
         public void HidePrompt()
         {
             if (HUD != null) HUD.HidePrompt();
         }
 
+        // 进入后巷/仓库外时更新 HUD 地点与目标。
         public void SetLocation(string location, string objective)
         {
             if (HUD != null) HUD.SetLocation(location, objective);
         }
 
+        // Tab：打开/关闭证据公文包；打开时暂停游戏。
         public void ToggleEvidence()
         {
             if (EvidencePanel == null) return;
@@ -185,17 +206,20 @@ namespace Embers.UI
             }
         }
 
+        // 关闭证据并恢复 TimeScale。
         public void HideEvidence()
         {
             if (EvidencePanel != null) EvidencePanel.SetActive(false);
             Time.timeScale = 1f;
         }
 
+        // 统一 UI 点击音效；GameManager 可能尚未初始化。
         public void PlayClick()
         {
             if (GameManager.Instance != null) GameManager.Instance.Audio.PlayClick();
         }
 
+        // 把 GameManager 的 Toast 事件转给 ToastUI。
         private void OnToast(string message)
         {
             if (ToastUI != null) ToastUI.Show(message);

@@ -1,3 +1,9 @@
+// ============================================================
+// 《余烬》EMBERS · Unity 2D 叙事原型
+// 文件：GameManager.cs
+// 职责：全局游戏状态与流程单例：存档、证据、信任、章节、结局。
+// 说明：挂在 GameManager.prefab 上，DontDestroyOnLoad；场景里的重复实例会自毁。
+// ============================================================
 using System;
 using System.Collections.Generic;
 using Embers.Data;
@@ -12,22 +18,28 @@ namespace Embers.Core
     /// </summary>
     public class GameManager : MonoBehaviour
     {
+        // 全局唯一实例：切场景不销毁；重复实例会在 Awake 中自毁。
         public static GameManager Instance { get; private set; }
 
+        // 证据总表：运行时通过它把 id 映射到名称、来源、是否必要。
         [Header("Data")]
         public EvidenceCatalog evidenceCatalog;
 
+        // 当前存档数据：信任、证据、flag、死亡数、当前章节。
         [Header("Runtime")]
         [SerializeField] private GameState state = new GameState();
 
+        // 只读访问当前状态；修改请走 AddEvidence / AddTrust / SetFlag 等 API。
         public GameState State { get { return state; } }
         public EvidenceCatalog Catalog { get { return evidenceCatalog; } }
         public AudioDirector Audio { get; private set; }
 
+        // UI 订阅这些事件刷新 HUD / 证据面板，避免每帧轮询。
         public event Action OnStateChanged;
         public event Action<EvidenceDefinition> OnEvidenceAdded;
         public event Action<string> OnToast;
 
+        // Awake：建立单例、加载存档、确保初始左轮、启动雨声。
         private void Awake()
         {
             if (Instance != null && Instance != this)
@@ -49,6 +61,7 @@ namespace Embers.Core
             Audio.PlayRain();
         }
 
+        // Start：场景开始后再补一次雨声，避免音频源尚未初始化。
         private void Start()
         {
             if (Audio != null) Audio.PlayRain();
@@ -59,11 +72,13 @@ namespace Embers.Core
             if (Instance == this) Instance = null;
         }
 
+        // 退出游戏时自动保存，避免丢进度。
         private void OnApplicationQuit()
         {
             Save();
         }
 
+        // 新游戏：重置全部状态，从第一章开始。
         public void NewGame()
         {
             state = new GameState();
@@ -75,6 +90,7 @@ namespace Embers.Core
             Toast("新的雨夜开始了。");
         }
 
+        // 继续游戏：从 JSON 存档恢复；没有存档时保持当前状态。
         public void ContinueGame()
         {
             var loaded = SaveSystem.Load();
@@ -83,11 +99,13 @@ namespace Embers.Core
             OnStateChanged?.Invoke();
         }
 
+        // 手动保存；大多数状态修改 API 内部会自动调用。
         public void Save()
         {
             SaveSystem.Save(state);
         }
 
+        // 左轮是父亲遗物，开局就在身上，不需要玩家拾取。
         private void EnsureStarterEvidence()
         {
             if (!state.HasEvidence("revolver"))
@@ -101,6 +119,7 @@ namespace Embers.Core
             return evidenceCatalog != null ? evidenceCatalog.Get(id) : null;
         }
 
+        // 获得证据：持有与提交分开；重复获得会返回 false。
         public bool AddEvidence(string id, bool notify = true, bool save = true)
         {
             var def = GetEvidence(id);
@@ -118,6 +137,7 @@ namespace Embers.Core
             return true;
         }
 
+        // 提交证据：只有已持有的证据才能提交；提交后不可撤销。
         public bool SubmitEvidence(string id, bool notify = true)
         {
             var def = GetEvidence(id);
@@ -129,6 +149,7 @@ namespace Embers.Core
             return true;
         }
 
+        // 上交左轮：B2 的前置条件之一。
         public void SubmitRevolver()
         {
             if (state.revolverHandedIn) return;
@@ -138,6 +159,7 @@ namespace Embers.Core
             Save();
         }
 
+        // 修改信任值，GameState 会自动限制在 0–100。
         public void AddTrust(int delta)
         {
             if (delta == 0) return;
@@ -146,6 +168,7 @@ namespace Embers.Core
             Save();
         }
 
+        // 写入剧情 flag；用于检查点、NPC 前置、结局标记。
         public void SetFlag(string flag)
         {
             if (string.IsNullOrEmpty(flag)) return;
@@ -154,6 +177,8 @@ namespace Embers.Core
             Save();
         }
 
+        // B2 条件：信任 ≥ 50 + 左轮已上交 + 持有三件必要证据。
+        // 最终选择会统一提交证据，所以这里检查“持有”，不要求提前提交。
         public bool CanUnlockB2()
         {
             if (evidenceCatalog == null) return false;
@@ -170,6 +195,7 @@ namespace Embers.Core
             return true;
         }
 
+        // 章节完成：保存状态，第三章结束后进入 Ending，否则进入下一章。
         public void CompleteChapter(string chapterId)
         {
             Save();
@@ -187,6 +213,7 @@ namespace Embers.Core
             if (SceneFlow.Instance != null) SceneFlow.Instance.LoadChapter(next);
         }
 
+        // 死亡计数 + 自动保存；重生由 PlayerMotor2D 负责。
         public void NotifyDeath()
         {
             state.deaths++;
@@ -195,6 +222,7 @@ namespace Embers.Core
             Toast("你死了一次。检查点会把你拉回来。");
         }
 
+        // 通过事件把短提示交给 ToastUI，避免 GameManager 直接依赖 UI 布局。
         public void Toast(string message)
         {
             OnToast?.Invoke(message);

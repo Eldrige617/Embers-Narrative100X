@@ -1,3 +1,9 @@
+// ============================================================
+// 《余烬》EMBERS · Unity 2D 叙事原型
+// 文件：StoryPlayer.cs
+// 职责：剧情播放器：按 StoryChapter 节点推进台词、选项与节点效果。
+// 说明：挂在章节场景的 StoryPlayer 物体上；第一章由 Interactable 启动，二/三章自动播放。
+// ============================================================
 using System.Collections;
 using Embers.Core;
 using Embers.Data;
@@ -13,8 +19,10 @@ namespace Embers.Story
     /// </summary>
     public class StoryPlayer : MonoBehaviour
     {
+        // 也可以只填 chapterId，运行时从 Resources/Story 加载。
         public StoryChapter chapter;
         public string chapterId;
+        // 第一章由 Interactable 启动；二、三章保持 true 自动播放。
         public bool autoStart = true;
         public bool autoBindUi = true;
 
@@ -25,8 +33,10 @@ namespace Embers.Story
         private bool waitingChoice;
         private bool started;
 
+        // 给 Interactable 判断“当前是否正在对话”，防止二次交互。
         public bool IsPlaying { get { return started; } }
 
+        // Start：加载章节、绑定 HUD，再决定是否自动开始。
         private void Start()
         {
             gm = GameManager.Instance;
@@ -64,6 +74,7 @@ namespace Embers.Story
         }
 
         /// <summary>由 Interactable 调用：从指定节点开始播放，且只允许开始一次。</summary>
+        // 外部启动入口：一次对话只允许开始一次；结束后 started 会复位。
         public void BeginAtNode(string nodeId)
         {
             if (started) return;
@@ -72,6 +83,7 @@ namespace Embers.Story
             EnterNode(string.IsNullOrEmpty(nodeId) ? chapter.startNodeId : nodeId);
         }
 
+        // Update：数字键选项、R 重置、Space/点击推进；暂停时完全不接收输入。
         private void Update()
         {
             if (!started || dialogue == null) return;
@@ -98,6 +110,7 @@ namespace Embers.Story
             }
         }
 
+        // 进入节点：先执行进入效果（发证据/加信任/设 flag/音效），再播第一句。
         private void EnterNode(string id)
         {
             node = chapter.GetNode(id);
@@ -114,6 +127,7 @@ namespace Embers.Story
             ShowNext();
         }
 
+        // 节点进入效果集中在这里，方便策划只改数据、不改代码。
         private void ApplyEnterEffects()
         {
             if (node == null || gm == null) return;
@@ -131,6 +145,7 @@ namespace Embers.Story
             }
         }
 
+        // 推进顺序：台词 → 选项 → nextNodeId → 结束节点。
         private void ShowNext()
         {
             if (lineIndex < node.lines.Count)
@@ -167,6 +182,7 @@ namespace Embers.Story
             ShowNext();
         }
 
+        // 选项结算：信任、提交证据、上交左轮、设置 flag，然后跳转。
         private void OnChoice(int index)
         {
             if (node == null || index < 0 || index >= node.choices.Count) return;
@@ -186,6 +202,7 @@ namespace Embers.Story
             else FinishNode();
         }
 
+        // 节点结束：returnToExploration 的节点回探索，其余完成整章。
         private void FinishNode()
         {
             if (node != null && node.returnToExploration)
@@ -197,6 +214,7 @@ namespace Embers.Story
         }
 
         /// <summary>R 重置当前节点：不重复执行 enter 效果，避免重复拿证据/加信任。</summary>
+        // R 重置当前节点：只重置播放位置，不重复执行 enter 效果。
         public void RestartCurrentNode()
         {
             if (!started || node == null) return;
@@ -207,6 +225,7 @@ namespace Embers.Story
             ShowNext();
         }
 
+        // 鬼哥这类中间对话结束后：隐藏对话框、恢复 HUD、重新允许玩家移动。
         private void ReturnToExploration()
         {
             started = false;
@@ -220,6 +239,7 @@ namespace Embers.Story
             if (player != null) player.SetControl(true);
         }
 
+        // 整章结束：隐藏对话并交给 GameManager 处理场景流转。
         private void CompleteChapter()
         {
             if (dialogue != null) dialogue.Hide();
