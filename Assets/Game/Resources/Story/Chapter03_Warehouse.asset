@@ -15,10 +15,113 @@ MonoBehaviour:
   chapterId: Chapter03_Warehouse
   title: "\u7B2C\u4E09\u7AE0 \xB7 \u9E3F\u95E8\u5BB4"
   location: "\u9E3F\u95E8\u5BB4\u4ED3\u5E93 \xB7 \u96E8\u591C"
-  objective: "\u505A\u51FA\u6700\u540E\u7684\u9009\u62E9\u3002"
+  objective: "\u5148\u548C\u6881\u8B66\u5B98\u8C08\u8C08\uFF0C\u518D\u5165\u5E2D\u3002"
   startNodeId: start
   introNodeId: 
   nodes:
+  - id: liang_pre
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: liang_final_talked
+    lines:
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u4E1C\u897F\u5E26\u6765\u4E86\u5417\uFF1F"
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u5E26\u6765\u4E86\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u73B0\u5728\u4EA4\uFF0C\u8FD8\u6765\u5F97\u53CA\u3002"
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
+      portraitRight: 1
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u4F46\u4EA4\u51FA\u53BB\u4E4B\u540E\uFF0C\u5C31\u4E0D\u80FD\u518D\u62FF\u5B83\u505A\u7B79\u7801\u3002"
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
+      portraitRight: 1
+    choices:
+    - text: "\u628A\u8BC1\u636E\u548C\u5DE6\u8F6E\u90FD\u4EA4\u7ED9\u6881\u8B66\u5B98\u3002"
+      nextNodeId: liang_pre_give
+      trustDelta: 10
+      submitEvidenceIds:
+      - letter
+      - ledger
+      - tape
+      submitRevolver: 1
+      setFlag: 
+      requiresB2: 0
+    - text: "\u53EA\u4EA4\u8BC1\u636E\uFF0C\u5DE6\u8F6E\u7559\u4E0B\u3002"
+      nextNodeId: liang_pre_evidence
+      trustDelta: 5
+      submitEvidenceIds:
+      - letter
+      - ledger
+      - tape
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    - text: "\u4EC0\u4E48\u90FD\u4E0D\u4EA4\u3002"
+      nextNodeId: liang_pre_keep
+      trustDelta: -5
+      submitEvidenceIds: []
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    nextNodeId: 
+    enterSfx: 
+    returnToExploration: 1
+  - id: liang_pre_give
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u65C1\u767D"
+      text: "\u6881\u8B66\u5B98\u628A\u8BC1\u636E\u548C\u5DE6\u8F6E\u5206\u522B\u88C5\u8FDB\u8BC1\u7269\u888B\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u8FDB\u53BB\u5427\u3002\u6211\u5728\u95E8\u5916\u3002"
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
+      portraitRight: 1
+    choices: []
+    nextNodeId: 
+    enterSfx: 
+    returnToExploration: 1
+  - id: liang_pre_evidence
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u65C1\u767D"
+      text: "\u6881\u8B66\u5B98\u6536\u4E0B\u8BC1\u636E\uFF0C\u5DE6\u8F6E\u4ECD\u7559\u5728\u6C88\u70EC\u8EAB\u4E0A\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u67AA\u522B\u5E26\u8FDB\u53BB\u3002\u81F3\u5C11\u4ECA\u665A\u522B\u3002"
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
+      portraitRight: 1
+    choices: []
+    nextNodeId: 
+    enterSfx: 
+    returnToExploration: 1
+  - id: liang_pre_keep
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u4F60\u8FD8\u662F\u8981\u81EA\u5DF1\u9009\u3002"
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u4E00\u76F4\u90FD\u662F\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
+    choices: []
+    nextNodeId: 
+    enterSfx: 
+    returnToExploration: 1
   - id: start
     enterGrantEvidenceIds: []
     enterTrustDelta: 0
@@ -43,62 +146,6 @@ MonoBehaviour:
     - speaker: "\u5468\u4F2F"
       text: "\u6C5F\u6E56\uFF0C\u672C\u5C31\u662F\u4EBA\u8D70\u8336\u51C9\u3002"
       portrait: {fileID: 21300000, guid: 0c563dd07af294849917af44e8789571, type: 3}
-      portraitRight: 1
-    - speaker: "\u6881\u8B66\u5B98"
-      text: "\u8BC1\u636E\u9F50\u4E86\uFF0C\u53EA\u5DEE\u4F60\u7684\u9009\u62E9\u3002"
-      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
-      portraitRight: 1
-    choices:
-    - text: "\u628A\u5DE6\u8F6E\u4EA4\u7ED9\u6881\u8B66\u5B98\u3002"
-      nextNodeId: hand_in
-      trustDelta: 0
-      submitEvidenceIds: []
-      submitRevolver: 1
-      setFlag: 
-      requiresB2: 0
-    - text: "\u628A\u5DE6\u8F6E\u7559\u5728\u8EAB\u4E0A\u3002"
-      nextNodeId: keep_gun
-      trustDelta: 0
-      submitEvidenceIds: []
-      submitRevolver: 0
-      setFlag: 
-      requiresB2: 0
-    nextNodeId: 
-    enterSfx: 
-    returnToExploration: 0
-  - id: hand_in
-    enterGrantEvidenceIds: []
-    enterTrustDelta: 0
-    enterSetFlag: 
-    lines:
-    - speaker: "\u6881\u8B66\u5B98"
-      text: "\u8FD9\u628A\u67AA\uFF0C\u4F1A\u4F5C\u4E3A\u7269\u8BC1\u3002"
-      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
-      portraitRight: 1
-    - speaker: "\u5468\u4F2F"
-      text: "\u4F60\u8FDE\u4F60\u7236\u4EB2\u6700\u540E\u7684\u4E1C\u897F\u4E5F\u4EA4\uFF1F"
-      portrait: {fileID: 21300000, guid: 0c563dd07af294849917af44e8789571, type: 3}
-      portraitRight: 1
-    - speaker: "\u6C88\u70EC"
-      text: "\u4ED6\u7559\u4E0B\u7684\u4E0D\u662F\u67AA\u3002\u662F\u8BA9\u6211\u522B\u53D8\u6210\u4F60\u3002"
-      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
-      portraitRight: 1
-    choices: []
-    nextNodeId: final
-    enterSfx: 
-    returnToExploration: 0
-  - id: keep_gun
-    enterGrantEvidenceIds: []
-    enterTrustDelta: 0
-    enterSetFlag: 
-    lines:
-    - speaker: "\u5468\u4F2F"
-      text: "\u4F60\u8FD8\u662F\u6C88\u5BB6\u7684\u79CD\u3002"
-      portrait: {fileID: 21300000, guid: 0c563dd07af294849917af44e8789571, type: 3}
-      portraitRight: 1
-    - speaker: "\u6881\u8B66\u5B98"
-      text: "\u6C88\u70EC\u3002\u67AA\u5728\u4F60\u624B\u91CC\uFF0C\u9009\u62E9\u4E5F\u5728\u4F60\u624B\u91CC\u3002"
-      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
       portraitRight: 1
     choices: []
     nextNodeId: final

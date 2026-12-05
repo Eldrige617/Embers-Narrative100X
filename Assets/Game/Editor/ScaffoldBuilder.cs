@@ -550,7 +550,34 @@ namespace Embers.EditorTools
 
         private static StoryChapter BuildChapter03(Dictionary<string, Sprite> s)
         {
-            var ch = NewChapter("Chapter03_Warehouse", "第三章 · 鸿门宴", "鸿门宴仓库 · 雨夜", "做出最后的选择。");
+            var ch = NewChapter("Chapter03_Warehouse", "第三章 · 鸿门宴", "鸿门宴仓库 · 雨夜", "先和梁警官谈谈，再入席。");
+
+            // 第三章入口：先和梁警官谈，决定是否交出证物/左轮；然后才能和周伯入席。
+            var liangPre = N("liang_pre");
+            liangPre.enterSetFlag = "liang_final_talked";
+            liangPre.returnToExploration = true;
+            liangPre.lines.Add(L("梁警官", "东西带来了吗？", s["liang"]));
+            liangPre.lines.Add(L("沈烬", "带来了。", s["face_calm"]));
+            liangPre.lines.Add(L("梁警官", "现在交，还来得及。", s["liang"]));
+            liangPre.lines.Add(L("梁警官", "但交出去之后，就不能再拿它做筹码。", s["liang"]));
+            liangPre.choices.Add(C("把证据和左轮都交给梁警官。", "liang_pre_give", 10, new[] { "letter", "ledger", "tape" }, true));
+            liangPre.choices.Add(C("只交证据，左轮留下。", "liang_pre_evidence", 5, new[] { "letter", "ledger", "tape" }));
+            liangPre.choices.Add(C("什么都不交。", "liang_pre_keep", -5));
+
+            var liangGive = N("liang_pre_give");
+            liangGive.returnToExploration = true;
+            liangGive.lines.Add(L("旁白", "梁警官把证据和左轮分别装进证物袋。"));
+            liangGive.lines.Add(L("梁警官", "进去吧。我在门外。", s["liang"]));
+
+            var liangEvidence = N("liang_pre_evidence");
+            liangEvidence.returnToExploration = true;
+            liangEvidence.lines.Add(L("旁白", "梁警官收下证据，左轮仍留在沈烬身上。"));
+            liangEvidence.lines.Add(L("梁警官", "枪别带进去。至少今晚别。", s["liang"]));
+
+            var liangKeep = N("liang_pre_keep");
+            liangKeep.returnToExploration = true;
+            liangKeep.lines.Add(L("梁警官", "你还是要自己选。", s["liang"]));
+            liangKeep.lines.Add(L("沈烬", "一直都是。", s["face_calm"]));
 
             var start = N("start");
             start.lines.Add(L("旁白", "鸿门宴仓库。长桌。三把椅子。一盏吊灯。"));
@@ -558,20 +585,7 @@ namespace Embers.EditorTools
             start.lines.Add(L("周伯", "坐。你父亲当年也坐这个位置。", s["zhou"]));
             start.lines.Add(L("沈烬", "他坐的时候，你站在他身后。", s["face_alert"]));
             start.lines.Add(L("周伯", "江湖，本就是人走茶凉。", s["zhou"]));
-            start.lines.Add(L("梁警官", "证据齐了，只差你的选择。", s["liang"]));
-            start.choices.Add(C("把左轮交给梁警官。", "hand_in", 0, null, true));
-            start.choices.Add(C("把左轮留在身上。", "keep_gun"));
-
-            var handIn = N("hand_in");
-            handIn.lines.Add(L("梁警官", "这把枪，会作为物证。", s["liang"]));
-            handIn.lines.Add(L("周伯", "你连你父亲最后的东西也交？", s["zhou"]));
-            handIn.lines.Add(L("沈烬", "他留下的不是枪。是让我别变成你。", s["face_calm"]));
-            handIn.nextNodeId = "final";
-
-            var keepGun = N("keep_gun");
-            keepGun.lines.Add(L("周伯", "你还是沈家的种。", s["zhou"]));
-            keepGun.lines.Add(L("梁警官", "沈烬。枪在你手里，选择也在你手里。", s["liang"]));
-            keepGun.nextNodeId = "final";
+            start.nextNodeId = "final";
 
             var final = N("final");
             final.lines.Add(L("旁白", "周伯把茶杯推过来。杯底压着一张旧照片。"));
@@ -604,7 +618,7 @@ namespace Embers.EditorTools
             endingA.lines.Add(L("旁白", "梁被按在桌上。阿七的电话再也没人接。"));
             endingA.lines.Add(L("旁白", "沈烬坐下。窗外的雨声，像很多年前那一夜。"));
 
-            ch.nodes.AddRange(new[] { start, handIn, keepGun, final, endingB2, endingB1, endingA });
+            ch.nodes.AddRange(new[] { liangPre, liangGive, liangEvidence, liangKeep, start, final, endingB2, endingB1, endingA });
             EditorUtility.SetDirty(ch);
             return ch;
         }
@@ -616,6 +630,9 @@ namespace Embers.EditorTools
             var root = new GameObject("Player");
             root.tag = "Player";
             root.layer = 6;
+
+            var playerLabel = root.AddComponent<NpcNameLabel>();
+            playerLabel.displayName = "沈烬";
 
             var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer));
             spriteGo.transform.SetParent(root.transform, false);
@@ -1385,9 +1402,12 @@ namespace Embers.EditorTools
             var motor = player.GetComponent<PlayerMotor2D>();
             motor.groundMask = 1 << 11;
 
-            BuildNpc("梁警官", "梁警官", new Vector3(-3.8f, -3.2f, 0f));
+            var liang = BuildNpc("梁警官", "梁警官", new Vector3(-3.8f, -3.2f, 0f));
+            BindNpcInteractable(liang, story, motor, "liang_pre", "按 E 和梁警官说话", "");
+
             var zhou = BuildNpc("周伯", "周伯", new Vector3(3.8f, -3.2f, 0f));
-            BindNpcInteractable(zhou, story, motor, "start", "按 E 入席", "");
+            BindNpcInteractable(zhou, story, motor, "start", "按 E 入席", "liang_final_talked", "先去和梁警官谈谈。");
+            CreateRoomZone("Room_Table", 1.5f, "鸿门宴 · 内厅", "和周伯对话。");
 
             var follow = camGo.AddComponent<CameraFollow2D>();
             follow.target = player.transform;
@@ -1431,6 +1451,9 @@ namespace Embers.EditorTools
             animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(controllerPath);
             if (animator.runtimeAnimatorController == null)
                 Debug.LogWarning("[Embers] NPC 缺少 Idle Controller: " + controllerPath);
+
+            var label = root.AddComponent<NpcNameLabel>();
+            label.displayName = name;
             return root;
         }
 
@@ -1507,6 +1530,9 @@ namespace Embers.EditorTools
             inter.startNodeId = "npc_ghost";
             inter.storyPlayer = story;
             inter.player = player;
+
+            var label = root.AddComponent<NpcNameLabel>();
+            label.displayName = "鬼哥";
         }
 
         private static void CreateCheckpoint(string name, float x, float groundY, string id, Dictionary<string, Sprite> s)

@@ -53,6 +53,7 @@ namespace Embers.EditorTools
             Play(c1, "liang", state, Choices(), errors, "B2/C1 liang");
             Play(c2, "start", state, Choices(("start", 0), ("truth", 0), ("submit", 0), ("red", 0)), errors, "B2/C2");
             Play(c2, "liang", state, Choices(), errors, "B2/C2 liang");
+            Play(c3, "liang_pre", state, Choices(("liang_pre", 0)), errors, "B2/C3 liang");
             Play(c3, "start", state, Choices(("start", 0), ("final", 0)), errors, "B2/C3");
 
             if (!state.HasFlag("ending_b2")) errors.Add("B2: ending_b2 flag not set");
