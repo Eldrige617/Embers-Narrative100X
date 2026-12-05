@@ -17,6 +17,7 @@
   - 开箱拿密信 → 交给/保留 → 章末转第二章。
 - 6 屏 UI 已换成 **TextMeshPro**：标题、HUD、对话、证据、暂停、结局。
 - 场景之间加入 **黑屏淡出/淡入转场**（新游戏、章节切换、结局、返回标题），避免硬切。
+- 已合入队友的 **9 个角色帧动画**；玩家接入了待机/行走/空中 Animator。
 - 数据驱动：`StoryChapter` ScriptableObject 控制台词、立绘、选项、信任、证据和 flag。
 - **三章剧情已写完**：第一/二/三章主线、三件可选证据、三个结局与独立尾声；B2 需要“持有必要证据 + 左轮上交 + 信任 ≥ 50”。
 - 证据 / 信任 / B2 判定 / JSON 存档 / 三结局已接入。
@@ -61,6 +62,7 @@ Boot（标题）
 
 ```text
 Assets/Game/
+├── Animation/           # 9 个角色 × 待机/行走/奔跑（队友提供）
 ├── Art/                 # 背景、角色、道具
 ├── Audio/               # 雨声、枪声、UI click
 ├── Data/Evidence/       # 7 个 EvidenceDefinition + EvidenceCatalog
@@ -99,6 +101,7 @@ Assets/Game/
 
 - [最新 v0.4 Story Complete](https://github.com/Eldrige617/Embers-Narrative100X/releases/tag/v0.4-story)
 - [完整剧情大纲](Docs/Story_Outline.md)
+- [队友动画合并说明](Docs/Teammate_Animation_Merge.md)
 
 - [脚手架使用与继续制作指南](Docs/Embers_Scaffold_Guide.md)
 - [快速说明](deliverable/Unity_脚手架说明.md)
@@ -115,6 +118,7 @@ Assets/Game/
 - 移动/探索目前只在第一章；第二章、第三章是对话+选择场景，尚未做走动探索。
 - 没有战斗、敌人 AI、Tilemap、复杂碰撞或关卡流式加载；三章剧情已完整可通。
 - 立绘/美术/音频为课程原型占位素材，未做正式资产管线。
+- 9 个角色的动画资源已导入，但目前只有玩家接入了 Animator；其他 NPC 仍是静态图。
 - TMP 中文字体在运行时动态生成；首次进入标题会有一次性创建开销。
 - UI 仍缺手柄导航、按钮动效、多分辨率精修。
 

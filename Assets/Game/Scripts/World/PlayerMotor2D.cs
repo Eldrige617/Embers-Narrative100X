@@ -103,8 +103,9 @@ namespace Embers.World
 
             if (spriteRenderer != null)
             {
-                if (horizontal > 0.01f) spriteRenderer.flipX = true;
-                else if (horizontal < -0.01f) spriteRenderer.flipX = false;
+                // 动画素材默认面朝右：向右不翻转，向左翻转。
+                if (horizontal > 0.01f) spriteRenderer.flipX = false;
+                else if (horizontal < -0.01f) spriteRenderer.flipX = true;
             }
 
             grounded = IsGrounded();

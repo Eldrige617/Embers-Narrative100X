@@ -51,6 +51,13 @@
 - 转场由 Assets/Game/Scripts/Core/SceneFlow.cs 统一处理；ScreenFader 在 UIRoot/FadePanel 上。
 - 在 GameManager 的 SceneFlow 组件上可调 useFade / adeOutDuration / adeInDuration。
 
+### 角色动画
+
+- 队友的帧动画已导入 Assets/Game/Animation/：9 个角色 × 待机/行走/奔跑。
+- 目前只有玩家接入：Player.prefab/Sprite 上有 Animator + PlayerAnimationController。
+- 动画素材默认面朝右，PlayerMotor2D 与 PlayerAnimationController 都按这个方向翻转。
+- 执行 Embers / 1. Build Scaffold 会保留玩家动画配置；其他 NPC 的动画接入是后续工作。
+
 ### 已实现的流程
 
 ```
@@ -74,6 +81,7 @@ Boot（标题）
 
 ```text
 Assets/Game/
+├── Animation/           # 9 个角色 × 待机/行走/奔跑（队友提供）
 ├── Art/
 │   ├── Backgrounds/      # 停车场、医院、仓库、小店、书房、公文包
 │   ├── Characters/       # 梁警官、鬼哥、阿七、红姐、周伯、沈烬表情等
@@ -99,7 +107,7 @@ Assets/Game/
 │   ├── Core/             # GameManager / GameState / SaveSystem / SceneFlow / AudioDirector
 │   ├── Data/             # EvidenceDefinition / EvidenceCatalog / StoryChapter
 │   ├── Story/            # StoryPlayer / BootController / EndingController
-│   ├── World/            # PlayerMotor2D / Interactable / CameraFollow2D / Checkpoint / DeathZone / RoomZone
+│   ├── World/            # PlayerMotor2D / PlayerAnimationController / Interactable / CameraFollow2D / Checkpoint / DeathZone / RoomZone
 │   └── UI/               # UIRoot / TitleUI / HUDUI / DialogueUI / EvidenceUI / PauseUI / EndingUI / ToastUI / FontProvider / ScreenFader
 └── Editor/
     ├── ScaffoldBuilder.cs   # 一键生成 + 验证

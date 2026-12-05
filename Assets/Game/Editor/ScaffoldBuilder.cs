@@ -579,7 +579,8 @@ namespace Embers.EditorTools
             sr.sprite = s["shen_sprite"];
             sr.sortingOrder = 5;
             spriteGo.transform.localScale = Vector3.one * 0.14f;
-            spriteGo.transform.localPosition = new Vector3(0f, 1.02f, 0f);
+            // 动画帧是 840×1200、中心 pivot；0.75 让脚底大致落在 Player 根节点。
+            spriteGo.transform.localPosition = new Vector3(0f, 0.75f, 0f);
 
             var rb = root.AddComponent<Rigidbody2D>();
             rb.gravityScale = 2.5f;
@@ -597,6 +598,22 @@ namespace Embers.EditorTools
             motor.moveSpeed = 6f;
             motor.jumpSpeed = 8.5f;
             motor.gravityScale = 2.5f;
+
+            // 动画状态机与桥接脚本放在 Sprite 子物体上；控制器来自队友的动画资源。
+            var animator = spriteGo.AddComponent<Animator>();
+            var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
+                "Assets/Game/Animation/少年沈烬/沈状态机.controller");
+            if (controller != null) animator.runtimeAnimatorController = controller;
+            var animation = spriteGo.AddComponent<PlayerAnimationController>();
+            animation.animator = animator;
+            animation.playerMotor = motor;
+            animation.spriteRenderer = sr;
+            animation.idleAnim = "沈烬待机";
+            animation.runAnim = "沈烬行走";
+
+            var idleFrame = AssetDatabase.LoadAssetAtPath<Sprite>(
+                "Assets/Game/Animation/少年沈烬/待机/少年沈烬_待机_01.png");
+            if (idleFrame != null) sr.sprite = idleFrame;
 
             var path = Prefabs + "/Player.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
