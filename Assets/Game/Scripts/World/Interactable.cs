@@ -19,6 +19,8 @@ namespace Embers.World
         public string startNodeId = "start";
         // 非空时，必须先拥有该 flag 才能交互（储物箱需要 ghost_talked）。
         public string requiredFlag;
+        // 前置条件不满足时的提示，不同 NPC 可以写不同的话。
+        public string requiredFlagHint = "先和鬼哥谈谈。";
         public StoryPlayer storyPlayer;
         public PlayerMotor2D player;
         public bool disableAfterUse = true;
@@ -67,7 +69,7 @@ namespace Embers.World
             if (!string.IsNullOrEmpty(requiredFlag) && GameManager.Instance != null
                 && !GameManager.Instance.State.HasFlag(requiredFlag))
             {
-                GameManager.Instance.Toast("先和鬼哥谈谈。");
+                GameManager.Instance.Toast(requiredFlagHint);
                 return;
             }
 

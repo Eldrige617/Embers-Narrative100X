@@ -36,7 +36,7 @@
 |---|---|
 | A / D 或方向键 | 第一章走动 |
 | Space | 第一章跳跃；对话中推进/补全文本 |
-| E | 靠近鬼哥/储物箱时交互 |
+| E | 靠近鬼哥/阿七/周伯/梁警官/储物箱时交互 |
 | R | 探索中回最近检查点；对话中重置当前节点 |
 | 鼠标左键 | 推进对话 |
 | 鼠标点击选项 / 1 2 3 | 选择选项 |
@@ -141,8 +141,9 @@ Assets/Game/
 - Assets/Game/Scripts/World/Interactable.cs：玩家进入触发器显示“按 E 查看储物箱”，按 E 锁定玩家输入并启动 StoryPlayer.BeginAtNode(start)。
 - Assets/Game/Scripts/World/CameraFollow2D.cs：只跟 X、Y 固定、限制在背景安全区。
 - Assets/Game/Prefabs/Player.prefab：Rigidbody2D + BoxCollider2D + SpriteRenderer（使用 char_shen_sprite）。
-- Chapter01_Parking 已加入三段 Ground、两段深坑、Player、StorageBox、两个 Checkpoint、DeathZone、RoomZone；StoryPlayer.autoStart = false，由储物箱交互启动。
-- 检查点会记录重生点并点亮灯；掉坑/死亡会淡出，GameState.deaths +1，再从最近检查点淡入。
+- Chapter01_Parking 已加入连续 Ground、Player、StorageBox、梁警官、两个 Checkpoint、RoomZone；StoryPlayer.autoStart = false，由鬼哥/储物箱/梁警官交互启动。
+- Chapter02/03 已加入单屏 Ground、Player、可对话 NPC；对话结束后回到探索，再找梁警官/周伯继续。
+- 检查点会记录重生点并点亮灯；死亡会淡出，GameState.deaths +1，再从最近检查点淡入。第一章已经没有深坑。
 - 第二章/第三章仍是自动播放的对话场景，后续可套用同一套探索结构。
 
 ### 任务 C｜UI 动效与适配（约 0.5 天）
@@ -231,12 +232,12 @@ GameManager.Instance.Toast("获得证据：手写密信");
 
 ## 8. 已知限制（下一轮要补）
 
-- **移动只在第一章**：玩家可以走动/跳跃/按 E 交互，并有检查点/死亡重生；第二章、第三章仍是对话场景，战斗与更多交互还没接。
+- **三章都能走动**：第一/二/三章都有玩家、地板和可对话 NPC；第二、三章目前是单屏，房间与可交互物比第一章少。
 - **UI 已完成 TMP 第一轮**：仍缺按钮动效、手柄/键盘焦点、9-slice 面板、多分辨率适配。
 - **TMP 字体是运行时生成**：首次进入标题会创建 3 个动态字体资产，有一次性开销；正式版可改为预生成 Asset（注意 TMP 3.0.7 持久化图集 bug）。
 - **立绘不完整**：沈烬只有表情特写和霓虹海报，没有透明全身立绘；阿七/红姐/周伯只有行走切片。正式版需要补立绘。
 - **没有配音/音乐**：只有雨声、枪声、UI click；BGM、环境层、混音待做。
-- **场景仍是拼装背景板**：第一章有三块背景、三段地面、深坑、检查点、鬼哥 NPC 和相机，但还没有 Tilemap、复杂碰撞、更多房间与战斗。
+- **场景仍是拼装背景板**：第一章三块镜像背景、连续地面、检查点、鬼哥/梁警官；第二/三章单屏地板与 NPC。还没有 Tilemap、复杂碰撞、更多房间与战斗。
 - **Resources 加载**：剧情资产放在 `Resources/Story` 便于脚手架；正式版建议 Addressables。
 - **没有本地化**：中文硬编码在 StoryChapter 里；多语言需要 key 表。
 - **没有自动测试**：目前只有 `ValidateAll` 的静态检查；正式版应加 EditMode/PlayMode 测试。
@@ -257,8 +258,10 @@ GameManager.Instance.Toast("获得证据：手写密信");
 
 - [ ] 打开 Boot，Play，Console 无红色报错。
 - [ ] 点“开始新游戏”，进入 Chapter01，HUD 显示章节/地点/证据。
-- [ ] 第一章 A/D 能走动、Space 能跳跃；掉进深坑后从最近检查点重生，deaths +1。
-- [ ] 先和鬼哥说话后，储物箱才可交互；鬼哥对话结束后能继续走动。
+- [ ] 三章 A/D 能走动、Space 能跳跃；第一章检查点可激活，死亡后回最近检查点。
+- [ ] 先和鬼哥说话后，储物箱才可交互；开箱后回探索，走到梁警官面前按 E。
+- [ ] 第二章走到阿七面前按 E 开始对话；结束后回探索，再到梁警官面前按 E。
+- [ ] 第三章走到周伯面前按 E 入席。
 - [ ] 对话中按 R 能重置当前节点，且不会重复加信任/证据。
 - [ ] 靠近储物箱按 E 才进入对话；按 Space 不会在探索状态误开对话。
 - [ ] Space/点击能推进对话；打字机未完成时先补全。

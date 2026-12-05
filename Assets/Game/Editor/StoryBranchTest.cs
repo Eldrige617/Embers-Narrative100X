@@ -50,7 +50,9 @@ namespace Embers.EditorTools
 
             Play(c1, "npc_ghost", state, Choices(("npc_ghost", 0)), errors, "B2/C1 ghost");
             Play(c1, "start", state, Choices(("start", 0), ("open", 0)), errors, "B2/C1 crate");
+            Play(c1, "liang", state, Choices(), errors, "B2/C1 liang");
             Play(c2, "start", state, Choices(("start", 0), ("truth", 0), ("submit", 0), ("red", 0)), errors, "B2/C2");
+            Play(c2, "liang", state, Choices(), errors, "B2/C2 liang");
             Play(c3, "start", state, Choices(("start", 0), ("final", 0)), errors, "B2/C3");
 
             if (!state.HasFlag("ending_b2")) errors.Add("B2: ending_b2 flag not set");
@@ -72,7 +74,9 @@ namespace Embers.EditorTools
 
             Play(c1, "npc_ghost", state, Choices(("npc_ghost", 1)), errors, "B1/C1 ghost");
             Play(c1, "start", state, Choices(("start", 0), ("open", 0)), errors, "B1/C1 crate");
+            Play(c1, "liang", state, Choices(), errors, "B1/C1 liang");
             Play(c2, "start", state, Choices(("start", 0), ("truth", 1), ("submit", 0), ("red", 1)), errors, "B1/C2");
+            Play(c2, "liang", state, Choices(), errors, "B1/C2 liang");
             Play(c3, "start", state, Choices(("start", 1), ("final", 1)), errors, "B1/C3");
 
             if (!state.HasFlag("ending_b1")) errors.Add("B1: ending_b1 flag not set");
@@ -89,7 +93,9 @@ namespace Embers.EditorTools
 
             Play(c1, "npc_ghost", state, Choices(("npc_ghost", 1)), errors, "A/C1 ghost");
             Play(c1, "start", state, Choices(("start", 0), ("open", 1)), errors, "A/C1 crate");
+            Play(c1, "liang", state, Choices(), errors, "A/C1 liang");
             Play(c2, "start", state, Choices(("start", 1), ("submit", 2), ("red", 1)), errors, "A/C2");
+            Play(c2, "liang", state, Choices(), errors, "A/C2 liang");
             Play(c3, "start", state, Choices(("start", 0), ("final", 2)), errors, "A/C3");
 
             if (!state.HasFlag("ending_a")) errors.Add("A: ending_a flag not set");

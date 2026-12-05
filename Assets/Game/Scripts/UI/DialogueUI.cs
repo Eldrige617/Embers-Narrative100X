@@ -35,7 +35,7 @@ namespace Embers.UI
         {
             nameText = FindText("NameText");
             bodyText = FindText("BodyText");
-            portrait = FindImage("Portrait");
+            portrait = FindImage("PortraitFrame/Portrait");
             continueHint = FindText("ContinueHint");
 
             var choices = transform.Find("Choices");

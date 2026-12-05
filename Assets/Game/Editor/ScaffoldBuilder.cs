@@ -223,11 +223,12 @@ namespace Embers.EditorTools
                 { "shop", Art + "/Backgrounds/bg_shop.png" },
                 { "study", Art + "/Backgrounds/bg_study.png" },
                 { "briefcase", Art + "/Backgrounds/briefcase.png" },
-                { "liang", Art + "/Characters/char_liang.png" },
-                { "gui", Art + "/Characters/char_gui.png" },
-                { "hong", Art + "/Characters/char_hong_walk.png" },
-                { "zhou", Art + "/Characters/char_zhou_walk.png" },
-                { "qi", Art + "/Characters/char_qi_walk.png" },
+                // 立绘使用待机帧，避免把“行走动画帧”误当静态人物。
+                { "liang", "Assets/Game/Animation/梁警官/待机/梁警官_待机_01.png" },
+                { "gui", "Assets/Game/Animation/鬼哥/待机/鬼哥_待机_01.png" },
+                { "hong", "Assets/Game/Animation/红姐/待机/红姐_待机_01.png" },
+                { "zhou", "Assets/Game/Animation/周伯/待机/周伯_待机_01.png" },
+                { "qi", "Assets/Game/Animation/阿七/待机/阿七_待机_01.png" },
                 { "young", Art + "/Characters/char_shen_young.png" },
                 { "father", Art + "/Characters/char_father.png" },
                 { "advisor", Art + "/Characters/char_advisor.png" },
@@ -396,6 +397,7 @@ namespace Embers.EditorTools
             var open = N("open");
             open.enterGrantEvidenceIds.Add("letter");
             open.enterTrustDelta = 10;
+            open.enterSetFlag = "crate_opened";
             open.lines.Add(L("旁白", "储物箱里是一封手写密信，和一张旧照片。"));
             open.lines.Add(L("旁白", "照片上，父亲、周伯、还有一个年轻时的鬼哥，站在山联招牌下。"));
             open.lines.Add(L("沈烬", "周伯的字。他亲手把山联卖给了和胜联。", s["face_calm"]));
@@ -416,21 +418,31 @@ namespace Embers.EditorTools
             keep.nextNodeId = "end";
 
             var end = N("end");
-            end.lines.Add(L("梁警官", "阿七在医院。他出事了。", s["liang"]));
-            end.lines.Add(L("沈烬", "谁干的？", s["face_alert"]));
-            end.lines.Add(L("梁警官", "周伯的人。你现在去，还来得及见他最后一面。", s["liang"]));
-            end.lines.Add(L("旁白", "雨更大了。远处医院的灯，像一枚没熄的烟头。"));
+            end.returnToExploration = true;
+            end.lines.Add(L("旁白", "雨更大了。仓库外，一辆没有警灯的车停在路边。"));
+            end.lines.Add(L("沈烬", "梁警官。", s["face_calm"]));
+            end.lines.Add(L("旁白", "他站在雨里，像已经等了很久。"));
 
-            ch.nodes.AddRange(new[] { ghost, ghostReceipt, ghostLeave, start, observe, open, submit, keep, end });
+            // 第一章末尾的梁警官：交代周伯异常，并要求沈烬协助收集证据。
+            var liang = N("liang");
+            liang.lines.Add(L("梁警官", "周伯最近在转移山联的资产，还和和胜联的人接触。", s["liang"]));
+            liang.lines.Add(L("梁警官", "我来，是因为他的行为已经越过了线。", s["liang"]));
+            liang.lines.Add(L("梁警官", "我需要你帮我收集证据。", s["liang"]));
+            liang.lines.Add(L("沈烬", "你要一个黑帮的人帮你？", s["face_alert"]));
+            liang.lines.Add(L("梁警官", "我要一个证人。别用你的方式。", s["liang"]));
+            liang.lines.Add(L("旁白", "远处传来警笛。梁警官没有回头。"));
+
+            ch.nodes.AddRange(new[] { ghost, ghostReceipt, ghostLeave, start, observe, open, submit, keep, end, liang });
             EditorUtility.SetDirty(ch);
             return ch;
         }
 
         private static StoryChapter BuildChapter02(Dictionary<string, Sprite> s)
         {
-            var ch = NewChapter("Chapter02_Hospital", "第二章 · 裂痕", "永昌泰医院 · 病房 7 · 02:14", "听完阿七那句话。");
+            var ch = NewChapter("Chapter02_Hospital", "第二章 · 裂痕", "永昌泰医院 · 病房 7 · 02:14", "和阿七谈谈，再去见梁警官。");
 
             var start = N("start");
+            start.enterSetFlag = "qi_talked";
             start.lines.Add(L("旁白", "永昌泰医院，凌晨两点。走廊尽头只有一间病房还亮着。"));
             start.lines.Add(L("旁白", "阿七靠在床头，左手缠着渗血的纱布。窗外的雨把霓虹泡成一片红。"));
             start.lines.Add(L("沈烬", "医生说你要观察二十四小时。", s["face_sad"]));
@@ -495,11 +507,19 @@ namespace Embers.EditorTools
             redRefuse.nextNodeId = "end";
 
             var end = N("end");
+            end.returnToExploration = true;
             end.lines.Add(L("梁警官", "今晚之后，临州要么换一种规矩，要么换一个死人。", s["liang"]));
             end.lines.Add(L("沈烬", "那就今晚。", s["face_calm"]));
-            end.lines.Add(L("旁白", "雨没有停。天快亮了。"));
+            end.lines.Add(L("旁白", "走廊尽头，梁警官还在等。"));
 
-            ch.nodes.AddRange(new[] { start, truth, tip, hide, submit, red, redTake, redRefuse, end });
+            var liang = N("liang");
+            liang.lines.Add(L("梁警官", "证据我看到了。周伯不会坐以待毙。", s["liang"]));
+            liang.lines.Add(L("梁警官", "把东西交给我，走法庭。", s["liang"]));
+            liang.lines.Add(L("沈烬", "如果法庭没用呢？", s["face_alert"]));
+            liang.lines.Add(L("梁警官", "那就先让法庭试一次。", s["liang"]));
+            liang.lines.Add(L("旁白", "雨声里，远处传来警笛。"));
+
+            ch.nodes.AddRange(new[] { start, truth, tip, hide, submit, red, redTake, redRefuse, end, liang });
             EditorUtility.SetDirty(ch);
             return ch;
         }
@@ -954,10 +974,17 @@ namespace Embers.EditorTools
             var hint = AddText(panel.transform, "ContinueHint", "SPACE / 点击  继续", 12, Muted, TextAnchor.MiddleRight);
             PlaceBottomRight(hint.rectTransform, 104f, 54f, 420f, 26f);
 
+            // 立绘框只露出上半身：RectMask2D 裁切，Portrait 放大后顶部对齐。
             var frame = AddImage(panel.transform, "PortraitFrame", null, new Color(0f, 0f, 0f, 0.5f), false);
-            PlaceBottomRight(frame.rectTransform, 72f, 44f, 330f, 548f);
-            var portrait = AddImage(panel.transform, "Portrait", null, Color.white, false);
-            PlaceBottomRight(portrait.rectTransform, 80f, 52f, 314f, 532f);
+            PlaceBottomRight(frame.rectTransform, 60f, 34f, 380f, 570f);
+            frame.gameObject.AddComponent<RectMask2D>();
+
+            var portrait = AddImage(frame.transform, "Portrait", null, Color.white, false);
+            var prt = portrait.rectTransform;
+            prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 1f);
+            prt.pivot = new Vector2(0.5f, 1f);
+            prt.sizeDelta = new Vector2(540f, 810f);
+            prt.anchoredPosition = Vector2.zero;
             portrait.preserveAspect = true;
             portrait.enabled = false;
 
@@ -1176,8 +1203,8 @@ namespace Embers.EditorTools
         {
             BuildScene("Boot", s["parking"], null, true, false, false, uiPrefab, gmPrefab, playerPrefab, s);
             BuildScene("Chapter01_Parking", s["parking"], "Chapter01_Parking", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
-            BuildScene("Chapter02_Hospital", s["hospital"], "Chapter02_Hospital", false, false, false, uiPrefab, gmPrefab, playerPrefab, s);
-            BuildScene("Chapter03_Warehouse", s["warehouse"], "Chapter03_Warehouse", false, false, false, uiPrefab, gmPrefab, playerPrefab, s);
+            BuildScene("Chapter02_Hospital", s["hospital"], "Chapter02_Hospital", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
+            BuildScene("Chapter03_Warehouse", s["warehouse"], "Chapter03_Warehouse", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
             BuildScene("Ending", s["parking"], null, false, true, false, uiPrefab, gmPrefab, playerPrefab, s);
         }
 
@@ -1217,7 +1244,12 @@ namespace Embers.EditorTools
 
                 if (exploration && playerPrefab != null)
                 {
-                    BuildExploration(camGo, sp, playerPrefab, sprites);
+                    if (chapterId == "Chapter01_Parking")
+                        BuildExploration(camGo, sp, playerPrefab, sprites);
+                    else if (chapterId == "Chapter02_Hospital")
+                        BuildHospitalExploration(camGo, sp, playerPrefab, sprites);
+                    else if (chapterId == "Chapter03_Warehouse")
+                        BuildWarehouseExploration(camGo, sp, playerPrefab, sprites);
                 }
                 else
                 {
@@ -1242,19 +1274,15 @@ namespace Embers.EditorTools
                 var bg = new GameObject(i == 1 ? "Background_RoomB" : "Background_RoomC", typeof(SpriteRenderer));
                 var bgsr = bg.GetComponent<SpriteRenderer>();
                 bgsr.sprite = s["parking"];
-                bgsr.color = i == 1 ? new Color(0.78f, 0.84f, 0.9f, 1f) : new Color(0.62f, 0.68f, 0.75f, 1f);
+                bgsr.color = Color.white;
                 bgsr.sortingOrder = -10;
+                // 交替镜像：相邻背景的边缘像素对齐，消除图2里的竖向裂缝/“坑”。
+                bgsr.flipX = i % 2 == 1;
                 bg.transform.position = new Vector3(19.2f * i, 0f, 0f);
             }
 
-            CreateGround("Ground_A", 0f, 19.2f, s);
-            CreateGround("Ground_B", 16f, 8f, s);
-            CreateGround("Ground_C", 27.2f, 9.6f, s);
-
-            CreatePit("Pit_A", 10.8f, 2.4f, s);
-            CreatePit("Pit_B", 21.2f, 2.4f, s);
-            CreateDeathZone("DeathZone_A", 10.8f, -6f, 2.4f, 4f);
-            CreateDeathZone("DeathZone_B", 21.2f, -6f, 2.4f, 4f);
+            // 连续地面：去掉深坑，保留检查点；玩家可以一路走到章末的梁警官。
+            CreateGround("Ground_A", 11.2f, 41.6f, s);
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
             player.name = "Player";
@@ -1263,6 +1291,9 @@ namespace Embers.EditorTools
             motor.groundMask = 1 << 11;
 
             CreateNpc("GhostNPC", -0.5f, -3.2f, story, motor, s);
+
+            var liang = BuildNpc("梁警官", "梁警官", new Vector3(30.2f, -3.2f, 0f));
+            BindNpcInteractable(liang, story, motor, "liang", "按 E 和梁警官说话", "crate_opened", "先打开储物箱，再和梁警官说话。");
 
             CreateCheckpoint("Checkpoint_A", 4f, -3.2f, "cp01", s);
             CreateCheckpoint("Checkpoint_B", 17f, -3.2f, "cp02", s);
@@ -1285,11 +1316,59 @@ namespace Embers.EditorTools
 
             CreateRoomZone("Room_B", 12.2f, "后巷 · 23:58", "找到鬼哥的储物箱。");
             CreateRoomZone("Room_C", 22.6f, "仓库外 · 00:06", "找到鬼哥的储物箱。");
+            CreateRoomZone("Room_Liang", 29.2f, "仓库外 · 00:10", "和梁警官说话。");
 
             var follow = camGo.AddComponent<CameraFollow2D>();
             follow.target = player.transform;
             follow.minX = -0.2f;
             follow.maxX = 22f;
+            follow.fixedY = 0.2f;
+        }
+
+        private static void BuildHospitalExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
+        {
+            CreateGround("Ground_Hospital", 0f, 19.2f, s);
+
+            var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
+            player.name = "Player";
+            player.transform.position = new Vector3(-6.5f, -3.2f, 0f);
+            var motor = player.GetComponent<PlayerMotor2D>();
+            motor.groundMask = 1 << 11;
+
+            var qi = BuildNpc("阿七", "阿七", new Vector3(-3.8f, -3.2f, 0f));
+            BindNpcInteractable(qi, story, motor, "start", "按 E 和阿七说话", "");
+
+            BuildNpc("红姐", "红姐", new Vector3(0.6f, -3.2f, 0f));
+
+            var liang = BuildNpc("梁警官", "梁警官", new Vector3(5.0f, -3.2f, 0f));
+            BindNpcInteractable(liang, story, motor, "liang", "按 E 和梁警官说话", "qi_talked", "先和阿七谈谈。");
+            CreateRoomZone("Room_Liang", 4.2f, "走廊 · 02:40", "和梁警官说话。");
+
+            var follow = camGo.AddComponent<CameraFollow2D>();
+            follow.target = player.transform;
+            follow.minX = -0.2f;
+            follow.maxX = 0.2f;
+            follow.fixedY = 0.2f;
+        }
+
+        private static void BuildWarehouseExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
+        {
+            CreateGround("Ground_Warehouse", 0f, 19.2f, s);
+
+            var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
+            player.name = "Player";
+            player.transform.position = new Vector3(-6.5f, -3.2f, 0f);
+            var motor = player.GetComponent<PlayerMotor2D>();
+            motor.groundMask = 1 << 11;
+
+            BuildNpc("梁警官", "梁警官", new Vector3(-3.8f, -3.2f, 0f));
+            var zhou = BuildNpc("周伯", "周伯", new Vector3(3.8f, -3.2f, 0f));
+            BindNpcInteractable(zhou, story, motor, "start", "按 E 入席", "");
+
+            var follow = camGo.AddComponent<CameraFollow2D>();
+            follow.target = player.transform;
+            follow.minX = -0.2f;
+            follow.maxX = 0.2f;
             follow.fixedY = 0.2f;
         }
 
@@ -1308,7 +1387,7 @@ namespace Embers.EditorTools
             }
         }
 
-        private static void BuildNpc(string name, string character, Vector3 position)
+        private static GameObject BuildNpc(string name, string character, Vector3 position)
         {
             var root = new GameObject("NPC_" + name);
             root.transform.position = position;
@@ -1328,6 +1407,24 @@ namespace Embers.EditorTools
             animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(controllerPath);
             if (animator.runtimeAnimatorController == null)
                 Debug.LogWarning("[Embers] NPC 缺少 Idle Controller: " + controllerPath);
+            return root;
+        }
+
+        private static void BindNpcInteractable(GameObject npc, StoryPlayer story, PlayerMotor2D player,
+            string nodeId, string prompt, string requiredFlag, string requiredFlagHint = "先和鬼哥谈谈。")
+        {
+            if (npc == null) return;
+            var col = npc.AddComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            col.size = new Vector2(1.8f, 2.4f);
+            col.offset = new Vector2(0f, 1.1f);
+            var inter = npc.AddComponent<Interactable>();
+            inter.startNodeId = nodeId;
+            inter.prompt = prompt;
+            inter.requiredFlag = requiredFlag;
+            inter.requiredFlagHint = requiredFlagHint;
+            inter.storyPlayer = story;
+            inter.player = player;
         }
 
         private static void CreateGround(string name, float x, float width, Dictionary<string, Sprite> s)
@@ -1374,7 +1471,7 @@ namespace Embers.EditorTools
 
             var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer));
             spriteGo.transform.SetParent(root.transform, false);
-            spriteGo.transform.localPosition = new Vector3(0f, 1.02f, 0f);
+            spriteGo.transform.localPosition = new Vector3(0f, 0.75f, 0f);
             spriteGo.transform.localScale = Vector3.one * 0.14f;
             var sr = spriteGo.GetComponent<SpriteRenderer>();
             sr.sprite = s["gui"];

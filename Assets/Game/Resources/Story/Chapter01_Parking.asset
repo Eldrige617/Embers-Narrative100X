@@ -25,7 +25,7 @@ MonoBehaviour:
     lines:
     - speaker: "\u9B3C\u54E5"
       text: "\u8D27\u5728\u4ED3\u5E93\u5916\u7684\u50A8\u7269\u7BB1\u91CC\u3002\u62FF\u4E86\u5C31\u8D70\uFF0C\u522B\u591A\u95EE\u3002"
-      portrait: {fileID: 21300000, guid: f59a54ffde5143f488a4d4db49d4046f, type: 3}
+      portrait: {fileID: 21300000, guid: a295ac79ee058584896883b3ead5386b, type: 3}
       portraitRight: 1
     - speaker: "\u6C88\u70EC"
       text: "\u4F60\u4ECA\u665A\u4E00\u76F4\u5728\u770B\u7801\u5934\u3002"
@@ -33,7 +33,7 @@ MonoBehaviour:
       portraitRight: 1
     - speaker: "\u9B3C\u54E5"
       text: "\u5468\u4F2F\u7684\u4EBA\u6765\u4E86\u3002\u522B\u4ECE\u6B63\u95E8\u8D70\u3002"
-      portrait: {fileID: 21300000, guid: f59a54ffde5143f488a4d4db49d4046f, type: 3}
+      portrait: {fileID: 21300000, guid: a295ac79ee058584896883b3ead5386b, type: 3}
       portraitRight: 1
     - speaker: "\u6C88\u70EC"
       text: "\u4ED6\u7ED9\u4E86\u4F60\u4EC0\u4E48\uFF1F"
@@ -41,7 +41,7 @@ MonoBehaviour:
       portraitRight: 1
     - speaker: "\u9B3C\u54E5"
       text: "\u2026\u2026\u4E00\u5F20\u6536\u6761\u3002\u591F\u6211\u95ED\u5634\uFF0C\u4E5F\u591F\u4F60\u4FDD\u547D\u3002"
-      portrait: {fileID: 21300000, guid: f59a54ffde5143f488a4d4db49d4046f, type: 3}
+      portrait: {fileID: 21300000, guid: a295ac79ee058584896883b3ead5386b, type: 3}
       portraitRight: 1
     choices:
     - text: "\u6536\u4E0B\u90A3\u5F20\u6536\u6761\u3002"
@@ -69,7 +69,7 @@ MonoBehaviour:
     lines:
     - speaker: "\u9B3C\u54E5"
       text: "\u5468\u4F2F\u7ED9\u7684\u94B1\uFF0C\u6211\u4E00\u5206\u6CA1\u82B1\u3002\u6536\u6761\u4E0A\u6709\u4ED6\u7684\u5370\u3002"
-      portrait: {fileID: 21300000, guid: f59a54ffde5143f488a4d4db49d4046f, type: 3}
+      portrait: {fileID: 21300000, guid: a295ac79ee058584896883b3ead5386b, type: 3}
       portraitRight: 1
     - speaker: "\u6C88\u70EC"
       text: "\u4F60\u7559\u7740\u547D\uFF0C\u6BD4\u7559\u7740\u94B1\u6709\u7528\u3002"
@@ -160,7 +160,7 @@ MonoBehaviour:
     enterGrantEvidenceIds:
     - letter
     enterTrustDelta: 10
-    enterSetFlag: 
+    enterSetFlag: crate_opened
     lines:
     - speaker: "\u65C1\u767D"
       text: "\u50A8\u7269\u7BB1\u91CC\u662F\u4E00\u5C01\u624B\u5199\u5BC6\u4FE1\uFF0C\u548C\u4E00\u5F20\u65E7\u7167\u7247\u3002"
@@ -180,7 +180,7 @@ MonoBehaviour:
       portraitRight: 1
     - speaker: "\u6881\u8B66\u5B98"
       text: "\u4EC7\u6068\uFF0C\u4E0D\u80FD\u5F53\u4F5C\u8BC1\u636E\u3002"
-      portrait: {fileID: 21300000, guid: 9b86d5e68d281a04593336f451ad5554, type: 3}
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
       portraitRight: 1
     choices:
     - text: "\u628A\u5BC6\u4FE1\u4EA4\u7ED9\u6881\u8B66\u5B98\u3002"
@@ -208,11 +208,11 @@ MonoBehaviour:
     lines:
     - speaker: "\u6881\u8B66\u5B98"
       text: "\u5355\u51ED\u4E00\u5C01\u5BC6\u4FE1\uFF0C\u8FD8\u4E0D\u8DB3\u4EE5\u9001\u4ED6\u4E0A\u6CD5\u5EAD\u3002"
-      portrait: {fileID: 21300000, guid: 9b86d5e68d281a04593336f451ad5554, type: 3}
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
       portraitRight: 1
     - speaker: "\u6881\u8B66\u5B98"
       text: "\u4F46\u81F3\u5C11\uFF0C\u80FD\u8BA9\u4ED6\u7761\u4E0D\u7740\u3002"
-      portrait: {fileID: 21300000, guid: 9b86d5e68d281a04593336f451ad5554, type: 3}
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
       portraitRight: 1
     - speaker: "\u6C88\u70EC"
       text: "\u6211\u8981\u7684\u4E0D\u662F\u4ED6\u7761\u4E0D\u7740\u3002"
@@ -244,20 +244,49 @@ MonoBehaviour:
     enterTrustDelta: 0
     enterSetFlag: 
     lines:
-    - speaker: "\u6881\u8B66\u5B98"
-      text: "\u963F\u4E03\u5728\u533B\u9662\u3002\u4ED6\u51FA\u4E8B\u4E86\u3002"
-      portrait: {fileID: 21300000, guid: 9b86d5e68d281a04593336f451ad5554, type: 3}
+    - speaker: "\u65C1\u767D"
+      text: "\u96E8\u66F4\u5927\u4E86\u3002\u4ED3\u5E93\u5916\uFF0C\u4E00\u8F86\u6CA1\u6709\u8B66\u706F\u7684\u8F66\u505C\u5728\u8DEF\u8FB9\u3002"
+      portrait: {fileID: 0}
       portraitRight: 1
     - speaker: "\u6C88\u70EC"
-      text: "\u8C01\u5E72\u7684\uFF1F"
+      text: "\u6881\u8B66\u5B98\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
+    - speaker: "\u65C1\u767D"
+      text: "\u4ED6\u7AD9\u5728\u96E8\u91CC\uFF0C\u50CF\u5DF2\u7ECF\u7B49\u4E86\u5F88\u4E45\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    choices: []
+    nextNodeId: 
+    enterSfx: 
+    returnToExploration: 1
+  - id: liang
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u5468\u4F2F\u6700\u8FD1\u5728\u8F6C\u79FB\u5C71\u8054\u7684\u8D44\u4EA7\uFF0C\u8FD8\u548C\u548C\u80DC\u8054\u7684\u4EBA\u63A5\u89E6\u3002"
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
+      portraitRight: 1
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u6211\u6765\uFF0C\u662F\u56E0\u4E3A\u4ED6\u7684\u884C\u4E3A\u5DF2\u7ECF\u8D8A\u8FC7\u4E86\u7EBF\u3002"
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
+      portraitRight: 1
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u6211\u9700\u8981\u4F60\u5E2E\u6211\u6536\u96C6\u8BC1\u636E\u3002"
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
+      portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u4F60\u8981\u4E00\u4E2A\u9ED1\u5E2E\u7684\u4EBA\u5E2E\u4F60\uFF1F"
       portrait: {fileID: 21300000, guid: 7eccd986bc7dbca45aa480853e34e3c9, type: 3}
       portraitRight: 1
     - speaker: "\u6881\u8B66\u5B98"
-      text: "\u5468\u4F2F\u7684\u4EBA\u3002\u4F60\u73B0\u5728\u53BB\uFF0C\u8FD8\u6765\u5F97\u53CA\u89C1\u4ED6\u6700\u540E\u4E00\u9762\u3002"
-      portrait: {fileID: 21300000, guid: 9b86d5e68d281a04593336f451ad5554, type: 3}
+      text: "\u6211\u8981\u4E00\u4E2A\u8BC1\u4EBA\u3002\u522B\u7528\u4F60\u7684\u65B9\u5F0F\u3002"
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
       portraitRight: 1
     - speaker: "\u65C1\u767D"
-      text: "\u96E8\u66F4\u5927\u4E86\u3002\u8FDC\u5904\u533B\u9662\u7684\u706F\uFF0C\u50CF\u4E00\u679A\u6CA1\u7184\u7684\u70DF\u5934\u3002"
+      text: "\u8FDC\u5904\u4F20\u6765\u8B66\u7B1B\u3002\u6881\u8B66\u5B98\u6CA1\u6709\u56DE\u5934\u3002"
       portrait: {fileID: 0}
       portraitRight: 1
     choices: []
