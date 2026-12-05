@@ -88,7 +88,6 @@ namespace Embers.UI
         private void ReturnTitle()
         {
             Close();
-            if (UIRoot.Instance != null) UIRoot.Instance.ShowTitle();
             if (SceneFlow.Instance != null) SceneFlow.Instance.LoadTitle();
         }
     }

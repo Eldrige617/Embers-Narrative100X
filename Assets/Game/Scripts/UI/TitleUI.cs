@@ -42,7 +42,6 @@ namespace Embers.UI
             if (UIRoot.Instance != null) UIRoot.Instance.PlayClick();
             if (GameManager.Instance == null) return;
             GameManager.Instance.NewGame();
-            if (UIRoot.Instance != null) UIRoot.Instance.ShowGame();
             if (SceneFlow.Instance != null) SceneFlow.Instance.LoadChapter(SceneNames.Chapter01);
         }
 
@@ -51,7 +50,6 @@ namespace Embers.UI
             if (UIRoot.Instance != null) UIRoot.Instance.PlayClick();
             if (GameManager.Instance == null) return;
             GameManager.Instance.ContinueGame();
-            if (UIRoot.Instance != null) UIRoot.Instance.ShowGame();
             if (SceneFlow.Instance != null) SceneFlow.Instance.LoadChapter(GameManager.Instance.State.currentChapter);
         }
 

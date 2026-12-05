@@ -1,3 +1,4 @@
+using System.Collections;
 using Embers.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -38,6 +39,16 @@ namespace Embers.Core
 
     public class SceneFlow : MonoBehaviour
     {
+        [Header("Black Fade")]
+        public bool useFade = true;
+        public float fadeOutDuration = 0.35f;
+        public float fadeInDuration = 0.5f;
+
+        /// <summary>转场期间 UIRoot 不要提前清掉黑屏，否则会闪一下新场景。</summary>
+        public static bool IsTransitioning { get; private set; }
+
+        private bool loading;
+
         /// <summary>
         /// 始终从持久化的 GameManager 上取，避免重复场景实例在 Awake 顺序不确定时抢占单例。
         /// </summary>
@@ -52,8 +63,7 @@ namespace Embers.Core
 
         public void LoadChapter(string chapterId)
         {
-            var scene = SceneNames.ForChapter(chapterId);
-            Load(scene);
+            Load(SceneNames.ForChapter(chapterId));
         }
 
         public void LoadTitle()
@@ -68,14 +78,50 @@ namespace Embers.Core
 
         public void Load(string sceneName)
         {
-            if (string.IsNullOrEmpty(sceneName)) return;
+            if (string.IsNullOrEmpty(sceneName) || loading) return;
+
             if (SceneManager.GetActiveScene().name == sceneName)
             {
                 if (UIRoot.Instance != null) UIRoot.Instance.ShowGame();
                 return;
             }
+
+            StartCoroutine(LoadRoutine(sceneName));
+        }
+
+        private IEnumerator LoadRoutine(string sceneName)
+        {
+            loading = true;
+            IsTransitioning = true;
             Time.timeScale = 1f;
-            SceneManager.LoadScene(sceneName);
+
+            var fader = UIRoot.Instance != null ? UIRoot.Instance.Fader : null;
+            if (useFade && fader != null) yield return fader.FadeOut(fadeOutDuration);
+
+            var async = SceneManager.LoadSceneAsync(sceneName);
+            if (async == null)
+            {
+                Debug.LogError("[Embers] 场景加载失败: " + sceneName);
+                if (useFade && fader != null) yield return fader.FadeIn(fadeInDuration);
+                loading = false;
+                IsTransitioning = false;
+                yield break;
+            }
+
+            // 黑屏期间先把场景加载到 90%，再允许激活，避免看到半成品场景。
+            async.allowSceneActivation = false;
+            while (async.progress < 0.9f) yield return null;
+            async.allowSceneActivation = true;
+            while (!async.isDone) yield return null;
+
+            // 等新场景的 Awake/Start 跑完、HUD 绑定完成，再淡入。
+            yield return null;
+
+            var currentFader = UIRoot.Instance != null ? UIRoot.Instance.Fader : null;
+            if (useFade && currentFader != null) yield return currentFader.FadeIn(fadeInDuration);
+
+            loading = false;
+            IsTransitioning = false;
         }
     }
 }

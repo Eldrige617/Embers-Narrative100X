@@ -43,6 +43,14 @@
 | Tab | 打开/关闭证据公文包 |
 | Esc | 暂停 / 关闭证据 |
 
+### 场景转场
+
+- 新游戏 / 继续、章节切换、结局、返回标题都会经过黑屏转场。
+- 节奏：**淡出 0.35 秒 → 异步加载到 90% → 激活场景 → 等一帧 → 淡入 0.5 秒**。
+- UIRoot 常驻，转场期间不会提前清掉黑屏，所以不会闪出新场景的 HUD 或标题。
+- 转场由 Assets/Game/Scripts/Core/SceneFlow.cs 统一处理；ScreenFader 在 UIRoot/FadePanel 上。
+- 在 GameManager 的 SceneFlow 组件上可调 useFade / adeOutDuration / adeInDuration。
+
 ### 已实现的流程
 
 ```

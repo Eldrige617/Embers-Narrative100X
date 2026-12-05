@@ -72,7 +72,6 @@ namespace Embers.UI
 
         private void ReturnTitle()
         {
-            if (UIRoot.Instance != null) UIRoot.Instance.ShowTitle();
             if (SceneFlow.Instance != null) SceneFlow.Instance.LoadTitle();
         }
 
@@ -81,7 +80,6 @@ namespace Embers.UI
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.NewGame();
-                if (UIRoot.Instance != null) UIRoot.Instance.ShowGame();
                 if (SceneFlow.Instance != null) SceneFlow.Instance.LoadChapter(SceneNames.Chapter01);
             }
         }

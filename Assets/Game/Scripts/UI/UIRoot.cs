@@ -106,7 +106,7 @@ namespace Embers.UI
         {
             SetOnly(TitlePanel);
             if (Pause != null) Pause.Close();
-            if (Fader != null) Fader.Clear();
+            if (Fader != null && !SceneFlow.IsTransitioning) Fader.Clear();
             Time.timeScale = 1f;
             if (GameManager.Instance != null) GameManager.Instance.Audio.PlayRain();
         }
@@ -119,7 +119,7 @@ namespace Embers.UI
             if (EvidencePanel != null) EvidencePanel.SetActive(false);
             if (PausePanel != null) PausePanel.SetActive(false);
             if (HUDPanel != null) HUDPanel.SetActive(true);
-            if (Fader != null) Fader.Clear();
+            if (Fader != null && !SceneFlow.IsTransitioning) Fader.Clear();
             Time.timeScale = 1f;
         }
 
