@@ -92,8 +92,8 @@ namespace Embers.EditorTools
             if (c1 == null || c2 == null || c3 == null) { errors.Add("A: missing chapter asset"); return; }
 
             Play(c1, "npc_ghost", state, Choices(("npc_ghost", 1)), errors, "A/C1 ghost");
-            Play(c1, "start", state, Choices(("start", 0), ("open", 1)), errors, "A/C1 crate");
-            Play(c1, "liang", state, Choices(), errors, "A/C1 liang");
+            Play(c1, "start", state, Choices(("start", 0), ("open", 0)), errors, "A/C1 crate");
+            Play(c1, "liang", state, Choices(("liang", 1)), errors, "A/C1 liang");
             Play(c2, "start", state, Choices(("start", 1), ("submit", 2), ("red", 1)), errors, "A/C2");
             Play(c2, "liang", state, Choices(), errors, "A/C2 liang");
             Play(c3, "start", state, Choices(("start", 0), ("final", 2)), errors, "A/C3");

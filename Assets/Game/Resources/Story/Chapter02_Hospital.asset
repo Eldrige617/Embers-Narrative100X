@@ -17,6 +17,7 @@ MonoBehaviour:
   location: "\u6C38\u660C\u6CF0\u533B\u9662 \xB7 \u75C5\u623F 7 \xB7 02:14"
   objective: "\u548C\u963F\u4E03\u8C08\u8C08\uFF0C\u518D\u53BB\u89C1\u6881\u8B66\u5B98\u3002"
   startNodeId: start
+  introNodeId: 
   nodes:
   - id: start
     enterGrantEvidenceIds: []
@@ -174,44 +175,12 @@ MonoBehaviour:
       text: "\u5C71\u8054\u7684\u8D26\u3002\u8FD8\u6709\u8001\u5E55\u50DA\u6B7B\u524D\u5F55\u7684\u90A3\u6BB5\u8BDD\u3002"
       portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
       portraitRight: 1
-    - speaker: "\u6881\u8B66\u5B98"
-      text: "\u8D26\u672C\u548C\u78C1\u5E26\u5462\uFF1F"
-      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
+    - speaker: "\u65C1\u767D"
+      text: "\u8BC1\u636E\u5148\u6536\u597D\u3002\u8D70\u5ECA\u5C3D\u5934\uFF0C\u6881\u8B66\u5B98\u8FD8\u5728\u7B49\u3002"
+      portrait: {fileID: 0}
       portraitRight: 1
-    - speaker: "\u6C88\u70EC"
-      text: "\u5728\u8FD9\u91CC\u3002"
-      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
-      portraitRight: 1
-    - speaker: "\u6881\u8B66\u5B98"
-      text: "\u5355\u6709\u8FD9\u4E9B\u8FD8\u4E0D\u591F\u3002\u5468\u4F2F\u4F1A\u8BF4\u662F\u4F2A\u9020\u7684\u3002"
-      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
-      portraitRight: 1
-    choices:
-    - text: "\u5168\u90E8\u4EA4\u7ED9\u6881\u8B66\u5B98\u3002"
-      nextNodeId: red
-      trustDelta: 10
-      submitEvidenceIds:
-      - ledger
-      - tape
-      submitRevolver: 0
-      setFlag: 
-      requiresB2: 0
-    - text: "\u53EA\u4EA4\u8D26\u672C\uFF0C\u78C1\u5E26\u7559\u4E0B\u3002"
-      nextNodeId: red
-      trustDelta: 5
-      submitEvidenceIds:
-      - ledger
-      submitRevolver: 0
-      setFlag: 
-      requiresB2: 0
-    - text: "\u518D\u7B49\u7B49\u3002"
-      nextNodeId: red
-      trustDelta: -5
-      submitEvidenceIds: []
-      submitRevolver: 0
-      setFlag: 
-      requiresB2: 0
-    nextNodeId: 
+    choices: []
+    nextNodeId: red
     enterSfx: 
     returnToExploration: 0
   - id: red
@@ -289,12 +258,8 @@ MonoBehaviour:
     enterTrustDelta: 0
     enterSetFlag: 
     lines:
-    - speaker: "\u6881\u8B66\u5B98"
-      text: "\u4ECA\u665A\u4E4B\u540E\uFF0C\u4E34\u5DDE\u8981\u4E48\u6362\u4E00\u79CD\u89C4\u77E9\uFF0C\u8981\u4E48\u6362\u4E00\u4E2A\u6B7B\u4EBA\u3002"
-      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
-      portraitRight: 1
     - speaker: "\u6C88\u70EC"
-      text: "\u90A3\u5C31\u4ECA\u665A\u3002"
+      text: "\u4ECA\u665A\u4E4B\u540E\uFF0C\u4E34\u5DDE\u8981\u4E48\u6362\u4E00\u79CD\u89C4\u77E9\uFF0C\u8981\u4E48\u6362\u4E00\u4E2A\u6B7B\u4EBA\u3002"
       portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
       portraitRight: 1
     - speaker: "\u65C1\u767D"
@@ -311,11 +276,52 @@ MonoBehaviour:
     enterSetFlag: 
     lines:
     - speaker: "\u6881\u8B66\u5B98"
-      text: "\u8BC1\u636E\u6211\u770B\u5230\u4E86\u3002\u5468\u4F2F\u4E0D\u4F1A\u5750\u4EE5\u5F85\u6BD9\u3002"
+      text: "\u8D26\u672C\u548C\u78C1\u5E26\u5462\uFF1F"
       portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
       portraitRight: 1
+    - speaker: "\u6C88\u70EC"
+      text: "\u5728\u8FD9\u91CC\u3002"
+      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      portraitRight: 1
     - speaker: "\u6881\u8B66\u5B98"
-      text: "\u628A\u4E1C\u897F\u4EA4\u7ED9\u6211\uFF0C\u8D70\u6CD5\u5EAD\u3002"
+      text: "\u5355\u6709\u8FD9\u4E9B\u8FD8\u4E0D\u591F\u3002\u5468\u4F2F\u4F1A\u8BF4\u662F\u4F2A\u9020\u7684\u3002"
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
+      portraitRight: 1
+    choices:
+    - text: "\u5168\u90E8\u4EA4\u7ED9\u6881\u8B66\u5B98\u3002"
+      nextNodeId: liang_submit
+      trustDelta: 10
+      submitEvidenceIds:
+      - ledger
+      - tape
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    - text: "\u53EA\u4EA4\u8D26\u672C\uFF0C\u78C1\u5E26\u7559\u4E0B\u3002"
+      nextNodeId: liang_submit
+      trustDelta: 5
+      submitEvidenceIds:
+      - ledger
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    - text: "\u518D\u7B49\u7B49\u3002"
+      nextNodeId: liang_submit
+      trustDelta: -5
+      submitEvidenceIds: []
+      submitRevolver: 0
+      setFlag: 
+      requiresB2: 0
+    nextNodeId: 
+    enterSfx: 
+    returnToExploration: 0
+  - id: liang_submit
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u591F\u4E86\u3002\u5269\u4E0B\u7684\u4EA4\u7ED9\u6CD5\u5EAD\u3002"
       portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
       portraitRight: 1
     - speaker: "\u6C88\u70EC"
@@ -324,6 +330,23 @@ MonoBehaviour:
       portraitRight: 1
     - speaker: "\u6881\u8B66\u5B98"
       text: "\u90A3\u5C31\u5148\u8BA9\u6CD5\u5EAD\u8BD5\u4E00\u6B21\u3002"
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
+      portraitRight: 1
+    choices: []
+    nextNodeId: liang_case
+    enterSfx: 
+    returnToExploration: 0
+  - id: liang_case
+    enterGrantEvidenceIds: []
+    enterTrustDelta: 0
+    enterSetFlag: 
+    lines:
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u5468\u4F2F\u4E0D\u4F1A\u5750\u4EE5\u5F85\u6BD9\u3002\u4ECA\u665A\u4ED6\u4F1A\u53BB\u9E3F\u95E8\u5BB4\u3002"
+      portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
+      portraitRight: 1
+    - speaker: "\u6881\u8B66\u5B98"
+      text: "\u522B\u7528\u4F60\u7684\u65B9\u5F0F\u3002"
       portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
       portraitRight: 1
     - speaker: "\u65C1\u767D"

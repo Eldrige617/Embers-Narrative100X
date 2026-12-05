@@ -70,7 +70,10 @@ namespace Embers.Story
                 return;
             }
 
-            if (autoStart) BeginAtNode(chapter.startNodeId);
+            if (autoStart)
+                BeginAtNode(chapter.startNodeId);
+            else if (!string.IsNullOrEmpty(chapter.introNodeId))
+                BeginAtNode(chapter.introNodeId);
         }
 
         /// <summary>由 Interactable 调用：从指定节点开始播放，且只允许开始一次。</summary>
@@ -79,6 +82,9 @@ namespace Embers.Story
         {
             if (started) return;
             started = true;
+            // 开场自白/NPC 对话开始时锁住玩家；ReturnToExploration 会恢复。
+            var player = FindObjectOfType<PlayerMotor2D>();
+            if (player != null) player.SetControl(false);
             if (UIRoot.Instance != null) UIRoot.Instance.HidePrompt();
             EnterNode(string.IsNullOrEmpty(nodeId) ? chapter.startNodeId : nodeId);
         }

@@ -17,6 +17,7 @@ MonoBehaviour:
   location: "\u9E3F\u95E8\u5BB4\u4ED3\u5E93 \xB7 \u96E8\u591C"
   objective: "\u505A\u51FA\u6700\u540E\u7684\u9009\u62E9\u3002"
   startNodeId: start
+  introNodeId: 
   nodes:
   - id: start
     enterGrantEvidenceIds: []

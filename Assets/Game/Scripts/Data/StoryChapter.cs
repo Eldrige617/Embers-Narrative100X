@@ -77,6 +77,8 @@ namespace Embers.Data
         public string objective;
         // 章节默认起点；StoryPlayer 从这里开始。
         public string startNodeId;
+        // 可选的“开场自白”节点：探索场景开始时自动播一次，播完回到探索。
+        public string introNodeId;
         // 本章全部节点；节点 id 必须唯一。
         public List<StoryNode> nodes = new List<StoryNode>();
 

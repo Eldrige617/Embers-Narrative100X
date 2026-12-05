@@ -358,6 +358,17 @@ namespace Embers.EditorTools
         private static StoryChapter BuildChapter01(Dictionary<string, Sprite> s)
         {
             var ch = NewChapter("Chapter01_Parking", "第一章 · 潜伏东兴", "雨夜停车场 · 23:47", "先和鬼哥谈谈，再去仓库外开箱。");
+            ch.introNodeId = "intro";
+
+            // 开场自白：父亲被下属谋杀、沈家灭门、隐忍十年、终于找到周伯的尾巴。
+            var intro = N("intro");
+            intro.returnToExploration = true;
+            intro.lines.Add(L("旁白", "临州，1990年代。雨下了很多年。"));
+            intro.lines.Add(L("沈烬", "十年前，我父亲死在自己人的枪下。", s["face_sad"]));
+            intro.lines.Add(L("沈烬", "那天晚上，沈家满门，只剩我一个。", s["face_sad"]));
+            intro.lines.Add(L("沈烬", "我换了名字，在这座城里活了十年。", s["face_calm"]));
+            intro.lines.Add(L("沈烬", "现在，我终于找到了周伯的尾巴。", s["face_alert"]));
+            intro.lines.Add(L("旁白", "雨夜停车场。23:47。"));
 
             var ghost = N("npc_ghost");
             ghost.enterSetFlag = "ghost_talked";
@@ -402,20 +413,7 @@ namespace Embers.EditorTools
             open.lines.Add(L("旁白", "照片上，父亲、周伯、还有一个年轻时的鬼哥，站在山联招牌下。"));
             open.lines.Add(L("沈烬", "周伯的字。他亲手把山联卖给了和胜联。", s["face_calm"]));
             open.lines.Add(L("沈烬", "十年。他终于肯自己写下来。", s["face_alert"]));
-            open.lines.Add(L("梁警官", "仇恨，不能当作证据。", s["liang"]));
-            open.choices.Add(C("把密信交给梁警官。", "submit", 5, new[] { "letter" }));
-            open.choices.Add(C("把密信留在身上。", "keep"));
-
-            var submit = N("submit");
-            submit.lines.Add(L("梁警官", "单凭一封密信，还不足以送他上法庭。", s["liang"]));
-            submit.lines.Add(L("梁警官", "但至少，能让他睡不着。", s["liang"]));
-            submit.lines.Add(L("沈烬", "我要的不是他睡不着。", s["face_calm"]));
-            submit.nextNodeId = "end";
-
-            var keep = N("keep");
-            keep.lines.Add(L("沈烬", "还不到时候。", s["face_calm"]));
-            keep.lines.Add(L("旁白", "他把信折好，贴着胸口放进内袋。纸页被雨打湿了一角。"));
-            keep.nextNodeId = "end";
+            open.choices.Add(C("把密信收好，去见梁警官。", "end"));
 
             var end = N("end");
             end.returnToExploration = true;
@@ -423,16 +421,34 @@ namespace Embers.EditorTools
             end.lines.Add(L("沈烬", "梁警官。", s["face_calm"]));
             end.lines.Add(L("旁白", "他站在雨里，像已经等了很久。"));
 
-            // 第一章末尾的梁警官：交代周伯异常，并要求沈烬协助收集证据。
+            // 梁警官的剧情全部集中在他自己的交互节点里。
             var liang = N("liang");
-            liang.lines.Add(L("梁警官", "周伯最近在转移山联的资产，还和和胜联的人接触。", s["liang"]));
-            liang.lines.Add(L("梁警官", "我来，是因为他的行为已经越过了线。", s["liang"]));
-            liang.lines.Add(L("梁警官", "我需要你帮我收集证据。", s["liang"]));
-            liang.lines.Add(L("沈烬", "你要一个黑帮的人帮你？", s["face_alert"]));
-            liang.lines.Add(L("梁警官", "我要一个证人。别用你的方式。", s["liang"]));
-            liang.lines.Add(L("旁白", "远处传来警笛。梁警官没有回头。"));
+            liang.lines.Add(L("梁警官", "你拿到了什么？", s["liang"]));
+            liang.lines.Add(L("沈烬", "周伯的手写密信。", s["face_calm"]));
+            liang.lines.Add(L("梁警官", "仇恨，不能当作证据。", s["liang"]));
+            liang.choices.Add(C("把密信交给梁警官。", "liang_submit", 5, new[] { "letter" }));
+            liang.choices.Add(C("把密信留在身上。", "liang_keep"));
 
-            ch.nodes.AddRange(new[] { ghost, ghostReceipt, ghostLeave, start, observe, open, submit, keep, end, liang });
+            var liangSubmit = N("liang_submit");
+            liangSubmit.lines.Add(L("梁警官", "单凭一封密信，还不足以送他上法庭。", s["liang"]));
+            liangSubmit.lines.Add(L("梁警官", "但至少，能让他睡不着。", s["liang"]));
+            liangSubmit.lines.Add(L("沈烬", "我要的不是他睡不着。", s["face_calm"]));
+            liangSubmit.nextNodeId = "liang_case";
+
+            var liangKeep = N("liang_keep");
+            liangKeep.lines.Add(L("沈烬", "还不到时候。", s["face_calm"]));
+            liangKeep.lines.Add(L("旁白", "他把信折好，贴着胸口放进内袋。纸页被雨打湿了一角。"));
+            liangKeep.nextNodeId = "liang_case";
+
+            var liangCase = N("liang_case");
+            liangCase.lines.Add(L("梁警官", "周伯最近在转移山联的资产，还和和胜联的人接触。", s["liang"]));
+            liangCase.lines.Add(L("梁警官", "我来，是因为他的行为已经越过了线。", s["liang"]));
+            liangCase.lines.Add(L("梁警官", "我需要你帮我收集证据。", s["liang"]));
+            liangCase.lines.Add(L("沈烬", "你要一个黑帮的人帮你？", s["face_alert"]));
+            liangCase.lines.Add(L("梁警官", "我要一个证人。别用你的方式。", s["liang"]));
+            liangCase.lines.Add(L("旁白", "远处传来警笛。梁警官没有回头。"));
+
+            ch.nodes.AddRange(new[] { intro, ghost, ghostReceipt, ghostLeave, start, observe, open, end, liang, liangSubmit, liangKeep, liangCase });
             EditorUtility.SetDirty(ch);
             return ch;
         }
@@ -481,12 +497,8 @@ namespace Embers.EditorTools
             submit.enterGrantEvidenceIds.Add("tape");
             submit.lines.Add(L("旁白", "红姐把账本和磁带放在床头柜上，没进门。"));
             submit.lines.Add(L("沈烬", "山联的账。还有老幕僚死前录的那段话。", s["face_calm"]));
-            submit.lines.Add(L("梁警官", "账本和磁带呢？", s["liang"]));
-            submit.lines.Add(L("沈烬", "在这里。", s["face_calm"]));
-            submit.lines.Add(L("梁警官", "单有这些还不够。周伯会说是伪造的。", s["liang"]));
-            submit.choices.Add(C("全部交给梁警官。", "red", 10, new[] { "ledger", "tape" }));
-            submit.choices.Add(C("只交账本，磁带留下。", "red", 5, new[] { "ledger" }));
-            submit.choices.Add(C("再等等。", "red", -5));
+            submit.lines.Add(L("旁白", "证据先收好。走廊尽头，梁警官还在等。"));
+            submit.nextNodeId = "red";
 
             var red = N("red");
             red.lines.Add(L("旁白", "走廊尽头，红姐靠着自动售货机，手里夹着一支没点的烟。"));
@@ -508,18 +520,30 @@ namespace Embers.EditorTools
 
             var end = N("end");
             end.returnToExploration = true;
-            end.lines.Add(L("梁警官", "今晚之后，临州要么换一种规矩，要么换一个死人。", s["liang"]));
-            end.lines.Add(L("沈烬", "那就今晚。", s["face_calm"]));
+            end.lines.Add(L("沈烬", "今晚之后，临州要么换一种规矩，要么换一个死人。", s["face_calm"]));
             end.lines.Add(L("旁白", "走廊尽头，梁警官还在等。"));
 
+            // 第二章的“交证据/走法庭”也全部放到梁警官的交互节点里。
             var liang = N("liang");
-            liang.lines.Add(L("梁警官", "证据我看到了。周伯不会坐以待毙。", s["liang"]));
-            liang.lines.Add(L("梁警官", "把东西交给我，走法庭。", s["liang"]));
-            liang.lines.Add(L("沈烬", "如果法庭没用呢？", s["face_alert"]));
-            liang.lines.Add(L("梁警官", "那就先让法庭试一次。", s["liang"]));
-            liang.lines.Add(L("旁白", "雨声里，远处传来警笛。"));
+            liang.lines.Add(L("梁警官", "账本和磁带呢？", s["liang"]));
+            liang.lines.Add(L("沈烬", "在这里。", s["face_calm"]));
+            liang.lines.Add(L("梁警官", "单有这些还不够。周伯会说是伪造的。", s["liang"]));
+            liang.choices.Add(C("全部交给梁警官。", "liang_submit", 10, new[] { "ledger", "tape" }));
+            liang.choices.Add(C("只交账本，磁带留下。", "liang_submit", 5, new[] { "ledger" }));
+            liang.choices.Add(C("再等等。", "liang_submit", -5));
 
-            ch.nodes.AddRange(new[] { start, truth, tip, hide, submit, red, redTake, redRefuse, end, liang });
+            var liangSubmit = N("liang_submit");
+            liangSubmit.lines.Add(L("梁警官", "够了。剩下的交给法庭。", s["liang"]));
+            liangSubmit.lines.Add(L("沈烬", "如果法庭没用呢？", s["face_alert"]));
+            liangSubmit.lines.Add(L("梁警官", "那就先让法庭试一次。", s["liang"]));
+            liangSubmit.nextNodeId = "liang_case";
+
+            var liangCase = N("liang_case");
+            liangCase.lines.Add(L("梁警官", "周伯不会坐以待毙。今晚他会去鸿门宴。", s["liang"]));
+            liangCase.lines.Add(L("梁警官", "别用你的方式。", s["liang"]));
+            liangCase.lines.Add(L("旁白", "雨声里，远处传来警笛。"));
+
+            ch.nodes.AddRange(new[] { start, truth, tip, hide, submit, red, redTake, redRefuse, end, liang, liangSubmit, liangCase });
             EditorUtility.SetDirty(ch);
             return ch;
         }
