@@ -2,7 +2,7 @@
 // 《余烬》EMBERS · Unity 2D 叙事原型
 // 文件：FontProvider.cs
 // 职责：运行时 TMP 中文字体：从 Resources/Fonts 生成动态字体并按角色分配。
-// 说明：TMPFontRole 标记宋体/标题；UIRoot.Awake 统一调用 Apply。
+// 说明：TMPFontRole 已独立成文件，供 UI 文本标记宋体/标题；UIRoot.Awake 统一调用 Apply。
 // ============================================================
 using TMPro;
 using UnityEngine;
@@ -10,13 +10,6 @@ using UnityEngine.TextCore.LowLevel;
 
 namespace Embers.UI
 {
-    /// <summary>标记一个 TMP 文本使用宋体/标题字体，而不是默认的等线正文。</summary>
-    public class TMPFontRole : MonoBehaviour
-    {
-        public bool serif;
-        public bool title;
-    }
-
     /// <summary>
     /// 运行时生成 TMP 动态字体资产，避免把 40MB 中文字体贴图序列化进 Prefab。
     /// 第一次进入游戏时创建一次，之后复用；换字体只需替换 Resources/Fonts 下的 TTF。

@@ -28,8 +28,8 @@ Transform:
   m_GameObject: {fileID: 1844156818300535344}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.75, z: 0}
-  m_LocalScale: {x: 0.14, y: 0.14, z: 0.14}
+  m_LocalPosition: {x: 0, y: 1.02, z: 0}
+  m_LocalScale: {x: 0.17, y: 0.17, z: 0.17}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2026649558399739945}
@@ -173,10 +173,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   displayName: "\u6C88\u70EC"
-  height: 2.15
-  fontSize: 4.5
-  labelScale: 0.1
-  color: {r: 0.92, g: 0.86, b: 0.72, a: 0.96}
+  height: 2.55
+  fontSize: 7
+  labelScale: 0.11
+  color: {r: 0.96, g: 0.9, b: 0.76, a: 1}
 --- !u!50 &2599138971808045344
 Rigidbody2D:
   serializedVersion: 4

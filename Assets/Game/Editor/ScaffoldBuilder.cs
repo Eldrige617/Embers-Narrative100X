@@ -639,9 +639,9 @@ namespace Embers.EditorTools
             var sr = spriteGo.GetComponent<SpriteRenderer>();
             sr.sprite = s["shen_sprite"];
             sr.sortingOrder = 5;
-            spriteGo.transform.localScale = Vector3.one * 0.14f;
-            // 动画帧是 840×1200、中心 pivot；0.75 让脚底大致落在 Player 根节点。
-            spriteGo.transform.localPosition = new Vector3(0f, 0.75f, 0f);
+            spriteGo.transform.localScale = Vector3.one * 0.17f;
+            // 动画帧是 840×1200、中心 pivot；1.02 = 半高，脚底落在 Player 根节点。
+            spriteGo.transform.localPosition = new Vector3(0f, 1.02f, 0f);
 
             var rb = root.AddComponent<Rigidbody2D>();
             rb.gravityScale = 2.5f;
@@ -708,7 +708,8 @@ namespace Embers.EditorTools
             canvas.sortingOrder = 10;
             var scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920, 1080);
+            // 参考分辨率调小 = 所有 UI 文字/文本框整体放大 25%。
+            scaler.referenceResolution = new Vector2(1536, 864);
             scaler.matchWidthOrHeight = 0.5f;
             root.AddComponent<UIRoot>();
 
@@ -1018,6 +1019,9 @@ namespace Embers.EditorTools
             // 立绘框只露出上半身：RectMask2D 裁切，Portrait 放大后顶部对齐。
             var frame = AddImage(panel.transform, "PortraitFrame", null, new Color(0f, 0f, 0f, 0.5f), false);
             PlaceBottomRight(frame.rectTransform, 60f, 34f, 380f, 570f);
+            // UI 整体放大 25%，立绘框反向缩放 0.8，保持立绘视觉大小/位置不变。
+            frame.rectTransform.localScale = Vector3.one * 0.8f;
+            frame.rectTransform.anchoredPosition *= 0.8f;
             frame.gameObject.AddComponent<RectMask2D>();
 
             var portrait = AddImage(frame.transform, "Portrait", null, Color.white, false);
@@ -1438,8 +1442,8 @@ namespace Embers.EditorTools
 
             var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer), typeof(Animator));
             spriteGo.transform.SetParent(root.transform, false);
-            spriteGo.transform.localScale = Vector3.one * 0.14f;
-            spriteGo.transform.localPosition = new Vector3(0f, 0.75f, 0f);
+            spriteGo.transform.localScale = Vector3.one * 0.17f;
+            spriteGo.transform.localPosition = new Vector3(0f, 1.02f, 0f);
 
             var sr = spriteGo.GetComponent<SpriteRenderer>();
             sr.sortingOrder = 4;
@@ -1518,8 +1522,8 @@ namespace Embers.EditorTools
 
             var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer));
             spriteGo.transform.SetParent(root.transform, false);
-            spriteGo.transform.localPosition = new Vector3(0f, 0.75f, 0f);
-            spriteGo.transform.localScale = Vector3.one * 0.14f;
+            spriteGo.transform.localPosition = new Vector3(0f, 1.02f, 0f);
+            spriteGo.transform.localScale = Vector3.one * 0.17f;
             var sr = spriteGo.GetComponent<SpriteRenderer>();
             sr.sprite = s["gui"];
             sr.flipX = true;

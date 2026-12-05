@@ -44,6 +44,13 @@
 | Tab | 打开/关闭证据公文包 |
 | Esc | 暂停 / 关闭证据 |
 
+### UI 与角色比例
+
+- CanvasScaler 参考分辨率：1536×864，在 1920×1080 下整体放大 25%。
+- 立绘框 PortraitFrame 反向 localScale = 0.8，视觉大小/底部位置保持原样。
+- 场景人物 Sprite：scale = 0.17，脚底 y = 1.02（半高）。
+- 头顶名字：ontSize = 7、labelScale = 0.11、高度 2.55。
+
 ### 初始页面 / 继续
 
 - 编辑器里按 Play 会自动从 Boot 开始；也可以点菜单 Embers / 0. Play From Title。
