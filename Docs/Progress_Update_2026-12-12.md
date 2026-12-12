@@ -1,5 +1,8 @@
 # 《余烬》阶段性推进记录
 
+> 2026-12-12 追加：完整流程已跑通，缺少美术的位置用文字占位。清单见 [Flow_Placeholders.md](Flow_Placeholders.md)。
+
+
 > 注：之后按反馈做了 BETA 观感可玩版：背景地面负责画面、透明 Collider 防掉、人物 Sprite 2 倍并位于下半区、Canvas 名字标签、第三章 groundMask 和两个检查点恢复。详见 [BETA_Scene_Requirements.md](BETA_Scene_Requirements.md)。
 
 - 日期：2026-12-12

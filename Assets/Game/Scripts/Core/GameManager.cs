@@ -222,9 +222,30 @@ namespace Embers.Core
             }
 
             var next = SceneNames.NextChapter(chapterId);
+            if (!CanEnterChapter(next))
+            {
+                Toast("证据还不齐。先确认该拿的东西都拿到了。");
+                return;
+            }
+
             state.currentChapter = next;
             Save();
             if (SceneFlow.Instance != null) SceneFlow.Instance.LoadChapter(next);
+        }
+
+        // 章节解锁只看“持有”，不要求提交；可选证据永远不卡章。
+        public bool CanEnterChapter(string chapterId)
+        {
+            switch (chapterId)
+            {
+                case "Chapter02_Shop":
+                    return state.HasEvidence("letter");
+                case "Chapter02_Hospital":
+                case "Chapter03_Warehouse":
+                    return state.HasEvidence("ledger") && state.HasEvidence("tape");
+                default:
+                    return true;
+            }
         }
 
         // 死亡计数 + 自动保存；重生由 PlayerMotor2D 负责。

@@ -17,22 +17,38 @@ MonoBehaviour:
   location: "\u548C\u80DC\u8054 \xB7 \u8D27\u4ED3"
   objective: "\u7A7F\u8FC7\u8D27\u4ED3\uFF0C\u53BB\u533B\u9662\u3002"
   startNodeId: start
-  introNodeId: 
+  introNodeId: start
   nodes:
   - id: start
     enterGrantEvidenceIds: []
     enterTrustDelta: 0
-    enterSetFlag: 
+    enterSetFlag: advisor_dead
     lines:
     - speaker: "\u65C1\u767D"
       text: "\u8D27\u4ED3\u91CC\u53EA\u5269\u88AB\u7FFB\u4E71\u7684\u6728\u7BB1\uFF0C\u548C\u4E00\u80A1\u6F6E\u6E7F\u7684\u94C1\u9508\u5473\u3002"
       portrait: {fileID: 0}
       portraitRight: 1
+    - speaker: "\u65C1\u767D"
+      text: "\u3010\u5360\u4F4D CG\uFF1A\u8001\u5E55\u50DA\u6218\u6B7B\u3011\u8001\u5E55\u50DA\u5012\u5728\u8D27\u4ED3\u95E8\u53E3\uFF0C\u624B\u91CC\u8FD8\u6525\u7740\u534A\u5F20\u8D26\u9875\u3002"
+      portrait: {fileID: 0}
+      portraitRight: 1
+    - speaker: "\u8001\u5E55\u50DA"
+      text: "\u2026\u2026\u522B\u8BA9\u963F\u4E03\u2026\u2026\u8D70\u6211\u7684\u8DEF\u2026\u2026"
+      portrait: {fileID: 21300000, guid: 43cce0fed00680d45a9b0fb34b659217, type: 3}
+      portraitRight: 1
+    - speaker: "\u963F\u4E03"
+      text: "\u53D4\u2014\u2014\uFF01"
+      portrait: {fileID: 21300000, guid: 1eb538d6a6479314d830073509b689dc, type: 3}
+      portraitRight: 1
     - speaker: "\u6C88\u70EC"
-      text: "\u4ED6\u4EEC\u628A\u4E1C\u897F\u8F6C\u8D70\u4E86\u3002"
-      portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      text: "\u628A\u4ED6\u4EEC\u8F6C\u8D70\u7684\u4E1C\u897F\u627E\u51FA\u6765\u3002"
+      portrait: {fileID: 21300000, guid: 7eccd986bc7dbca45aa480853e34e3c9, type: 3}
+      portraitRight: 1
+    - speaker: "\u65C1\u767D"
+      text: "\u3010\u5360\u4F4D\uFF1A\u8001\u5E55\u50DA\u6C38\u4E45\u9000\u573A\u3011\u4ECE\u8FD9\u4E00\u591C\u8D77\uFF0C\u4ED6\u4E0D\u4F1A\u518D\u51FA\u73B0\u5728\u4EFB\u4F55\u573A\u666F\u3002"
+      portrait: {fileID: 0}
       portraitRight: 1
     choices: []
     nextNodeId: 
     enterSfx: 
-    returnToExploration: 0
+    returnToExploration: 1

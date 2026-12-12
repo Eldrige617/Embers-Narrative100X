@@ -653,8 +653,12 @@ namespace Embers.EditorTools
         private static StoryChapter BuildChapter02ShopStory(Dictionary<string, Sprite> s)
         {
             var ch = NewChapter("Chapter02_Shop", "第二章 · 街边小店", "临州 · 街边小店", "穿过小店，去货仓。");
+            ch.introNodeId = "start";
             var start = N("start");
+            start.returnToExploration = true;
             start.lines.Add(L("旁白", "雨把街边小店的塑料帘子打得发亮。柜台后面没有人。"));
+            start.lines.Add(L("旁白", "【占位：阿七正常立绘】阿七靠在货架边，身上还没有伤。"));
+            start.lines.Add(L("阿七", "哥，货仓那边的门没锁。", s["qi"]));
             start.lines.Add(L("沈烬", "这里也不安全了。", s["face_alert"]));
             ch.nodes.Add(start);
             EditorUtility.SetDirty(ch);
@@ -664,9 +668,16 @@ namespace Embers.EditorTools
         private static StoryChapter BuildChapter02StorehouseStory(Dictionary<string, Sprite> s)
         {
             var ch = NewChapter("Chapter02_Storehouse", "第二章 · 敌对货仓", "和胜联 · 货仓", "穿过货仓，去医院。");
+            ch.introNodeId = "start";
             var start = N("start");
+            start.returnToExploration = true;
+            start.enterSetFlag = "advisor_dead";
             start.lines.Add(L("旁白", "货仓里只剩被翻乱的木箱，和一股潮湿的铁锈味。"));
-            start.lines.Add(L("沈烬", "他们把东西转走了。", s["face_calm"]));
+            start.lines.Add(L("旁白", "【占位 CG：老幕僚战死】老幕僚倒在货仓门口，手里还攥着半张账页。"));
+            start.lines.Add(L("老幕僚", "……别让阿七……走我的路……", s["advisor"]));
+            start.lines.Add(L("阿七", "叔——！", s["qi"]));
+            start.lines.Add(L("沈烬", "把他们转走的东西找出来。", s["face_alert"]));
+            start.lines.Add(L("旁白", "【占位：老幕僚永久退场】从这一夜起，他不会再出现在任何场景。"));
             ch.nodes.Add(start);
             EditorUtility.SetDirty(ch);
             return ch;
@@ -677,7 +688,8 @@ namespace Embers.EditorTools
             var ch = NewChapter("Chapter02_Stronghold", "第二章 · 和胜联据点", "和胜联 · 旧唐楼", "听完最后一句。");
             var start = N("start");
             start.lines.Add(L("旁白", "旧唐楼里供着关公，香灰落在一张张欠条上。"));
-            start.lines.Add(L("旁白", "这里没有周伯，只有他留下的规矩。"));
+            start.lines.Add(L("旁白", "【占位：和胜联据点演出】梁警官的人在街口布控，红姐把最后一页账本压在香炉下。"));
+            start.lines.Add(L("旁白", "【占位：阿七/红姐条件到场】信任足够时，他们会在这里等你；不足时，只有空椅子。"));
             start.lines.Add(L("沈烬", "下一站，鸿门宴。", s["face_calm"]));
             ch.nodes.Add(start);
             EditorUtility.SetDirty(ch);
@@ -692,6 +704,7 @@ namespace Embers.EditorTools
             start.enterSetFlag = "qi_talked";
             start.lines.Add(L("旁白", "永昌泰医院，凌晨两点。走廊尽头只有一间病房还亮着。"));
             start.lines.Add(L("旁白", "阿七靠在床头，左手缠着渗血的纱布。窗外的雨把霓虹泡成一片红。"));
+            start.lines.Add(L("旁白", "【占位：阿七重伤立绘】这里使用重伤状态；正常状态已在街边小店出现。"));
             start.lines.Add(L("沈烬", "医生说你要观察二十四小时。", s["face_sad"]));
             start.lines.Add(L("阿七", "死不了。哥，你先回答我。", s["qi"]));
             start.lines.Add(L("阿七", "十年前沈家出事那晚，你为什么没来找我？", s["qi"]));
@@ -812,6 +825,7 @@ namespace Embers.EditorTools
 
             var start = N("start");
             start.lines.Add(L("旁白", "鸿门宴仓库。长桌。三把椅子。一盏吊灯。"));
+            start.lines.Add(L("旁白", "【占位：按信任值显示阿七/红姐到场台词】"));
             start.lines.Add(L("旁白", "桌上是热茶，墙上是旧山联旗。门外停着两辆没熄火的车。"));
             start.lines.Add(L("周伯", "坐。你父亲当年也坐这个位置。", s["zhou"]));
             start.lines.Add(L("沈烬", "他坐的时候，你站在他身后。", s["face_alert"]));

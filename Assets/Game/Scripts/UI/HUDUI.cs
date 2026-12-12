@@ -96,7 +96,8 @@ namespace Embers.UI
             if (evidenceText == null || GameManager.Instance == null) return;
             var state = GameManager.Instance.State;
             int count = state != null ? state.evidenceOwned.Count : 0;
-            evidenceText.text = "证据  " + count.ToString("00") + "    TAB 查看";
+            int stage = state != null ? state.EvidenceStage : 0;
+            evidenceText.text = "证据 " + count.ToString("00") + " · 阶段 " + stage + "/3    TAB 查看";
         }
     }
 }

@@ -30,6 +30,18 @@ namespace Embers.Core
         // 死亡次数；暂停界面显示。
         public int deaths;
 
+        // 证据阶段：0 未拿到密信，1 拿到密信，3 拿到账本+磁带。
+        // 目标流程里的 0→1 与 2→3 用这个派生值展示，不额外存一份容易失同步的字段。
+        public int EvidenceStage
+        {
+            get
+            {
+                if (HasEvidence("ledger") && HasEvidence("tape")) return 3;
+                if (HasEvidence("letter")) return 1;
+                return 0;
+            }
+        }
+
         // 只读查询：是否持有某证据。
         public bool HasEvidence(string id)
         {
