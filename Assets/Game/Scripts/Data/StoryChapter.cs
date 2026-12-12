@@ -19,6 +19,8 @@ namespace Embers.Data
         [TextArea(2, 6)] public string text;
         // 右侧立绘；留空则隐藏立绘。
         public Sprite portrait;
+        // 全屏 CG；留空则沿用场景画面。用于序章剪影、老幕僚死亡、章节卡。
+        public Sprite fullscreen;
         public bool portraitRight = true;
     }
 

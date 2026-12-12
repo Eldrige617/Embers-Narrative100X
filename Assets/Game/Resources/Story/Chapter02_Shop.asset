@@ -27,18 +27,22 @@ MonoBehaviour:
     - speaker: "\u65C1\u767D"
       text: "\u96E8\u628A\u8857\u8FB9\u5C0F\u5E97\u7684\u5851\u6599\u5E18\u5B50\u6253\u5F97\u53D1\u4EAE\u3002\u67DC\u53F0\u540E\u9762\u6CA1\u6709\u4EBA\u3002"
       portrait: {fileID: 0}
+      fullscreen: {fileID: 21300000, guid: 896f5443540fa79478cc1082e61da483, type: 3}
       portraitRight: 1
     - speaker: "\u65C1\u767D"
-      text: "\u3010\u5360\u4F4D\uFF1A\u963F\u4E03\u6B63\u5E38\u7ACB\u7ED8\u3011\u963F\u4E03\u9760\u5728\u8D27\u67B6\u8FB9\uFF0C\u8EAB\u4E0A\u8FD8\u6CA1\u6709\u4F24\u3002"
+      text: "\u963F\u4E03\u9760\u5728\u8D27\u67B6\u8FB9\uFF0C\u8EAB\u4E0A\u8FD8\u6CA1\u6709\u4F24\u3002"
       portrait: {fileID: 0}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u963F\u4E03"
       text: "\u54E5\uFF0C\u8D27\u4ED3\u90A3\u8FB9\u7684\u95E8\u6CA1\u9501\u3002"
-      portrait: {fileID: 21300000, guid: 1eb538d6a6479314d830073509b689dc, type: 3}
+      portrait: {fileID: 21300000, guid: ed53fa2e0ac1d9e4dba2e83269f86963, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u6C88\u70EC"
       text: "\u8FD9\u91CC\u4E5F\u4E0D\u5B89\u5168\u4E86\u3002"
       portrait: {fileID: 21300000, guid: 7eccd986bc7dbca45aa480853e34e3c9, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     choices: []
     nextNodeId: 

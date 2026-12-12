@@ -159,3 +159,38 @@ Contact sheet：
 - 缺的只有 **3 张结局 CG**、**7 个证据图标**、**布场 CG**；这些都不阻塞当前流程。
 - 可以直接进入导入/接线阶段。
 - 唯一需要注意画质的是老幕僚四个单镜头只有 960×540；如果全屏使用会觉得偏软，但不影响功能。
+
+
+---
+
+## 7. 接入状态（2026-12-12）
+
+已接入工程：
+
+- Assets/Game/Art/Portraits/
+  - char_zhou_portrait.png
+  - char_hong_portrait.png
+  - char_qi_normal.png
+  - char_qi_injured.png
+- Assets/Game/Art/CG/
+  - dvisor_death_01..04.png
+  - prologue_01..05.png
+  - x_gunfire.png / x_blood.png
+  - chapter_card_00..03.png
+- Assets/Game/Art/Props/
+  - casino_chips/dice/cards/mahjong/glass/ashtray.png
+
+已接入的位置：
+
+- 阿七正常/重伤：街边小店 / 医院对话立绘
+- 周伯 / 红姐：对应对话立绘
+- 老幕僚四帧：货仓死亡演出全屏 CG
+- 序章 5 张：序章全屏 CG
+- 章节卡：序章 / 第一章 / 第二章 / 第三章
+- 赌场道具：赌场后台桌面装饰
+
+未接入：
+
+- 3 张结局 CG（包内没有，已同意不做）
+- 7 个证据图标（UI 文字列表）
+- 布场专用 CG（仍用文字占位）

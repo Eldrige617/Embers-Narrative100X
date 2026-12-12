@@ -21,6 +21,7 @@ namespace Embers.UI
         private TMP_Text nameText;
         private TMP_Text bodyText;
         private Image portrait;
+        private Image fullscreenCg;
         private GameObject choicesRoot;
         private TMP_Text continueHint;
         private Button[] choiceButtons;
@@ -37,6 +38,23 @@ namespace Embers.UI
             bodyText = FindText("BodyText");
             portrait = FindImage("PortraitFrame/Portrait");
             continueHint = FindText("ContinueHint");
+
+            // 全屏 CG 放在 Canvas 最底层：序章剪影/死亡演出/章节卡。
+            var canvas = transform.parent as RectTransform;
+            if (canvas != null)
+            {
+                var go = new GameObject("FullscreenCG", typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(canvas, false);
+                fullscreenCg = go.GetComponent<Image>();
+                fullscreenCg.raycastTarget = false;
+                fullscreenCg.enabled = false;
+                fullscreenCg.preserveAspect = false;
+                fullscreenCg.rectTransform.anchorMin = Vector2.zero;
+                fullscreenCg.rectTransform.anchorMax = Vector2.one;
+                fullscreenCg.rectTransform.offsetMin = Vector2.zero;
+                fullscreenCg.rectTransform.offsetMax = Vector2.zero;
+                go.transform.SetAsFirstSibling();
+            }
 
             var choices = transform.Find("Choices");
             if (choices != null)
@@ -76,6 +94,11 @@ namespace Embers.UI
                 portrait.sprite = line.portrait;
                 portrait.enabled = line.portrait != null;
                 portrait.preserveAspect = true;
+            }
+            if (fullscreenCg != null)
+            {
+                fullscreenCg.sprite = line.fullscreen;
+                fullscreenCg.enabled = line.fullscreen != null;
             }
 
             fullText = line.text;
@@ -165,6 +188,7 @@ namespace Embers.UI
             if (typing != null) StopCoroutine(typing);
             IsTyping = false;
             if (choicesRoot != null) choicesRoot.SetActive(false);
+            if (fullscreenCg != null) fullscreenCg.enabled = false;
             gameObject.SetActive(false);
         }
     }

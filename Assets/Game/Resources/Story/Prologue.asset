@@ -27,62 +27,77 @@ MonoBehaviour:
     - speaker: "\u65C1\u767D"
       text: "\u4E34\u5DDE\uFF0C1990\u5E74\u4EE3\u3002\u6C88\u5BB6\u8001\u5B85\u7684\u4E66\u623F\uFF0C\u96E8\u4E0B\u4E86\u4E00\u6574\u591C\u3002"
       portrait: {fileID: 0}
+      fullscreen: {fileID: 21300000, guid: 8b610695bcaf28d4b8a2d1457fadf2f5, type: 3}
       portraitRight: 1
     - speaker: "\u65C1\u767D"
       text: "\u684C\u4E0A\u653E\u7740\u4E00\u628A\u65E7\u5DE6\u8F6E\u3002\u7236\u4EB2\u8BF4\uFF0C\u90A3\u662F\u6C88\u5BB6\u6700\u540E\u4E00\u4EF6\u5E72\u51C0\u7684\u4E1C\u897F\u3002"
       portrait: {fileID: 0}
+      fullscreen: {fileID: 21300000, guid: 32d44e77779c3fb408c8acbffd360d4e, type: 3}
       portraitRight: 1
     - speaker: "\u6C88\u7236"
       text: "\u963F\u70EC\uFF0C\u8BB0\u4F4F\uFF0C\u67AA\u4E0D\u662F\u7528\u6765\u62A5\u4EC7\u7684\u3002"
       portrait: {fileID: 21300000, guid: 6e132bc9e91d79840b1b41f183629d21, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u5C11\u5E74\u6C88\u70EC"
       text: "\u90A3\u662F\u7528\u6765\u505A\u4EC0\u4E48\u7684\uFF1F"
       portrait: {fileID: 21300000, guid: b2a01b805f0995145b84fe4091583635, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u6C88\u7236"
       text: "\u7528\u6765\u8BA9\u6D3B\u7740\u7684\u4EBA\uFF0C\u8FD8\u6709\u5F97\u9009\u3002"
       portrait: {fileID: 21300000, guid: 6e132bc9e91d79840b1b41f183629d21, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u65C1\u767D"
       text: "\u95E8\u5916\u4F20\u6765\u811A\u6B65\u58F0\u3002\u5468\u4F2F\u7684\u5F71\u5B50\u505C\u5728\u95E8\u7F1D\u91CC\u3002"
       portrait: {fileID: 0}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u5468\u4F2F"
       text: "\u5927\u54E5\uFF0C\u548C\u80DC\u8054\u7684\u4EBA\u5230\u4E86\u3002"
-      portrait: {fileID: 21300000, guid: 0c563dd07af294849917af44e8789571, type: 3}
+      portrait: {fileID: 21300000, guid: ad38afafd8f818a41950a53a6d04ced6, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u6C88\u7236"
       text: "\u8BA9\u4ED6\u4EEC\u5728\u697C\u4E0B\u7B49\u3002"
       portrait: {fileID: 21300000, guid: 6e132bc9e91d79840b1b41f183629d21, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u65C1\u767D"
       text: "\u67AA\u54CD\u7684\u65F6\u5019\uFF0C\u5C11\u5E74\u6C88\u70EC\u6B63\u8EB2\u5728\u4E66\u67DC\u540E\u9762\u3002"
       portrait: {fileID: 0}
+      fullscreen: {fileID: 21300000, guid: 8399e9c1419c2c647bcef7583f3602a7, type: 3}
       portraitRight: 1
     - speaker: "\u65C1\u767D"
       text: "\u4ED6\u770B\u89C1\u7236\u4EB2\u5012\u4E0B\uFF0C\u770B\u89C1\u5468\u4F2F\u7684\u978B\u4ECE\u8840\u91CC\u9000\u5F00\u3002"
       portrait: {fileID: 0}
+      fullscreen: {fileID: 21300000, guid: fd46c9e1aeae5d84c9c7f7cd6f43dc31, type: 3}
       portraitRight: 1
     - speaker: "\u6740\u624B"
       text: "\u4E1C\u897F\u627E\u5230\u4E86\u5417\uFF1F"
       portrait: {fileID: 21300000, guid: 58fcffa0a6bf00d449895082c1a88fd5, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u5468\u4F2F"
       text: "\u6CA1\u6709\u3002\u641C\u3002"
-      portrait: {fileID: 21300000, guid: 0c563dd07af294849917af44e8789571, type: 3}
+      portrait: {fileID: 21300000, guid: ad38afafd8f818a41950a53a6d04ced6, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u5C11\u5E74\u6C88\u70EC"
       text: "\u2026\u2026"
       portrait: {fileID: 21300000, guid: b2a01b805f0995145b84fe4091583635, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u65C1\u767D"
       text: "\u90A3\u4E00\u591C\u4E4B\u540E\uFF0C\u6C88\u5BB6\u53EA\u5269\u4E00\u4E2A\u540D\u5B57\u3002"
       portrait: {fileID: 0}
+      fullscreen: {fileID: 21300000, guid: 329e6cdaeac575f41888c4aea2017e04, type: 3}
       portraitRight: 1
     - speaker: "\u6C88\u70EC"
       text: "\u5341\u5E74\u3002\u73B0\u5728\uFF0C\u8F6E\u5230\u6211\u95EE\u4E00\u53E5\u4E3A\u4EC0\u4E48\u3002"
       portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     choices: []
     nextNodeId: 

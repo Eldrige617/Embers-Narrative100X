@@ -390,6 +390,34 @@ namespace Embers.EditorTools
                 { "face_blank", Art + "/Characters/face_blank.png" },
                 { "shen_hero", Art + "/Characters/char_shen_hero.png" },
                 { "shen_sprite", Art + "/Characters/char_shen_sprite.png" },
+                // 新增角色立绘：只用于对话立绘，不直接替换场景待机帧。
+                { "zhou_portrait", Art + "/Portraits/char_zhou_portrait.png" },
+                { "hong_portrait", Art + "/Portraits/char_hong_portrait.png" },
+                { "qi_normal", Art + "/Portraits/char_qi_normal.png" },
+                { "qi_injured", Art + "/Portraits/char_qi_injured.png" },
+                // 老幕僚死亡演出 / 序章 CG / 章节卡。
+                { "advisor_death_01", Art + "/CG/advisor_death_01.png" },
+                { "advisor_death_02", Art + "/CG/advisor_death_02.png" },
+                { "advisor_death_03", Art + "/CG/advisor_death_03.png" },
+                { "advisor_death_04", Art + "/CG/advisor_death_04.png" },
+                { "prologue_01", Art + "/CG/prologue_01.png" },
+                { "prologue_02", Art + "/CG/prologue_02.png" },
+                { "prologue_03", Art + "/CG/prologue_03.png" },
+                { "prologue_04", Art + "/CG/prologue_04.png" },
+                { "prologue_05", Art + "/CG/prologue_05.png" },
+                { "fx_gunfire", Art + "/CG/fx_gunfire.png" },
+                { "fx_blood", Art + "/CG/fx_blood.png" },
+                { "card_00", Art + "/CG/chapter_card_00.png" },
+                { "card_01", Art + "/CG/chapter_card_01.png" },
+                { "card_02", Art + "/CG/chapter_card_02.png" },
+                { "card_03", Art + "/CG/chapter_card_03.png" },
+                // 赌场道具。
+                { "casino_chips", Art + "/Props/casino_chips.png" },
+                { "casino_dice", Art + "/Props/casino_dice.png" },
+                { "casino_cards", Art + "/Props/casino_cards.png" },
+                { "casino_mahjong", Art + "/Props/casino_mahjong.png" },
+                { "casino_glass", Art + "/Props/casino_glass.png" },
+                { "casino_ashtray", Art + "/Props/casino_ashtray.png" },
                 { "gun", Art + "/Props/gun.png" },
                 { "tape", Art + "/Props/tape.png" },
                 { "papers", Art + "/Props/papers.png" },
@@ -486,9 +514,16 @@ namespace Embers.EditorTools
             return ch;
         }
 
-        private static StoryLine L(string speaker, string text, Sprite portrait = null)
+        private static StoryLine L(string speaker, string text, Sprite portrait = null, Sprite fullscreen = null)
         {
-            return new StoryLine { speaker = speaker, text = text, portrait = portrait, portraitRight = true };
+            return new StoryLine
+            {
+                speaker = speaker,
+                text = text,
+                portrait = portrait,
+                fullscreen = fullscreen,
+                portraitRight = true
+            };
         }
 
         private static StoryChoice C(string text, string next, int trust = 0, string[] submit = null, bool revolver = false, string flag = null, bool requiresB2 = false)
@@ -517,20 +552,20 @@ namespace Embers.EditorTools
             var ch = NewChapter("Prologue", "序章 · 残夜", "沈家老宅 · 书房 · 1990年代", "看完这一夜。");
 
             var start = N("start");
-            start.lines.Add(L("旁白", "临州，1990年代。沈家老宅的书房，雨下了一整夜。"));
-            start.lines.Add(L("旁白", "桌上放着一把旧左轮。父亲说，那是沈家最后一件干净的东西。"));
+            start.lines.Add(L("旁白", "临州，1990年代。沈家老宅的书房，雨下了一整夜。", null, s["card_00"]));
+            start.lines.Add(L("旁白", "桌上放着一把旧左轮。父亲说，那是沈家最后一件干净的东西。", null, s["prologue_01"]));
             start.lines.Add(L("沈父", "阿烬，记住，枪不是用来报仇的。", s["father"]));
             start.lines.Add(L("少年沈烬", "那是用来做什么的？", s["young"]));
             start.lines.Add(L("沈父", "用来让活着的人，还有得选。", s["father"]));
             start.lines.Add(L("旁白", "门外传来脚步声。周伯的影子停在门缝里。"));
-            start.lines.Add(L("周伯", "大哥，和胜联的人到了。", s["zhou"]));
+            start.lines.Add(L("周伯", "大哥，和胜联的人到了。", s["zhou_portrait"]));
             start.lines.Add(L("沈父", "让他们在楼下等。", s["father"]));
-            start.lines.Add(L("旁白", "枪响的时候，少年沈烬正躲在书柜后面。"));
-            start.lines.Add(L("旁白", "他看见父亲倒下，看见周伯的鞋从血里退开。"));
+            start.lines.Add(L("旁白", "枪响的时候，少年沈烬正躲在书柜后面。", null, s["prologue_02"]));
+            start.lines.Add(L("旁白", "他看见父亲倒下，看见周伯的鞋从血里退开。", null, s["prologue_04"]));
             start.lines.Add(L("杀手", "东西找到了吗？", s["gang"]));
-            start.lines.Add(L("周伯", "没有。搜。", s["zhou"]));
+            start.lines.Add(L("周伯", "没有。搜。", s["zhou_portrait"]));
             start.lines.Add(L("少年沈烬", "……", s["young"]));
-            start.lines.Add(L("旁白", "那一夜之后，沈家只剩一个名字。"));
+            start.lines.Add(L("旁白", "那一夜之后，沈家只剩一个名字。", null, s["prologue_05"]));
             start.lines.Add(L("沈烬", "十年。现在，轮到我问一句为什么。", s["face_calm"]));
 
             ch.nodes.Add(start);
@@ -547,9 +582,9 @@ namespace Embers.EditorTools
             var zhou = N("zhou");
             zhou.returnToExploration = true;
             zhou.lines.Add(L("旁白", "后台的灯是绿的，桌上摊着账本和筹码。"));
-            zhou.lines.Add(L("周伯", "你不该来这儿。", s["zhou"]));
+            zhou.lines.Add(L("周伯", "你不该来这儿。", s["zhou_portrait"]));
             zhou.lines.Add(L("沈烬", "我只是来拿鬼哥落下的东西。", s["face_calm"]));
-            zhou.lines.Add(L("周伯", "有些人，拿了东西就再也走不出去。", s["zhou"]));
+            zhou.lines.Add(L("周伯", "有些人，拿了东西就再也走不出去。", s["zhou_portrait"]));
             zhou.lines.Add(L("旁白", "周伯把一枚筹码推到桌边，没有再看沈烬。"));
 
             var receipt = N("receipt");
@@ -566,6 +601,11 @@ namespace Embers.EditorTools
         private static StoryChapter BuildChapter01(Dictionary<string, Sprite> s)
         {
             var ch = NewChapter("Chapter01_Parking", "第一章 · 潜伏东兴", "雨夜停车场 · 23:47", "先和鬼哥谈谈，再去仓库外开箱。");
+
+            var intro = N("intro");
+            intro.returnToExploration = true;
+            intro.lines.Add(L("旁白", "雨夜停车场。霓虹被雨水泡成一条红线。", null, s["card_01"]));
+            ch.introNodeId = "intro";
 
             var ghost = N("npc_ghost");
             ghost.enterSetFlag = "ghost_talked";
@@ -645,7 +685,7 @@ namespace Embers.EditorTools
             liangCase.lines.Add(L("梁警官", "我要一个证人。别用你的方式。", s["liang"]));
             liangCase.lines.Add(L("旁白", "远处传来警笛。梁警官没有回头。"));
 
-            ch.nodes.AddRange(new[] { ghost, ghostReceipt, ghostLeave, start, observe, open, end, liang, liangSubmit, liangKeep, liangCase });
+            ch.nodes.AddRange(new[] { intro, ghost, ghostReceipt, ghostLeave, start, observe, open, end, liang, liangSubmit, liangKeep, liangCase });
             EditorUtility.SetDirty(ch);
             return ch;
         }
@@ -656,9 +696,9 @@ namespace Embers.EditorTools
             ch.introNodeId = "start";
             var start = N("start");
             start.returnToExploration = true;
-            start.lines.Add(L("旁白", "雨把街边小店的塑料帘子打得发亮。柜台后面没有人。"));
-            start.lines.Add(L("旁白", "【占位：阿七正常立绘】阿七靠在货架边，身上还没有伤。"));
-            start.lines.Add(L("阿七", "哥，货仓那边的门没锁。", s["qi"]));
+            start.lines.Add(L("旁白", "雨把街边小店的塑料帘子打得发亮。柜台后面没有人。", null, s["card_02"]));
+            start.lines.Add(L("旁白", "阿七靠在货架边，身上还没有伤。"));
+            start.lines.Add(L("阿七", "哥，货仓那边的门没锁。", s["qi_normal"]));
             start.lines.Add(L("沈烬", "这里也不安全了。", s["face_alert"]));
             ch.nodes.Add(start);
             EditorUtility.SetDirty(ch);
@@ -673,11 +713,12 @@ namespace Embers.EditorTools
             start.returnToExploration = true;
             start.enterSetFlag = "advisor_dead";
             start.lines.Add(L("旁白", "货仓里只剩被翻乱的木箱，和一股潮湿的铁锈味。"));
-            start.lines.Add(L("旁白", "【占位 CG：老幕僚战死】老幕僚倒在货仓门口，手里还攥着半张账页。"));
-            start.lines.Add(L("老幕僚", "……别让阿七……走我的路……", s["advisor"]));
-            start.lines.Add(L("阿七", "叔——！", s["qi"]));
-            start.lines.Add(L("沈烬", "把他们转走的东西找出来。", s["face_alert"]));
-            start.lines.Add(L("旁白", "【占位：老幕僚永久退场】从这一夜起，他不会再出现在任何场景。"));
+            start.lines.Add(L("旁白", "老幕僚靠在货仓门口，捂着肋下的伤口。", null, s["advisor_death_01"]));
+            start.lines.Add(L("旁白", "他想站起来，腿却先软了下去。", null, s["advisor_death_02"]));
+            start.lines.Add(L("老幕僚", "……别让阿七……走我的路……", s["advisor"], s["advisor_death_03"]));
+            start.lines.Add(L("阿七", "叔——！", s["qi_normal"]));
+            start.lines.Add(L("旁白", "血在雨里散开。老幕僚没有再回答。", null, s["advisor_death_04"]));
+            start.lines.Add(L("沈烬", "把他记着。现在先把他们转走的东西找出来。", s["face_alert"]));
             ch.nodes.Add(start);
             EditorUtility.SetDirty(ch);
             return ch;
@@ -725,10 +766,9 @@ namespace Embers.EditorTools
             start.enterSetFlag = "qi_talked";
             start.lines.Add(L("旁白", "永昌泰医院，凌晨两点。走廊尽头只有一间病房还亮着。"));
             start.lines.Add(L("旁白", "阿七靠在床头，左手缠着渗血的纱布。窗外的雨把霓虹泡成一片红。"));
-            start.lines.Add(L("旁白", "【占位：阿七重伤立绘】这里使用重伤状态；正常状态已在街边小店出现。"));
             start.lines.Add(L("沈烬", "医生说你要观察二十四小时。", s["face_sad"]));
-            start.lines.Add(L("阿七", "死不了。哥，你先回答我。", s["qi"]));
-            start.lines.Add(L("阿七", "十年前沈家出事那晚，你为什么没来找我？", s["qi"]));
+            start.lines.Add(L("阿七", "死不了。哥，你先回答我。", s["qi_injured"]));
+            start.lines.Add(L("阿七", "十年前沈家出事那晚，你为什么没来找我？", s["qi_injured"]));
             start.lines.Add(L("沈烬", "……", s["face_sad"]));
             start.choices.Add(C("把计划全部告诉他。", "truth", 25));
             start.choices.Add(C("继续隐瞒。", "hide", -15));
@@ -736,24 +776,24 @@ namespace Embers.EditorTools
             var truth = N("truth");
             truth.lines.Add(L("沈烬", "因为我不知道还能信谁。", s["face_calm"]));
             truth.lines.Add(L("沈烬", "周伯的人在警局里。我找谁，谁死。", s["face_alert"]));
-            truth.lines.Add(L("阿七", "那你现在信我？", s["qi"]));
+            truth.lines.Add(L("阿七", "那你现在信我？", s["qi_injured"]));
             truth.lines.Add(L("沈烬", "我信。所以我把命交给你。", s["face_calm"]));
-            truth.lines.Add(L("阿七", "那就别再一个人扛。", s["qi"]));
-            truth.lines.Add(L("阿七", "红姐让我把这个给你。她说，周伯的账不止一本。", s["qi"]));
+            truth.lines.Add(L("阿七", "那就别再一个人扛。", s["qi_injured"]));
+            truth.lines.Add(L("阿七", "红姐让我把这个给你。她说，周伯的账不止一本。", s["qi_injured"]));
             truth.choices.Add(C("收下阿七给的告密信。", "tip"));
             truth.choices.Add(C("让他留着，别把他也拖进来。", "submit"));
 
             var tip = N("tip");
             tip.enterGrantEvidenceIds.Add("tip");
-            tip.lines.Add(L("阿七", "一个街边混混写的。他不敢署名。", s["qi"]));
+            tip.lines.Add(L("阿七", "一个街边混混写的。他不敢署名。", s["qi_injured"]));
             tip.lines.Add(L("沈烬", "匿名信不能上法庭，但能让我知道该找谁。", s["face_calm"]));
-            tip.lines.Add(L("阿七", "哥，别再一个人去。", s["qi"]));
+            tip.lines.Add(L("阿七", "哥，别再一个人去。", s["qi_injured"]));
             tip.nextNodeId = "submit";
 
             var hide = N("hide");
             hide.lines.Add(L("沈烬", "还不是时候。", s["face_calm"]));
-            hide.lines.Add(L("阿七", "我懂了。", s["qi"]));
-            hide.lines.Add(L("阿七", "你谁都不信，包括我。", s["qi"]));
+            hide.lines.Add(L("阿七", "我懂了。", s["qi_injured"]));
+            hide.lines.Add(L("阿七", "你谁都不信，包括我。", s["qi_injured"]));
             hide.lines.Add(L("旁白", "他把脸转向窗外。吊瓶里的液体一滴一滴往下掉。"));
             hide.nextNodeId = "submit";
 
@@ -767,20 +807,20 @@ namespace Embers.EditorTools
 
             var red = N("red");
             red.lines.Add(L("旁白", "走廊尽头，红姐靠着自动售货机，手里夹着一支没点的烟。"));
-            red.lines.Add(L("红姐", "花名册在我这儿。周伯的人，今晚都会去鸿门宴。", s["hong"]));
-            red.lines.Add(L("红姐", "你要不要？", s["hong"]));
+            red.lines.Add(L("红姐", "花名册在我这儿。周伯的人，今晚都会去鸿门宴。", s["hong_portrait"]));
+            red.lines.Add(L("红姐", "你要不要？", s["hong_portrait"]));
             red.choices.Add(C("收下花名册。", "red_take", 5));
             red.choices.Add(C("不连累她。", "red_refuse"));
 
             var redTake = N("red_take");
             redTake.enterGrantEvidenceIds.Add("roster");
-            redTake.lines.Add(L("红姐", "别死。死了，就没人记得他们了。", s["hong"]));
+            redTake.lines.Add(L("红姐", "别死。死了，就没人记得他们了。", s["hong_portrait"]));
             redTake.lines.Add(L("沈烬", "你也是。", s["face_calm"]));
             redTake.nextNodeId = "end";
 
             var redRefuse = N("red_refuse");
             redRefuse.lines.Add(L("沈烬", "你留着。今晚之后，临州需要有人活着作证。", s["face_calm"]));
-            redRefuse.lines.Add(L("红姐", "……好。", s["hong"]));
+            redRefuse.lines.Add(L("红姐", "……好。", s["hong_portrait"]));
             redRefuse.nextNodeId = "end";
 
             var end = N("end");
@@ -820,18 +860,18 @@ namespace Embers.EditorTools
 
             // 最终场景只保留沈烬和周伯；梁警官与其他人已经在上一场布场。
             var start = N("start");
-            start.lines.Add(L("旁白", "鸿门宴仓库。长桌。两把椅子。一盏吊灯。"));
+            start.lines.Add(L("旁白", "鸿门宴仓库。长桌。两把椅子。一盏吊灯。", null, s["card_03"]));
             start.lines.Add(L("旁白", "桌上是热茶，墙上是旧山联旗。门外停着两辆没熄火的车。"));
-            start.lines.Add(L("周伯", "坐。你父亲当年也坐这个位置。", s["zhou"]));
+            start.lines.Add(L("周伯", "坐。你父亲当年也坐这个位置。", s["zhou_portrait"]));
             start.lines.Add(L("沈烬", "他坐的时候，你站在他身后。", s["face_alert"]));
-            start.lines.Add(L("周伯", "江湖，本就是人走茶凉。", s["zhou"]));
+            start.lines.Add(L("周伯", "江湖，本就是人走茶凉。", s["zhou_portrait"]));
             start.nextNodeId = "final";
 
             var final = N("final");
             final.lines.Add(L("旁白", "周伯把茶杯推过来。杯底压着一张旧照片。"));
-            final.lines.Add(L("周伯", "阿七在医院，红姐在门外。你以为你还有别的路？", s["zhou"]));
+            final.lines.Add(L("周伯", "阿七在医院，红姐在门外。你以为你还有别的路？", s["zhou_portrait"]));
             final.lines.Add(L("梁警官", "把东西给我，我保他们。", s["liang"]));
-            final.lines.Add(L("周伯", "或者，坐下。椅子还是热的。", s["zhou"]));
+            final.lines.Add(L("周伯", "或者，坐下。椅子还是热的。", s["zhou_portrait"]));
             final.lines.Add(L("旁白", "三个人。三种规矩。"));
             final.lines.Add(L("沈烬", "这一次，我选。", s["face_calm"]));
             final.choices.Add(C("交出证据，配合警方。", "ending_b2", 0, new[] { "letter", "ledger", "tape" }, true, "ending_b2", true));
@@ -841,7 +881,7 @@ namespace Embers.EditorTools
             var endingB2 = N("ending_b2");
             endingB2.enterSfx = "rain_stop";
             endingB2.lines.Add(L("旁白", "枪被放在桌上。梁把证据一件件装进证物袋。"));
-            endingB2.lines.Add(L("周伯", "你以为一张法庭传票，能杀得了我？", s["zhou"]));
+            endingB2.lines.Add(L("周伯", "你以为一张法庭传票，能杀得了我？", s["zhou_portrait"]));
             endingB2.lines.Add(L("梁警官", "不能。但能让你坐在这里，听别人念你的名字。", s["liang"]));
             endingB2.lines.Add(L("旁白", "门外，阿七扶着墙站着；红姐把伞递给他。"));
             endingB2.lines.Add(L("旁白", "雨停了。天光从铁窗的缝里漏进来。"));
@@ -854,7 +894,7 @@ namespace Embers.EditorTools
             endingB1.lines.Add(L("旁白", "雨没有停。临州多了一个死人，少了一个答案。"));
 
             var endingA = N("ending_a");
-            endingA.lines.Add(L("周伯", "聪明。椅子是你的了。", s["zhou"]));
+            endingA.lines.Add(L("周伯", "聪明。椅子是你的了。", s["zhou_portrait"]));
             endingA.lines.Add(L("旁白", "梁被按在桌上。阿七的电话再也没人接。"));
             endingA.lines.Add(L("旁白", "沈烬坐下。窗外的雨声，像很多年前那一夜。"));
 
@@ -1803,6 +1843,13 @@ namespace Embers.EditorTools
             CreatePrologueActor("赌场_龙套", s["gang"], new Vector3(4.6f, -3.2f, 0f),
                 new Color(0.75f, 0.7f, 0.62f, 0.9f), 4, 2.0f);
 
+            CreateDecorSprite("赌场_筹码", s["casino_chips"], new Vector3(-2.6f, -2.9f, 0f), 0.42f);
+            CreateDecorSprite("赌场_骰子", s["casino_dice"], new Vector3(-1.8f, -2.7f, 0f), 0.34f);
+            CreateDecorSprite("赌场_扑克", s["casino_cards"], new Vector3(0.2f, -2.75f, 0f), 0.42f);
+            CreateDecorSprite("赌场_麻将", s["casino_mahjong"], new Vector3(1.0f, -2.8f, 0f), 0.38f);
+            CreateDecorSprite("赌场_酒杯", s["casino_glass"], new Vector3(3.0f, -2.6f, 0f), 0.32f);
+            CreateDecorSprite("赌场_烟灰缸", s["casino_ashtray"], new Vector3(4.0f, -2.7f, 0f), 0.34f);
+
             CreateEvidencePickup("赌场_收条", s["papers"], new Vector3(-3.8f, -2.6f, 0f),
                 story, motor, "receipt", "按 E 拿起收条");
             CreateSceneDoor("Casino_Exit", s["platform"], new Vector3(8.4f, -3.2f, 0f),
@@ -1813,6 +1860,16 @@ namespace Embers.EditorTools
             follow.minX = -0.2f;
             follow.maxX = 0.2f;
             follow.fixedY = 1.2f;
+        }
+
+        private static void CreateDecorSprite(string name, Sprite sprite, Vector3 position, float scale)
+        {
+            var go = new GameObject(name, typeof(SpriteRenderer));
+            go.transform.position = position;
+            go.transform.localScale = Vector3.one * scale;
+            var sr = go.GetComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = 3;
         }
 
         private static void CreateEvidencePickup(string name, Sprite sprite, Vector3 position,
@@ -2066,7 +2123,6 @@ namespace Embers.EditorTools
         }
     }
 }
-
 
 
 

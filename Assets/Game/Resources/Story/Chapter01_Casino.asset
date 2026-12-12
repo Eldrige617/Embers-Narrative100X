@@ -27,22 +27,27 @@ MonoBehaviour:
     - speaker: "\u65C1\u767D"
       text: "\u540E\u53F0\u7684\u706F\u662F\u7EFF\u7684\uFF0C\u684C\u4E0A\u644A\u7740\u8D26\u672C\u548C\u7B79\u7801\u3002"
       portrait: {fileID: 0}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u5468\u4F2F"
       text: "\u4F60\u4E0D\u8BE5\u6765\u8FD9\u513F\u3002"
-      portrait: {fileID: 21300000, guid: 0c563dd07af294849917af44e8789571, type: 3}
+      portrait: {fileID: 21300000, guid: ad38afafd8f818a41950a53a6d04ced6, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u6C88\u70EC"
       text: "\u6211\u53EA\u662F\u6765\u62FF\u9B3C\u54E5\u843D\u4E0B\u7684\u4E1C\u897F\u3002"
       portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u5468\u4F2F"
       text: "\u6709\u4E9B\u4EBA\uFF0C\u62FF\u4E86\u4E1C\u897F\u5C31\u518D\u4E5F\u8D70\u4E0D\u51FA\u53BB\u3002"
-      portrait: {fileID: 21300000, guid: 0c563dd07af294849917af44e8789571, type: 3}
+      portrait: {fileID: 21300000, guid: ad38afafd8f818a41950a53a6d04ced6, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u65C1\u767D"
       text: "\u5468\u4F2F\u628A\u4E00\u679A\u7B79\u7801\u63A8\u5230\u684C\u8FB9\uFF0C\u6CA1\u6709\u518D\u770B\u6C88\u70EC\u3002"
       portrait: {fileID: 0}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     choices: []
     nextNodeId: 
@@ -57,10 +62,12 @@ MonoBehaviour:
     - speaker: "\u65C1\u767D"
       text: "\u684C\u89D2\u538B\u7740\u4E00\u5F20\u6536\u6761\uFF0C\u58A8\u8FF9\u8FD8\u6CA1\u5E72\u3002"
       portrait: {fileID: 0}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u6C88\u70EC"
       text: "\u5468\u4F2F\u7684\u5370\u3002\u9B3C\u54E5\u8BF4\u5F97\u6CA1\u9519\u3002"
       portrait: {fileID: 21300000, guid: 7eccd986bc7dbca45aa480853e34e3c9, type: 3}
+      fullscreen: {fileID: 0}
       portraitRight: 1
     choices: []
     nextNodeId: 

@@ -457,3 +457,32 @@ README.md
 - 最终 Chapter03_Warehouse 只保留 Player + 周伯
 - 任务提示只显示在布场；最终章节目标为空
 - 所有探索场景 CameraFollow2D.fixedY = 1.2，人物整体下移
+
+
+---
+
+## 13. 新增美术接入
+
+已接入：
+
+- 4 张角色立绘：阿七正常/重伤、红姐、周伯
+- 老幕僚死亡演出 4 帧
+- 序章剪影 5 张 + 枪火/血迹
+- 章节卡 4 张
+- 赌场道具 6 个
+
+技术改动：
+
+- StoryLine.fullscreen：支持每句台词切换全屏 CG
+- DialogueUI 自动创建全屏 CG 层，放在 HUD/对话框下方
+- 新增 Assets/Game/Art/Portraits、CG，并扩充 ScaffoldBuilder.ImportArt
+- 角色对话立绘切换到新立绘，场景待机帧保持不变
+
+验证：
+
+`	ext
+[CgSmoke] prologue cg=True sprite=chapter_card_00
+[CgSmoke] ch1 cg=True sprite=chapter_card_01
+[CgSmoke] store cg=True sprite=advisor_death_01
+Validation passed: 10 scenes, 8 chapters...
+`
