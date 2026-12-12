@@ -1328,6 +1328,9 @@ namespace Embers.EditorTools
 
             // 连续地面：去掉深坑，保留检查点；玩家可以一路走到章末的梁警官。
             CreateGround("Ground_A", 11.2f, 41.6f, s);
+            // 从组员 BETA 场景里保留的合理意图：左右边界加不可见挡墙，防止走出关卡。
+            CreateBoundaryWall("Boundary_Left", -9.55f, -4f, 10f);
+            CreateBoundaryWall("Boundary_Right", 31.7f, -4f, 10f);
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
             player.name = "Player";
@@ -1373,6 +1376,8 @@ namespace Embers.EditorTools
         private static void BuildHospitalExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
         {
             CreateGround("Ground_Hospital", 0f, 19.2f, s);
+            CreateBoundaryWall("Boundary_Left", -9.55f, -4f, 10f);
+            CreateBoundaryWall("Boundary_Right", 9.55f, -4f, 10f);
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
             player.name = "Player";
@@ -1399,6 +1404,8 @@ namespace Embers.EditorTools
         private static void BuildWarehouseExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
         {
             CreateGround("Ground_Warehouse", 0f, 19.2f, s);
+            CreateBoundaryWall("Boundary_Left", -9.55f, -4f, 10f);
+            CreateBoundaryWall("Boundary_Right", 9.55f, -4f, 10f);
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
             player.name = "Player";
@@ -1489,6 +1496,15 @@ namespace Embers.EditorTools
             sr.sortingOrder = 2;
             var col = ground.GetComponent<BoxCollider2D>();
             col.size = new Vector2(5.12f, 0.96f);
+        }
+
+        private static void CreateBoundaryWall(string name, float x, float bottom, float height)
+        {
+            var go = new GameObject(name, typeof(BoxCollider2D));
+            go.transform.position = new Vector3(x, bottom + height * 0.5f, 0f);
+            var col = go.GetComponent<BoxCollider2D>();
+            col.size = new Vector2(0.4f, height);
+            col.isTrigger = false;
         }
 
         private static void CreatePit(string name, float x, float width, Dictionary<string, Sprite> s)
