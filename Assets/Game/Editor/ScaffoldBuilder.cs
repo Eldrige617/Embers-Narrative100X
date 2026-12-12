@@ -199,7 +199,7 @@ namespace Embers.EditorTools
 
                 BuildScene("Chapter02_Shop", s["shop"], "Chapter02_Shop", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
                 BuildScene("Chapter02_Storehouse", s["hostile"], "Chapter02_Storehouse", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
-                BuildScene("Chapter02_Stronghold", s["stronghold"], "Chapter02_Stronghold", false, false, false, uiPrefab, gmPrefab, null, s);
+                BuildScene("Chapter02_Stronghold", s["stronghold"], "Chapter02_Stronghold", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
                 ConfigureBuildSettings();
 
                 AssetDatabase.SaveAssets();
@@ -685,13 +685,34 @@ namespace Embers.EditorTools
 
         private static StoryChapter BuildChapter02StrongholdStory(Dictionary<string, Sprite> s)
         {
-            var ch = NewChapter("Chapter02_Stronghold", "第二章 · 和胜联据点", "和胜联 · 旧唐楼", "听完最后一句。");
-            var start = N("start");
-            start.lines.Add(L("旁白", "旧唐楼里供着关公，香灰落在一张张欠条上。"));
-            start.lines.Add(L("旁白", "【占位：和胜联据点演出】梁警官的人在街口布控，红姐把最后一页账本压在香炉下。"));
-            start.lines.Add(L("旁白", "【占位：阿七/红姐条件到场】信任足够时，他们会在这里等你；不足时，只有空椅子。"));
-            start.lines.Add(L("沈烬", "下一站，鸿门宴。", s["face_calm"]));
-            ch.nodes.Add(start);
+            var ch = NewChapter("Chapter02_Stronghold", "第二章 · 梁警官布场", "和胜联 · 旧唐楼外", "把证据交给梁警官。");
+            ch.startNodeId = "liang_pre";
+
+            // 最后上交证物放在布场；交付后直接进入只有沈烬/周伯的鸿门宴。
+            var liangPre = N("liang_pre");
+            liangPre.enterSetFlag = "liang_final_talked";
+            liangPre.lines.Add(L("旁白", "【占位：布场演出】旧唐楼外，梁警官把证物袋摊在车尾。"));
+            liangPre.lines.Add(L("梁警官", "东西带来了吗？", s["liang"]));
+            liangPre.lines.Add(L("沈烬", "带来了。", s["face_calm"]));
+            liangPre.lines.Add(L("梁警官", "现在交，还来得及。", s["liang"]));
+            liangPre.lines.Add(L("梁警官", "交出去之后，就不能再拿它做筹码。", s["liang"]));
+            liangPre.choices.Add(C("把证据和左轮都交给梁警官。", "liang_pre_give", 10, new[] { "letter", "ledger", "tape" }, true));
+            liangPre.choices.Add(C("只交证据，左轮留下。", "liang_pre_evidence", 5, new[] { "letter", "ledger", "tape" }));
+            liangPre.choices.Add(C("什么都不交。", "liang_pre_keep", -5));
+
+            var give = N("liang_pre_give");
+            give.lines.Add(L("旁白", "梁警官把证据和左轮分别装进证物袋。"));
+            give.lines.Add(L("梁警官", "进去吧。我在门外。", s["liang"]));
+
+            var evidence = N("liang_pre_evidence");
+            evidence.lines.Add(L("旁白", "梁警官收下证据，左轮仍留在沈烬身上。"));
+            evidence.lines.Add(L("梁警官", "枪别带进去。至少今晚别。", s["liang"]));
+
+            var keep = N("liang_pre_keep");
+            keep.lines.Add(L("梁警官", "你还是要自己选。", s["liang"]));
+            keep.lines.Add(L("沈烬", "一直都是。", s["face_calm"]));
+
+            ch.nodes.AddRange(new[] { liangPre, give, evidence, keep });
             EditorUtility.SetDirty(ch);
             return ch;
         }
@@ -794,38 +815,12 @@ namespace Embers.EditorTools
 
         private static StoryChapter BuildChapter03(Dictionary<string, Sprite> s)
         {
-            var ch = NewChapter("Chapter03_Warehouse", "第三章 · 鸿门宴", "鸿门宴仓库 · 雨夜", "先和梁警官谈谈，再入席。");
+            var ch = NewChapter("Chapter03_Warehouse", "第三章 · 鸿门宴", "鸿门宴仓库 · 雨夜", "");
+            ch.startNodeId = "start";
 
-            // 第三章入口：先和梁警官谈，决定是否交出证物/左轮；然后才能和周伯入席。
-            var liangPre = N("liang_pre");
-            liangPre.enterSetFlag = "liang_final_talked";
-            liangPre.returnToExploration = true;
-            liangPre.lines.Add(L("梁警官", "东西带来了吗？", s["liang"]));
-            liangPre.lines.Add(L("沈烬", "带来了。", s["face_calm"]));
-            liangPre.lines.Add(L("梁警官", "现在交，还来得及。", s["liang"]));
-            liangPre.lines.Add(L("梁警官", "但交出去之后，就不能再拿它做筹码。", s["liang"]));
-            liangPre.choices.Add(C("把证据和左轮都交给梁警官。", "liang_pre_give", 10, new[] { "letter", "ledger", "tape" }, true));
-            liangPre.choices.Add(C("只交证据，左轮留下。", "liang_pre_evidence", 5, new[] { "letter", "ledger", "tape" }));
-            liangPre.choices.Add(C("什么都不交。", "liang_pre_keep", -5));
-
-            var liangGive = N("liang_pre_give");
-            liangGive.returnToExploration = true;
-            liangGive.lines.Add(L("旁白", "梁警官把证据和左轮分别装进证物袋。"));
-            liangGive.lines.Add(L("梁警官", "进去吧。我在门外。", s["liang"]));
-
-            var liangEvidence = N("liang_pre_evidence");
-            liangEvidence.returnToExploration = true;
-            liangEvidence.lines.Add(L("旁白", "梁警官收下证据，左轮仍留在沈烬身上。"));
-            liangEvidence.lines.Add(L("梁警官", "枪别带进去。至少今晚别。", s["liang"]));
-
-            var liangKeep = N("liang_pre_keep");
-            liangKeep.returnToExploration = true;
-            liangKeep.lines.Add(L("梁警官", "你还是要自己选。", s["liang"]));
-            liangKeep.lines.Add(L("沈烬", "一直都是。", s["face_calm"]));
-
+            // 最终场景只保留沈烬和周伯；梁警官与其他人已经在上一场布场。
             var start = N("start");
-            start.lines.Add(L("旁白", "鸿门宴仓库。长桌。三把椅子。一盏吊灯。"));
-            start.lines.Add(L("旁白", "【占位：按信任值显示阿七/红姐到场台词】"));
+            start.lines.Add(L("旁白", "鸿门宴仓库。长桌。两把椅子。一盏吊灯。"));
             start.lines.Add(L("旁白", "桌上是热茶，墙上是旧山联旗。门外停着两辆没熄火的车。"));
             start.lines.Add(L("周伯", "坐。你父亲当年也坐这个位置。", s["zhou"]));
             start.lines.Add(L("沈烬", "他坐的时候，你站在他身后。", s["face_alert"]));
@@ -863,7 +858,7 @@ namespace Embers.EditorTools
             endingA.lines.Add(L("旁白", "梁被按在桌上。阿七的电话再也没人接。"));
             endingA.lines.Add(L("旁白", "沈烬坐下。窗外的雨声，像很多年前那一夜。"));
 
-            ch.nodes.AddRange(new[] { liangPre, liangGive, liangEvidence, liangKeep, start, final, endingB2, endingB1, endingA });
+            ch.nodes.AddRange(new[] { start, final, endingB2, endingB1, endingA });
             EditorUtility.SetDirty(ch);
             return ch;
         }
@@ -1500,7 +1495,7 @@ namespace Embers.EditorTools
             BuildScene("Chapter02_Shop", s["shop"], "Chapter02_Shop", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
             BuildScene("Chapter02_Storehouse", s["hostile"], "Chapter02_Storehouse", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
             BuildScene("Chapter02_Hospital", s["hospital"], "Chapter02_Hospital", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
-            BuildScene("Chapter02_Stronghold", s["stronghold"], "Chapter02_Stronghold", false, false, false, uiPrefab, gmPrefab, null, s);
+            BuildScene("Chapter02_Stronghold", s["stronghold"], "Chapter02_Stronghold", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
             BuildScene("Chapter03_Warehouse", s["warehouse"], "Chapter03_Warehouse", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
             BuildScene("Ending", s["parking"], null, false, true, false, uiPrefab, gmPrefab, playerPrefab, s);
         }
@@ -1557,14 +1552,12 @@ namespace Embers.EditorTools
                     else if (chapterId == "Chapter02_Storehouse")
                         BuildLinkExploration(camGo, sp, playerPrefab, sprites, "Chapter02_Hospital",
                             "和胜联 · 货仓", "穿过去医院。");
+                    else if (chapterId == "Chapter02_Stronghold")
+                        BuildStrongholdExploration(camGo, sp, playerPrefab, sprites);
                 }
                 else if (chapterId == "Prologue")
                 {
                     BuildPrologueActors(sprites);
-                }
-                else if (chapterId == "Chapter02_Stronghold")
-                {
-                    BuildStrongholdActors(sprites);
                 }
                 else
                 {
@@ -1642,7 +1635,7 @@ namespace Embers.EditorTools
             follow.target = player.transform;
             follow.minX = -0.2f;
             follow.maxX = 22f;
-            follow.fixedY = 0.2f;
+            follow.fixedY = 1.2f;
         }
 
         private static void BuildHospitalExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
@@ -1670,7 +1663,7 @@ namespace Embers.EditorTools
             follow.target = player.transform;
             follow.minX = -0.2f;
             follow.maxX = 0.2f;
-            follow.fixedY = 0.2f;
+            follow.fixedY = 1.2f;
         }
 
         private static void BuildWarehouseExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
@@ -1686,32 +1679,15 @@ namespace Embers.EditorTools
             // 可玩版恢复地面检测；BETA 观感靠机位和 Sprite 尺寸保留。
             motor.groundMask = 1 << 11;
 
-            var liang = BuildNpc("梁警官", "梁警官", new Vector3(-3.8f, -3.2f, 0f));
-            BindNpcInteractable(liang, story, motor, "liang_pre", "按 E 和梁警官说话", "");
-
+            // 最终场景只保留沈烬和周伯；其他人物全部在上一场布场。
             var zhou = BuildNpc("周伯", "周伯", new Vector3(3.8f, -3.2f, 0f));
-            BindNpcInteractable(zhou, story, motor, "start", "按 E 入席", "liang_final_talked", "先去和梁警官谈谈。");
-            CreateRoomZone("Room_Table", 1.5f, "鸿门宴 · 内厅", "和周伯对话。");
-
-            // 目标流程：鬼哥/龙套必出；阿七/红姐按信任值条件出场。
-            CreatePrologueActor("NPC_鬼哥", s["gui"], new Vector3(-8.2f, -3.2f, 0f),
-                new Color(0.7f, 0.66f, 0.6f, 0.95f), 4, 2.0f);
-            CreatePrologueActor("帮派龙套", s["gang"], new Vector3(6.8f, -3.2f, 0f),
-                new Color(0.55f, 0.5f, 0.45f, 0.95f), 4, 2.0f);
-            var qi = CreatePrologueActor("NPC_阿七", s["qi"], new Vector3(-1.2f, -3.2f, 0f),
-                new Color(0.85f, 0.8f, 0.72f, 1f), 4, 2.0f);
-            var hong = CreatePrologueActor("NPC_红姐", s["hong"], new Vector3(1.2f, -3.2f, 0f),
-                new Color(0.9f, 0.72f, 0.7f, 1f), 4, 2.0f);
-            var castGo = new GameObject("Chapter03_Cast");
-            var cast = castGo.AddComponent<Chapter03Cast>();
-            cast.qi = qi;
-            cast.hong = hong;
+            BindNpcInteractable(zhou, story, motor, "start", "按 E 入席", "");
 
             var follow = camGo.AddComponent<CameraFollow2D>();
             follow.target = player.transform;
             follow.minX = -0.2f;
             follow.maxX = 0.2f;
-            follow.fixedY = 0.2f;
+            follow.fixedY = 1.2f;
         }
 
         // 序章静态剪影：不挂 Collider、不挂 Animator，只做书房里的人影。
@@ -1769,15 +1745,45 @@ namespace Embers.EditorTools
             follow.target = player.transform;
             follow.minX = -0.2f;
             follow.maxX = 0.2f;
-            follow.fixedY = 0.2f;
+            follow.fixedY = 1.2f;
         }
 
-        private static void BuildStrongholdActors(Dictionary<string, Sprite> s)
+        // 布场：所有非周伯角色集中在这里；最后一场只剩沈烬/周伯。
+        private static void BuildStrongholdExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
         {
-            CreatePrologueActor("据点_龙套_1", s["gang"], new Vector3(-4.2f, -3.2f, 0f),
-                new Color(0.55f, 0.5f, 0.45f, 0.9f), 4, 2.0f);
-            CreatePrologueActor("据点_龙套_2", s["gang"], new Vector3(4.6f, -3.2f, 0f),
-                new Color(0.45f, 0.42f, 0.4f, 0.9f), 4, 2.0f);
+            CreateGround("Ground_Stronghold", 0f, 19.2f, s);
+            CreateBoundaryWall("Boundary_Left", -9.55f, -4f, 10f);
+            CreateBoundaryWall("Boundary_Right", 9.55f, -4f, 10f);
+
+            var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
+            player.name = "Player";
+            player.transform.position = new Vector3(-6.5f, -3.2f, 0f);
+            var motor = player.GetComponent<PlayerMotor2D>();
+            motor.groundMask = 1 << 11;
+
+            var liang = BuildNpc("梁警官", "梁警官", new Vector3(-3.8f, -3.2f, 0f));
+            BindNpcInteractable(liang, story, motor, "liang_pre", "按 E 把证据交给梁警官", "");
+
+            CreatePrologueActor("NPC_鬼哥", s["gui"], new Vector3(-8.2f, -3.2f, 0f),
+                new Color(0.7f, 0.66f, 0.6f, 0.95f), 4, 2.0f);
+            CreatePrologueActor("帮派龙套", s["gang"], new Vector3(6.8f, -3.2f, 0f),
+                new Color(0.55f, 0.5f, 0.45f, 0.95f), 4, 2.0f);
+            var qi = CreatePrologueActor("NPC_阿七", s["qi"], new Vector3(-1.2f, -3.2f, 0f),
+                new Color(0.85f, 0.8f, 0.72f, 1f), 4, 2.0f);
+            var hong = CreatePrologueActor("NPC_红姐", s["hong"], new Vector3(1.2f, -3.2f, 0f),
+                new Color(0.9f, 0.72f, 0.7f, 1f), 4, 2.0f);
+            var castGo = new GameObject("Chapter03_Cast");
+            var cast = castGo.AddComponent<Chapter03Cast>();
+            cast.qi = qi;
+            cast.hong = hong;
+
+            CreateRoomZone("Room_Stronghold", -2f, "和胜联 · 旧唐楼外", "把证据交给梁警官。");
+
+            var follow = camGo.AddComponent<CameraFollow2D>();
+            follow.target = player.transform;
+            follow.minX = -0.2f;
+            follow.maxX = 0.2f;
+            follow.fixedY = 1.2f;
         }
 
         private static void BuildCasinoExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
@@ -1806,7 +1812,7 @@ namespace Embers.EditorTools
             follow.target = player.transform;
             follow.minX = -0.2f;
             follow.maxX = 0.2f;
-            follow.fixedY = 0.2f;
+            follow.fixedY = 1.2f;
         }
 
         private static void CreateEvidencePickup(string name, Sprite sprite, Vector3 position,

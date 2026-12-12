@@ -93,7 +93,7 @@ NPC 交互 Collider 也不随 Sprite 放大，移动/跳跃/交互保持正常�
 
 ```text
 orthographicSize = 5.4
-CameraFollow.fixedY = 0.2
+CameraFollow.fixedY = 1.2
 ```
 
 背景高度 10.88，基本填满画面。
@@ -105,7 +105,7 @@ CameraFollow.fixedY = 0.2
 头顶约 y = 1.7
 ```
 
-在画面里处于下半区，头顶以上还有空白可以放名字。
+在画面里整体下移到下半区，头顶以上还有空白可以放名字。
 
 ---
 

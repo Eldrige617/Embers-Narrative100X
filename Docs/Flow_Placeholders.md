@@ -18,16 +18,71 @@ Boot
                 └─ Chapter02_Shop
                      └─ Chapter02_Storehouse
                           └─ Chapter02_Hospital
-                               └─ Chapter02_Stronghold
-                                    └─ Chapter03_Warehouse
+                               └─ Chapter02_Stronghold（梁警官布场 / 上交证物）
+                                    └─ Chapter03_Warehouse（只有沈烬 + 周伯）
                                          └─ Ending A / B1 / B2
 ```
 
 ---
 
-## 2. 文字占位符位置
+## 2. 布场与最终场景
 
-### 2.1 第二章 · 街边小店
+### 2.1 Chapter02_Stronghold：梁警官布场
+
+这里集中了原最终场景的所有非周伯角色：
+
+```text
+梁警官（可交互）
+鬼哥
+帮派龙套
+阿七（信任 >= 50）
+红姐（信任 >= 50）
+```
+
+梁警官交互节点：
+
+```text
+liang_pre
+├─ 把证据和左轮都交出
+├─ 只交证据，左轮留下
+└─ 什么都不交
+```
+
+上交证物后直接进入 `Chapter03_Warehouse`，不再在最终场景里做交付。
+
+任务提示只放在布场：
+
+```text
+目标：把证据交给梁警官。
+```
+
+### 2.2 Chapter03_Warehouse：最终场景
+
+场景里只有：
+
+```text
+Player（沈烬）
+NPC_周伯
+```
+
+不再生成：
+
+```text
+梁警官
+鬼哥
+帮派龙套
+阿七
+红姐
+Chapter03_Cast
+```
+
+任务目标为空，HUD 不显示目标提示。
+
+---
+
+## 3. 文字占位符位置
+
+### 3.1 第二章 · 街边小店
 
 `Chapter02_Shop.asset`
 
@@ -41,7 +96,7 @@ Boot
 - 当前复用 `qi` 待机帧
 - 后续替换为 1024×1536 正常立绘，或删除这行
 
-### 2.2 第二章 · 敌对货仓
+### 3.2 第二章 · 敌对货仓
 
 `Chapter02_Storehouse.asset`
 
@@ -56,7 +111,7 @@ Boot
 - 当前用文字 + `char_advisor` 立绘代替
 - 设置 flag：`advisor_dead`
 
-### 2.3 第二章 · 医院病房
+### 3.3 第二章 · 医院病房
 
 `Chapter02_Hospital.asset`
 
@@ -69,38 +124,30 @@ Boot
 - 阿七正常/重伤状态还没有两套独立立绘
 - 当前都用待机帧 + 文字说明
 
-### 2.4 第二章 · 和胜联据点
+### 3.4 第二章 · 梁警官布场
 
 `Chapter02_Stronghold.asset`
 
 ```text
-【占位：和胜联据点演出】梁警官的人在街口布控，红姐把最后一页账本压在香炉下。
-【占位：阿七/红姐条件到场】信任足够时，他们会在这里等你；不足时，只有空椅子。
+【占位：布场演出】旧唐楼外，梁警官把证物袋摊在车尾。
 ```
 
 用途：
 
-- 据点场景还没有专用演出/CG
-- 阿七/红姐的条件到场目前只做 GameObject 显隐，没有独立台词分支
+- 布场还没有专用 CG
+- 当前用梁警官立绘 + 文字代替
 
-### 2.5 第三章 · 鸿门宴
+### 3.5 第三章 · 鸿门宴
 
 `Chapter03_Warehouse.asset`
 
-```text
-【占位：按信任值显示阿七/红姐到场台词】
-```
-
-用途：
-
-- 阿七/红姐到场时的台词还没有按信任值分叉
-- 当前由 `Chapter03Cast` 控制人物显隐
+不再有阿七/红姐条件到场台词占位；最终场景只有沈烬和周伯。
 
 ---
 
-## 3. 已完成的流程逻辑
+## 4. 已完成的流程逻辑
 
-### 3.1 章节门槛
+### 4.1 章节门槛
 
 `GameManager.CanEnterChapter()`：
 
@@ -111,7 +158,7 @@ Chapter02_Hospital / Chapter03：必须持有账本 + 磁带
 
 不要求提交；可选证据不卡章。
 
-### 3.2 证据阶段
+### 4.2 证据阶段
 
 `GameState.EvidenceStage`：
 
@@ -127,35 +174,31 @@ HUD 显示：
 证据 02 · 阶段 1/3   TAB 查看
 ```
 
-### 3.3 第二章场景链
+### 4.3 第二章场景链
 
 - 小店：进入后自动短旁白，播完回探索
 - 货仓：老幕僚战死文字占位 + `advisor_dead`
 - 医院：原阿七/梁警官主剧情
-- 据点：短演出，播完自动进第三章
+- 布场：所有非周伯角色集中；梁警官交互上交证物
+- 最终场景：玩家 + 周伯
 
-### 3.4 第三章条件人物
+### 4.4 人物整体下移
 
-`Chapter03Cast`：
+`CameraFollow2D.fixedY = 1.2`：
 
-```text
-trust >= 50：阿七、红姐到场
-trust < 50：缺席
-```
-
-鬼哥、帮派龙套始终在场。
+- 所有探索场景人物整体下移到画面下半区
+- 不改变地面 Collider 和玩家物理
 
 ---
 
-## 4. 后续美术替换对照
+## 5. 后续美术替换对照
 
 | 占位文字 | 需要资源 | 规格 | 优先级 |
 |---|---|---|---|
 | 阿七正常立绘 | 阿七 normal portrait | 1024×1536 透明 | P0 |
 | 阿七重伤立绘 | 阿七 injured portrait | 1024×1536 透明 | P0 |
-| 老幕僚战死 CG | 1 张 CG 或 4 帧动作 | 1920×1088 / 2346×1005 | P0 |
-| 据点演出 | 据点 CG | 1920×1088 | P1 |
-| 阿七/红姐条件到场台词 | 文本分支，不需要新图 | — | P0（代码） |
+| 老幕僚战死 CG | 1 张 CG 或 4 帧动作 | 1920×1088 | P0 |
+| 布场演出 | 布场 CG | 1920×1088 | P1 |
 | 结局 CG | A/B1/B2 各 1 张 | 1920×1088 | P1 |
 
 替换时：
@@ -166,15 +209,16 @@ trust < 50：缺席
 
 ---
 
-## 5. 验证
+## 6. 验证
 
 ```text
-[PlaceholderSmoke] gateShopNoLetter=False
-[PlaceholderSmoke] gateShopWithLetter=True
-[PlaceholderSmoke] shop playing=True
-[PlaceholderSmoke] store playing=True
-[PlaceholderSmoke] advisorDead=True
-[PlaceholderSmoke] evidenceHud=证据 02 · 阶段 1/3
+[HandInSmoke] stage scene=Chapter02_Stronghold
+player=True liang=True ghost=True gang=True zhou=False
+objective=目标：把证据交给梁警官。
+
+[HandInSmoke] final scene=Chapter03_Warehouse
+player=True liang=False ghost=False gang=False zhou=True
+objective=（空）
 ```
 
 `Embers / 2. Validate Scaffold`：
@@ -185,12 +229,12 @@ Validation passed: 10 scenes, 8 chapters, evidence catalog, state logic.
 
 ---
 
-## 6. 结论
+## 7. 结论
 
 流程已经可以完整走通：
 
 ```text
-序章 → 第一章 → 可选赌场 → 小店 → 货仓 → 医院 → 据点 → 第三章 → 结局
+序章 → 第一章 → 可选赌场 → 小店 → 货仓 → 医院 → 梁警官布场 → 最终场景 → 结局
 ```
 
-缺美术的地方全部用 `【占位：...】` 文字标出，后续可以逐项替换，不影响代码和流程。
+上交证物、任务提示都放在布场；最终场景只剩沈烬和周伯。缺少美术的位置用 `【占位：...】` 标出，后续可逐项替换。

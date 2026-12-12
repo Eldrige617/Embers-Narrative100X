@@ -63,7 +63,12 @@ namespace Embers.Story
             if (autoBindUi && UIRoot.Instance != null)
             {
                 if (hideHud) UIRoot.Instance.ShowCinematic();
-                else UIRoot.Instance.BindChapter(chapter);
+                else
+                {
+                    UIRoot.Instance.BindChapter(chapter);
+                    // 显式同步一次地点/目标，避免常驻 HUD 保留上一章的目标文字。
+                    UIRoot.Instance.SetLocation(chapter.location, chapter.objective);
+                }
                 dialogue = UIRoot.Instance.Dialogue;
             }
             if (dialogue == null)

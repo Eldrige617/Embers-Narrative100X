@@ -58,7 +58,8 @@ namespace Embers.UI
         public void SetLocation(string location, string objective)
         {
             if (locationText != null) locationText.text = location;
-            if (objectiveText != null && !string.IsNullOrEmpty(objective)) objectiveText.text = "目标：" + objective;
+            if (objectiveText != null)
+                objectiveText.text = string.IsNullOrEmpty(objective) ? "" : "目标：" + objective;
         }
 
         // 订阅状态变化；证据数会随获得/提交自动刷新。
@@ -76,8 +77,18 @@ namespace Embers.UI
 
         private TMP_Text FindText(string name)
         {
+            // 先按路径找；部分 HUD 元素在子面板下，再按叶子名递归兜底。
             var t = transform.Find(name);
-            return t != null ? t.GetComponent<TMP_Text>() : null;
+            if (t != null) return t.GetComponent<TMP_Text>();
+
+            var leaf = name;
+            int slash = name.LastIndexOf('/');
+            if (slash >= 0) leaf = name.Substring(slash + 1);
+            foreach (var child in GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (child.name == leaf) return child;
+            }
+            return null;
         }
 
         // 新章节开始时写入标题、地点、目标。
@@ -86,7 +97,10 @@ namespace Embers.UI
             chapter = storyChapter;
             if (chapterText != null) chapterText.text = chapter != null ? chapter.title : "";
             if (locationText != null) locationText.text = chapter != null ? chapter.location : "";
-            if (objectiveText != null) objectiveText.text = chapter != null ? "目标：" + chapter.objective : "";
+            if (objectiveText != null)
+                objectiveText.text = chapter != null && !string.IsNullOrEmpty(chapter.objective)
+                    ? "目标：" + chapter.objective
+                    : "";
             Refresh();
         }
 
