@@ -1,6 +1,6 @@
 # 《余烬》阶段性推进记录
 
-> 注：之后按用户要求做了 BETA 观感可玩版：低机位、低地面、大人物，但恢复根节点/Collider、第三章 groundMask、两个检查点。详见 [BETA_Scene_Requirements.md](BETA_Scene_Requirements.md)。
+> 注：之后按反馈做了 BETA 观感可玩版：背景自带地面负责画面，自建地面 Sprite 改为透明只保留 Collider；大人物、低机位保留，第三章 groundMask 和两个检查点恢复。详见 [BETA_Scene_Requirements.md](BETA_Scene_Requirements.md)。
 
 - 日期：2026-12-12
 - 工程：`D:\Unity 2D\Narrative`

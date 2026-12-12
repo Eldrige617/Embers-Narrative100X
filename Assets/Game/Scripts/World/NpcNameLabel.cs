@@ -14,10 +14,10 @@ namespace Embers.World
     public class NpcNameLabel : MonoBehaviour
     {
         public string displayName = "";
-        public float height = 9.0f;
-        public float fontSize = 12f;
-        // 世界空间 TMP 的字号按局部单位算；缩到 0.18 后约 2.1 世界单位高，接近人物身高。
-        public float labelScale = 0.18f;
+        public float height = 5.65f;
+        public float fontSize = 8f;
+        // 相机 orthographicSize=6.2 时，名字约 1.1 世界单位高，位于人物头顶。
+        public float labelScale = 0.14f;
         public Color color = new Color(0.96f, 0.9f, 0.76f, 1f);
 
         private void Start()

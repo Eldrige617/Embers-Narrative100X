@@ -10,7 +10,7 @@
 这是一个**可玩的 Unity 垂直切片**，不是完整游戏：
 
 - 标题 → 序章 · 残夜 → 第一章 → 第二章 → 第三章 → 三种结局的窄流程已跑通。
-- **BETA 观感可玩版**：低机位大人物；Sprite 约 3 倍、根节点/Collider 正常；第三章地面检测恢复；两个检查点保留。详见 [Docs/BETA_Scene_Requirements.md](Docs/BETA_Scene_Requirements.md)。
+- **BETA 观感可玩版**：使用背景自带停车场地面；自建地面 Sprite 透明，只保留 Collider；人物 Sprite 约 3 倍、根节点/Collider 正常；第三章地面检测和两个检查点保留。详见 [Docs/BETA_Scene_Requirements.md](Docs/BETA_Scene_Requirements.md)。
 - **本次推进记录**：见 [Docs/Progress_Update_2026-12-12.md](Docs/Progress_Update_2026-12-12.md)。已恢复稳定场景，并加入序章、赌场后台、第二章场景链、第三章条件人物。
 - **美术素材整合记录**：见 [Docs/ArtPack_Integration.md](Docs/ArtPack_Integration.md)。
 - **组员 BETA 包对比/合并记录**：见 [Docs/Teammate_BETA_Changes.md](Docs/Teammate_BETA_Changes.md)。

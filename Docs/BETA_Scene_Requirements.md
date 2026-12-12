@@ -2,162 +2,161 @@
 
 - 日期：2026-12-12
 - 工程：`D:\Unity 2D\Narrative`
-- 目标：保留“大人物 + 低机位”的 BETA 观感，但恢复移动、跳跃、地面检测和检查点，让游戏可正常通关。
+- 反馈：停车场背景本身已经画了地面；自己加的平台不应显示，只需保留 Collider 防止掉出游玩范围。
+- 目标：使用背景自带的停车场地面，让角色与背景融合；保留大人物/低机位观感，同时恢复移动、跳跃、地面检测和检查点。
 
 ---
 
-## 1. 为什么不直接保留原 BETA 参数
+## 1. 最终做法
 
-之前按截图四条直接应用后：
+### 1.1 地面只保留碰撞，不显示 Sprite
 
-- 地面中心 `y=-6.5`，相机底部 `y=-5.4`，地面完全在画面外
-- 玩家/NPC **根节点**放大 3.38/3.22 倍
-- 第三章 `groundMask=0`
-- 第一章删除 `Checkpoint_B`
+生成器 `CreateGround()`：
 
-结果：
+```csharp
+ground.transform.position = new Vector3(x, -3.7f, 0f);
 
-- 人物 Collider、脚底、相机比例同时失衡
-- 第三章不检测地面
-- 地面看不见，人物像悬空/掉出画面
-- 第一章少一个检查点
-
-所以本次改成 **“只放大 Sprite，不缩放根节点”**，并重新调整相机和脚底。
-
----
-
-## 2. 最终可玩参数
-
-### 2.1 地面
-
-```text
-Ground y = -6.5
-Ground 顶部 ≈ -6.02
+var sr = ground.GetComponent<SpriteRenderer>();
+sr.sprite = s["platform"];
+sr.color = new Color(1f, 1f, 1f, 0f); // 完全透明
+sr.sortingOrder = 2;
 ```
 
-### 2.2 相机
+保留：
 
-探索场景：
+- `BoxCollider2D`
+- `layer = 11`
+- 地面高度 `y=-3.7`，顶部约 `-3.22`
+
+去掉：
+
+- 自己绘制的 `platform` 平台画面
+
+效果：
+
+- 画面里看到的是 **停车场背景自带的地面**
+- 玩家不会掉出关卡
+- 角色脚底与背景地面重合
+
+### 1.2 玩家/NPC 回到背景地面高度
 
 ```text
-orthographicSize = 8.5
-CameraFollow.fixedY = -2.0
-可视范围约 y = -10.5 ~ +6.5
+玩家根节点 y = -3.2
+NPC 根节点 y = -3.2
+检查点 y = -3.2
+储物箱 y = -2.42
+赌场收条 y = -2.6
 ```
 
-所以低处的地面和约 8 单位高的人物都在画面内。
+不再使用 `-6.0` 的低地面坐标。
 
-序章仍保持：
+### 1.3 相机
 
 ```text
-orthographicSize = 5.4
+orthographicSize = 6.2
+CameraFollow.fixedY = 0.2
+可视范围约 y = -6.0 ~ +6.4
 ```
 
-### 2.3 玩家
+背景高度 `10.88`，基本填满画面；底部的少量黑边由 HUD/对话框覆盖。
+
+### 1.4 玩家/NPC 视觉大小
+
+仍然保留 BETA 的大人物观感，但只放大 Sprite：
 
 ```text
 Player 根节点 scale = 1
 Player Sprite scale = 0.68952
 Player Sprite localY = 4.13712
-```
 
-视觉高度约：
-
-```text
-1200 / 100 × 0.68952 ≈ 8.27 单位
-```
-
-脚底仍然落在 Player 根节点。
-
-Player Collider 保持正常：
-
-```text
-size = 0.9 × 2.0
-```
-
-不再被根节点放大。
-
-### 2.4 NPC
-
-```text
 NPC 根节点 scale = 1
 NPC Sprite scale = 0.65688
 NPC Sprite localY = 3.94128
 ```
 
-视觉高度约：
+视觉高度：
 
 ```text
-1200 / 100 × 0.65688 ≈ 7.88 单位
+玩家 ≈ 8.27
+NPC ≈ 7.88
 ```
 
-脚底仍然落在 NPC 根节点。
+Collider 不放大，移动/跳跃/交互保持正常。
 
-NPC Collider 保持正常，交互范围没有被 3 倍放大。
-
-### 2.5 头顶名字
+### 1.5 头顶名字
 
 ```text
-NpcNameLabel.height = 9.0
-fontSize = 12
-labelScale = 0.18
+NpcNameLabel.height = 5.65
+fontSize = 8
+labelScale = 0.14
 ```
 
-名字位于约 7.9 高的人物头顶。
+名字约 1.1 世界单位高，位于大人物头顶，并保持在相机视野内。
 
-### 2.6 第三章地面检测
+### 1.6 第三章
+
+恢复：
 
 ```csharp
 motor.groundMask = 1 << 11;
 ```
 
-恢复第三章正常地面检测和跳跃。
-
-### 2.7 检查点
+### 1.7 检查点
 
 `Checkpoint_B` 已恢复：
 
 ```text
-Checkpoint_A x=4
-Checkpoint_B x=17
+Checkpoint_A x=4, y=-3.2
+Checkpoint_B x=17, y=-3.2
 ```
 
-两个检查点都在新的地面高度 `y=-6.0`。
+---
+
+## 2. 与原始 BETA 参数的区别
+
+| 项目 | 原始 BETA | 当前可玩版 |
+|---|---|---|
+| 平台 Sprite | 可见/在相机下方 | **完全透明，只留 Collider** |
+| 地面碰撞高度 | `y=-6.5` | `y=-3.7`，与背景地面一致 |
+| 玩家/NPC 根节点 | 3.38 / 3.22 | **1.0** |
+| 玩家/NPC Sprite | 原大小 | **约 3 倍** |
+| 相机 | 5.4 | **6.2** |
+| 第三章 groundMask | 0 | **1 << 11** |
+| Checkpoint_B | 删除 | **恢复** |
+
+这样保留了：
+
+- 大人物
+- 低机位
+- 背景地面
+- 巨大名字
+
+同时恢复了：
+
+- 正常落地
+- 正常跳跃
+- 正常交互
+- 两个检查点
 
 ---
 
-## 3. 保留的 BETA 观感
-
-虽然不是原始的 3 倍根节点，但视觉上仍然是 BETA 风格：
-
-- 人物 Sprite 约 8 单位高
-- 相机拉远到 8.5
-- 机位降低到 -2
-- 地面位于画面底部
-- 名字巨大
-- 人物和场景比例明显比正常版夸张
-
-同时：
-
-- 玩家能正常落地
-- 能移动/跳跃
-- NPC 交互正常
-- 第三章能正常检测地面
-- 两个检查点都在
-
----
-
-## 4. 运行时验证
+## 3. 运行时验证
 
 ```text
-[PlayableBeta] C1 scene=Chapter01_Parking
-player=True grounded=True pos=(-6.50, -6.00, 0.00)
-rootScale=1.00 spriteScale=0.69 camSize=8.5
-
-[PlayableBeta] C3 scene=Chapter03_Warehouse
-player=True grounded=True pos=(-6.50, -6.00, 0.00)
-rootScale=1.00 spriteScale=0.69 camSize=8.5
+[GroundSmoke] scene=Chapter01_Parking
+player=True grounded=True pos=(-6.50, -3.20, 0.00)
+cam=6.2
+groundAlpha=0.00
+groundPos=(11.20, -3.70, 0.00)
 ```
+
+说明：
+
+- 玩家站在 `y=-3.2`
+- 地面 Collider 在 `y=-3.7`
+- 地面 Sprite 完全透明
+- 相机 6.2
+- `grounded=True`
 
 `Embers / 2. Validate Scaffold`：
 
@@ -167,7 +166,7 @@ Validation passed: 10 scenes, 8 chapters, evidence catalog, state logic.
 
 ---
 
-## 5. 修改文件
+## 4. 修改文件
 
 ```text
 Assets/Game/Editor/ScaffoldBuilder.cs
@@ -184,12 +183,11 @@ Assets/Game/Scenes/Chapter03_Warehouse.unity
 
 ---
 
-## 6. 结论
+## 5. 结论
 
-这版是 **BETA 观感 + 可玩物理**：
+这版按反馈改成：
 
-- 视觉：大人物、低机位、低地面、巨大名字
-- 物理：正常 Collider、正常地面检测、正常跳跃、两个检查点
-- 可以继续走完序章 → 第一章 → 第二章 → 第三章 → 结局
+> 背景自带地面负责“看起来的地面”，  
+> 透明 Collider 负责“防止玩家掉出去”。
 
-原始的“根节点 3 倍 + 地面出画 + groundMask=0 + 删除 Checkpoint_B”仍可在 Git 历史 `3f542d9` 查看，但不再作为默认可玩版本。
+角色直接站在停车场背景的地面上，人物和背景融合；同时保留 BETA 的大人物、低机位和巨大名字，并恢复完整可玩性。
