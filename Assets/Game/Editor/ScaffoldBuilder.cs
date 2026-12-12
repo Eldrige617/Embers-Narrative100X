@@ -62,7 +62,7 @@ namespace Embers.EditorTools
 
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
-                Debug.Log("[Embers] Scaffold build complete. Scenes: Boot, Prologue, Chapter01_Parking, Chapter02_Hospital, Chapter03_Warehouse, Ending");
+                Debug.Log("[Embers] Scaffold build complete. Scenes: Boot, Prologue, Chapter01_Parking, Chapter01_Casino, Chapter02_Shop, Chapter02_Storehouse, Chapter02_Hospital, Chapter02_Stronghold, Chapter03_Warehouse, Ending");
             }
             catch (Exception e)
             {
@@ -106,6 +106,114 @@ namespace Embers.EditorTools
             }
         }
 
+        [MenuItem("Embers/1c. Build Chapter01 + Casino", priority = 2)]
+        // 只重建第一章及赌场后台，不覆盖第二/三章。
+        public static void BuildChapter01AndCasino()
+        {
+            try
+            {
+                EnsureFolders();
+                var s = ImportArt();
+                var chapter01 = BuildChapter01(s);
+                var casino = BuildCasinoStory(s);
+                EditorUtility.SetDirty(chapter01);
+                EditorUtility.SetDirty(casino);
+                AssetDatabase.SaveAssets();
+
+                var uiPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/UIRoot.prefab");
+                var gmPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/GameManager.prefab");
+                var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/Player.prefab");
+                if (uiPrefab == null || gmPrefab == null || playerPrefab == null)
+                    throw new Exception("缺少 UIRoot/GameManager/Player Prefab。");
+
+                BuildScene("Chapter01_Parking", s["parking"], "Chapter01_Parking", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
+                BuildScene("Chapter01_Casino", s["casino"], "Chapter01_Casino", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
+                ConfigureBuildSettings();
+
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+                Debug.Log("[Embers] Chapter01 + Casino build complete.");
+                if (Application.isBatchMode) EditorApplication.Exit(0);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+        }
+
+        [MenuItem("Embers/1d. Build Chapter03 Only", priority = 2)]
+        // 只重建第三章，补鬼哥/龙套/条件同伴，不覆盖第一/二章。
+        public static void BuildChapter03Only()
+        {
+            try
+            {
+                EnsureFolders();
+                var s = ImportArt();
+                var chapter03 = BuildChapter03(s);
+                EditorUtility.SetDirty(chapter03);
+                AssetDatabase.SaveAssets();
+
+                var uiPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/UIRoot.prefab");
+                var gmPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/GameManager.prefab");
+                var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/Player.prefab");
+                if (uiPrefab == null || gmPrefab == null || playerPrefab == null)
+                    throw new Exception("缺少 UIRoot/GameManager/Player Prefab。");
+
+                BuildScene("Chapter03_Warehouse", s["warehouse"], "Chapter03_Warehouse", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
+                ConfigureBuildSettings();
+
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+                Debug.Log("[Embers] Chapter03 build complete.");
+                if (Application.isBatchMode) EditorApplication.Exit(0);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+        }
+
+        [MenuItem("Embers/1e. Build Chapter02 Chain", priority = 2)]
+        // 只补第二章场景链：街边小店 → 敌对货仓 → 医院 → 和胜联据点。
+        public static void BuildChapter02ChainOnly()
+        {
+            try
+            {
+                EnsureFolders();
+                var s = ImportArt();
+                var shop = BuildChapter02ShopStory(s);
+                var store = BuildChapter02StorehouseStory(s);
+                var strong = BuildChapter02StrongholdStory(s);
+                EditorUtility.SetDirty(shop);
+                EditorUtility.SetDirty(store);
+                EditorUtility.SetDirty(strong);
+                AssetDatabase.SaveAssets();
+
+                var uiPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/UIRoot.prefab");
+                var gmPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/GameManager.prefab");
+                var playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/Player.prefab");
+                if (uiPrefab == null || gmPrefab == null || playerPrefab == null)
+                    throw new Exception("缺少 UIRoot/GameManager/Player Prefab。");
+
+                BuildScene("Chapter02_Shop", s["shop"], "Chapter02_Shop", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
+                BuildScene("Chapter02_Storehouse", s["hostile"], "Chapter02_Storehouse", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
+                BuildScene("Chapter02_Stronghold", s["stronghold"], "Chapter02_Stronghold", false, false, false, uiPrefab, gmPrefab, null, s);
+                ConfigureBuildSettings();
+
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+                Debug.Log("[Embers] Chapter02 chain build complete.");
+                if (Application.isBatchMode) EditorApplication.Exit(0);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+        }
+
         [MenuItem("Embers/2. Validate Scaffold", priority = 2)]
         // 校验入口：检查场景、章节、证据目录、UI 关键节点、剧情图与状态逻辑。
         public static void ValidateAll()
@@ -115,7 +223,7 @@ namespace Embers.EditorTools
             if (AssetDatabase.LoadAssetAtPath<EvidenceCatalog>(Data + "/EvidenceCatalog.asset") == null)
                 errors.Add("Missing EvidenceCatalog");
 
-            foreach (var chapter in new[] { "Prologue", "Chapter01_Parking", "Chapter02_Hospital", "Chapter03_Warehouse" })
+            foreach (var chapter in new[] { "Prologue", "Chapter01_Parking", "Chapter01_Casino", "Chapter02_Shop", "Chapter02_Storehouse", "Chapter02_Hospital", "Chapter02_Stronghold", "Chapter03_Warehouse" })
             {
                 var asset = AssetDatabase.LoadAssetAtPath<StoryChapter>(Root + "/Resources/Story/" + chapter + ".asset");
                 if (asset == null) errors.Add("Missing story: " + chapter);
@@ -123,7 +231,7 @@ namespace Embers.EditorTools
                 else ValidateStoryGraph(asset, errors);
             }
 
-            foreach (var scene in new[] { "Boot", "Prologue", "Chapter01_Parking", "Chapter02_Hospital", "Chapter03_Warehouse", "Ending" })
+            foreach (var scene in new[] { "Boot", "Prologue", "Chapter01_Parking", "Chapter01_Casino", "Chapter02_Shop", "Chapter02_Storehouse", "Chapter02_Hospital", "Chapter02_Stronghold", "Chapter03_Warehouse", "Ending" })
             {
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(Scenes + "/" + scene + ".unity") == null)
                     errors.Add("Missing scene: " + scene);
@@ -165,7 +273,7 @@ namespace Embers.EditorTools
 
             if (errors.Count == 0)
             {
-                Debug.Log("[Embers] Validation passed: 6 scenes, 4 chapters, evidence catalog, state logic.");
+                Debug.Log("[Embers] Validation passed: 10 scenes, 8 chapters, evidence catalog, state logic.");
                 if (Application.isBatchMode) EditorApplication.Exit(0);
             }
             else
@@ -354,7 +462,11 @@ namespace Embers.EditorTools
             var chapters = new Dictionary<string, StoryChapter>();
             chapters["Prologue"] = BuildPrologue(s);
             chapters["Chapter01_Parking"] = BuildChapter01(s);
+            chapters["Chapter01_Casino"] = BuildCasinoStory(s);
+            chapters["Chapter02_Shop"] = BuildChapter02ShopStory(s);
+            chapters["Chapter02_Storehouse"] = BuildChapter02StorehouseStory(s);
             chapters["Chapter02_Hospital"] = BuildChapter02(s);
+            chapters["Chapter02_Stronghold"] = BuildChapter02StrongholdStory(s);
             chapters["Chapter03_Warehouse"] = BuildChapter03(s);
             Debug.Log("[Embers] BuildChapters: " + (chapters["Prologue"] != null) + "/" + (chapters["Chapter01_Parking"] != null) + "/" + (chapters["Chapter02_Hospital"] != null) + "/" + (chapters["Chapter03_Warehouse"] != null));
             return chapters;
@@ -422,6 +534,31 @@ namespace Embers.EditorTools
             start.lines.Add(L("沈烬", "十年。现在，轮到我问一句为什么。", s["face_calm"]));
 
             ch.nodes.Add(start);
+            EditorUtility.SetDirty(ch);
+            return ch;
+        }
+
+        // 第一章可选子地图：赌场后台。只做短遭遇和收条拾取，不推进章节。
+        private static StoryChapter BuildCasinoStory(Dictionary<string, Sprite> s)
+        {
+            var ch = NewChapter("Chapter01_Casino", "第一章 · 赌场后台", "合发夜总会 · 后台", "看看周伯在做什么。");
+            ch.startNodeId = "zhou";
+
+            var zhou = N("zhou");
+            zhou.returnToExploration = true;
+            zhou.lines.Add(L("旁白", "后台的灯是绿的，桌上摊着账本和筹码。"));
+            zhou.lines.Add(L("周伯", "你不该来这儿。", s["zhou"]));
+            zhou.lines.Add(L("沈烬", "我只是来拿鬼哥落下的东西。", s["face_calm"]));
+            zhou.lines.Add(L("周伯", "有些人，拿了东西就再也走不出去。", s["zhou"]));
+            zhou.lines.Add(L("旁白", "周伯把一枚筹码推到桌边，没有再看沈烬。"));
+
+            var receipt = N("receipt");
+            receipt.returnToExploration = true;
+            receipt.enterGrantEvidenceIds.Add("receipt");
+            receipt.lines.Add(L("旁白", "桌角压着一张收条，墨迹还没干。"));
+            receipt.lines.Add(L("沈烬", "周伯的印。鬼哥说得没错。", s["face_alert"]));
+
+            ch.nodes.AddRange(new[] { zhou, receipt });
             EditorUtility.SetDirty(ch);
             return ch;
         }
@@ -509,6 +646,40 @@ namespace Embers.EditorTools
             liangCase.lines.Add(L("旁白", "远处传来警笛。梁警官没有回头。"));
 
             ch.nodes.AddRange(new[] { ghost, ghostReceipt, ghostLeave, start, observe, open, end, liang, liangSubmit, liangKeep, liangCase });
+            EditorUtility.SetDirty(ch);
+            return ch;
+        }
+
+        private static StoryChapter BuildChapter02ShopStory(Dictionary<string, Sprite> s)
+        {
+            var ch = NewChapter("Chapter02_Shop", "第二章 · 街边小店", "临州 · 街边小店", "穿过小店，去货仓。");
+            var start = N("start");
+            start.lines.Add(L("旁白", "雨把街边小店的塑料帘子打得发亮。柜台后面没有人。"));
+            start.lines.Add(L("沈烬", "这里也不安全了。", s["face_alert"]));
+            ch.nodes.Add(start);
+            EditorUtility.SetDirty(ch);
+            return ch;
+        }
+
+        private static StoryChapter BuildChapter02StorehouseStory(Dictionary<string, Sprite> s)
+        {
+            var ch = NewChapter("Chapter02_Storehouse", "第二章 · 敌对货仓", "和胜联 · 货仓", "穿过货仓，去医院。");
+            var start = N("start");
+            start.lines.Add(L("旁白", "货仓里只剩被翻乱的木箱，和一股潮湿的铁锈味。"));
+            start.lines.Add(L("沈烬", "他们把东西转走了。", s["face_calm"]));
+            ch.nodes.Add(start);
+            EditorUtility.SetDirty(ch);
+            return ch;
+        }
+
+        private static StoryChapter BuildChapter02StrongholdStory(Dictionary<string, Sprite> s)
+        {
+            var ch = NewChapter("Chapter02_Stronghold", "第二章 · 和胜联据点", "和胜联 · 旧唐楼", "听完最后一句。");
+            var start = N("start");
+            start.lines.Add(L("旁白", "旧唐楼里供着关公，香灰落在一张张欠条上。"));
+            start.lines.Add(L("旁白", "这里没有周伯，只有他留下的规矩。"));
+            start.lines.Add(L("沈烬", "下一站，鸿门宴。", s["face_calm"]));
+            ch.nodes.Add(start);
             EditorUtility.SetDirty(ch);
             return ch;
         }
@@ -1309,7 +1480,11 @@ namespace Embers.EditorTools
             BuildScene("Boot", s["parking"], null, true, false, false, uiPrefab, gmPrefab, playerPrefab, s);
             BuildScene("Prologue", s["study"], "Prologue", false, false, false, uiPrefab, gmPrefab, null, s);
             BuildScene("Chapter01_Parking", s["parking"], "Chapter01_Parking", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
+            BuildScene("Chapter01_Casino", s["casino"], "Chapter01_Casino", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
+            BuildScene("Chapter02_Shop", s["shop"], "Chapter02_Shop", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
+            BuildScene("Chapter02_Storehouse", s["hostile"], "Chapter02_Storehouse", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
             BuildScene("Chapter02_Hospital", s["hospital"], "Chapter02_Hospital", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
+            BuildScene("Chapter02_Stronghold", s["stronghold"], "Chapter02_Stronghold", false, false, false, uiPrefab, gmPrefab, null, s);
             BuildScene("Chapter03_Warehouse", s["warehouse"], "Chapter03_Warehouse", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
             BuildScene("Ending", s["parking"], null, false, true, false, uiPrefab, gmPrefab, playerPrefab, s);
         }
@@ -1357,10 +1532,22 @@ namespace Embers.EditorTools
                         BuildHospitalExploration(camGo, sp, playerPrefab, sprites);
                     else if (chapterId == "Chapter03_Warehouse")
                         BuildWarehouseExploration(camGo, sp, playerPrefab, sprites);
+                    else if (chapterId == "Chapter01_Casino")
+                        BuildCasinoExploration(camGo, sp, playerPrefab, sprites);
+                    else if (chapterId == "Chapter02_Shop")
+                        BuildLinkExploration(camGo, sp, playerPrefab, sprites, "Chapter02_Storehouse",
+                            "临州 · 街边小店", "穿过小店，去货仓。");
+                    else if (chapterId == "Chapter02_Storehouse")
+                        BuildLinkExploration(camGo, sp, playerPrefab, sprites, "Chapter02_Hospital",
+                            "和胜联 · 货仓", "穿过去医院。");
                 }
                 else if (chapterId == "Prologue")
                 {
                     BuildPrologueActors(sprites);
+                }
+                else if (chapterId == "Chapter02_Stronghold")
+                {
+                    BuildStrongholdActors(sprites);
                 }
                 else
                 {
@@ -1405,6 +1592,8 @@ namespace Embers.EditorTools
             motor.groundMask = 1 << 11;
 
             CreateNpc("GhostNPC", -0.5f, -3.2f, story, motor, s);
+            CreateSceneDoor("Parking_CasinoDoor", s["platform"], new Vector3(-8.2f, -3.2f, 0f),
+                "Chapter01_Casino", "按 E 进入赌场后台", "赌场后台");
 
             var liang = BuildNpc("梁警官", "梁警官", new Vector3(30.2f, -3.2f, 0f));
             BindNpcInteractable(liang, story, motor, "liang", "按 E 和梁警官说话", "crate_opened", "先打开储物箱，再和梁警官说话。");
@@ -1486,6 +1675,20 @@ namespace Embers.EditorTools
             BindNpcInteractable(zhou, story, motor, "start", "按 E 入席", "liang_final_talked", "先去和梁警官谈谈。");
             CreateRoomZone("Room_Table", 1.5f, "鸿门宴 · 内厅", "和周伯对话。");
 
+            // 目标流程：鬼哥/龙套必出；阿七/红姐按信任值条件出场。
+            CreatePrologueActor("NPC_鬼哥", s["gui"], new Vector3(-8.2f, -3.2f, 0f),
+                new Color(0.7f, 0.66f, 0.6f, 0.95f), 4);
+            CreatePrologueActor("帮派龙套", s["gang"], new Vector3(6.8f, -3.2f, 0f),
+                new Color(0.55f, 0.5f, 0.45f, 0.95f), 4);
+            var qi = CreatePrologueActor("NPC_阿七", s["qi"], new Vector3(-1.2f, -3.2f, 0f),
+                new Color(0.85f, 0.8f, 0.72f, 1f), 4);
+            var hong = CreatePrologueActor("NPC_红姐", s["hong"], new Vector3(1.2f, -3.2f, 0f),
+                new Color(0.9f, 0.72f, 0.7f, 1f), 4);
+            var castGo = new GameObject("Chapter03_Cast");
+            var cast = castGo.AddComponent<Chapter03Cast>();
+            cast.qi = qi;
+            cast.hong = hong;
+
             var follow = camGo.AddComponent<CameraFollow2D>();
             follow.target = player.transform;
             follow.minX = -0.2f;
@@ -1506,7 +1709,7 @@ namespace Embers.EditorTools
                 new Color(0.06f, 0.06f, 0.08f, 0.96f), 4);
         }
 
-        private static void CreatePrologueActor(string name, Sprite sprite, Vector3 position, Color color, int sortingOrder)
+        private static GameObject CreatePrologueActor(string name, Sprite sprite, Vector3 position, Color color, int sortingOrder)
         {
             var root = new GameObject(name);
             root.transform.position = position;
@@ -1518,6 +1721,122 @@ namespace Embers.EditorTools
             sr.sprite = sprite;
             sr.color = color;
             sr.sortingOrder = sortingOrder;
+            return root;
+        }
+
+        private static void BuildLinkExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab,
+            Dictionary<string, Sprite> s, string nextScene, string location, string objective)
+        {
+            CreateGround("Ground_Link", 0f, 19.2f, s);
+            CreateBoundaryWall("Boundary_Left", -9.55f, -4f, 10f);
+            CreateBoundaryWall("Boundary_Right", 9.55f, -4f, 10f);
+
+            var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
+            player.name = "Player";
+            player.transform.position = new Vector3(-6.5f, -3.2f, 0f);
+            var motor = player.GetComponent<PlayerMotor2D>();
+            motor.groundMask = 1 << 11;
+
+            CreateSceneDoor("Link_Exit", s["platform"], new Vector3(8.4f, -3.2f, 0f),
+                nextScene, "按 E 继续", "继续前进", nextScene);
+            CreateRoomZone("Room_Link", 0f, location, objective);
+
+            var follow = camGo.AddComponent<CameraFollow2D>();
+            follow.target = player.transform;
+            follow.minX = -0.2f;
+            follow.maxX = 0.2f;
+            follow.fixedY = 0.2f;
+        }
+
+        private static void BuildStrongholdActors(Dictionary<string, Sprite> s)
+        {
+            CreatePrologueActor("据点_龙套_1", s["gang"], new Vector3(-4.2f, -3.2f, 0f),
+                new Color(0.55f, 0.5f, 0.45f, 0.9f), 4);
+            CreatePrologueActor("据点_龙套_2", s["gang"], new Vector3(4.6f, -3.2f, 0f),
+                new Color(0.45f, 0.42f, 0.4f, 0.9f), 4);
+        }
+
+        private static void BuildCasinoExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
+        {
+            CreateGround("Ground_Casino", 0f, 19.2f, s);
+            CreateBoundaryWall("Boundary_Left", -9.55f, -4f, 10f);
+            CreateBoundaryWall("Boundary_Right", 9.55f, -4f, 10f);
+
+            var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
+            player.name = "Player";
+            player.transform.position = new Vector3(-6.5f, -3.2f, 0f);
+            var motor = player.GetComponent<PlayerMotor2D>();
+            motor.groundMask = 1 << 11;
+
+            var zhou = BuildNpc("周伯", "周伯", new Vector3(2.0f, -3.2f, 0f));
+            BindNpcInteractable(zhou, story, motor, "zhou", "按 E 和周伯说话", "");
+            CreatePrologueActor("赌场_龙套", s["gang"], new Vector3(4.6f, -3.2f, 0f),
+                new Color(0.75f, 0.7f, 0.62f, 0.9f), 4);
+
+            CreateEvidencePickup("赌场_收条", s["papers"], new Vector3(-3.8f, -2.6f, 0f),
+                story, motor, "receipt", "按 E 拿起收条");
+            CreateSceneDoor("Casino_Exit", s["platform"], new Vector3(8.4f, -3.2f, 0f),
+                "Chapter01_Parking", "按 E 回到停车场", "后台出口");
+
+            var follow = camGo.AddComponent<CameraFollow2D>();
+            follow.target = player.transform;
+            follow.minX = -0.2f;
+            follow.maxX = 0.2f;
+            follow.fixedY = 0.2f;
+        }
+
+        private static void CreateEvidencePickup(string name, Sprite sprite, Vector3 position,
+            StoryPlayer story, PlayerMotor2D player, string nodeId, string prompt)
+        {
+            var root = new GameObject(name, typeof(BoxCollider2D), typeof(Interactable));
+            root.transform.position = position;
+            var col = root.GetComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            col.size = new Vector2(1.4f, 1.6f);
+            col.offset = new Vector2(0f, 0.6f);
+            var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer));
+            spriteGo.transform.SetParent(root.transform, false);
+            spriteGo.transform.localScale = Vector3.one * 0.35f;
+            spriteGo.transform.localPosition = new Vector3(0f, 0.35f, 0f);
+            var sr = spriteGo.GetComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = 4;
+            var inter = root.GetComponent<Interactable>();
+            inter.startNodeId = nodeId;
+            inter.prompt = prompt;
+            inter.storyPlayer = story;
+            inter.player = player;
+        }
+
+        private static void CreateSceneDoor(string name, Sprite sprite, Vector3 position,
+            string targetScene, string prompt, string label, string targetChapter = "")
+        {
+            var root = new GameObject(name, typeof(BoxCollider2D), typeof(SceneDoor));
+            root.transform.position = position;
+            var col = root.GetComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            col.size = new Vector2(1.6f, 2.2f);
+            col.offset = new Vector2(0f, 1.1f);
+
+            var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer));
+            spriteGo.transform.SetParent(root.transform, false);
+            spriteGo.transform.localScale = new Vector3(0.08f, 2.0f, 1f);
+            spriteGo.transform.localPosition = new Vector3(0f, 1.0f, 0f);
+            var sr = spriteGo.GetComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = new Color(0.02f, 0.025f, 0.03f, 0.92f);
+            sr.sortingOrder = 3;
+
+            var door = root.GetComponent<SceneDoor>();
+            door.targetScene = targetScene;
+            door.targetChapter = targetChapter;
+            door.prompt = prompt;
+
+            var nameLabel = root.AddComponent<NpcNameLabel>();
+            nameLabel.displayName = label;
+            nameLabel.height = 2.3f;
+            nameLabel.fontSize = 3f;
+            nameLabel.labelScale = 0.06f;
         }
 
         private static void BuildNpcs(string chapterId, Dictionary<string, Sprite> s)
@@ -1688,7 +2007,11 @@ namespace Embers.EditorTools
                 new EditorBuildSettingsScene(Scenes + "/Boot.unity", true),
                 new EditorBuildSettingsScene(Scenes + "/Prologue.unity", true),
                 new EditorBuildSettingsScene(Scenes + "/Chapter01_Parking.unity", true),
+                new EditorBuildSettingsScene(Scenes + "/Chapter01_Casino.unity", true),
+                new EditorBuildSettingsScene(Scenes + "/Chapter02_Shop.unity", true),
+                new EditorBuildSettingsScene(Scenes + "/Chapter02_Storehouse.unity", true),
                 new EditorBuildSettingsScene(Scenes + "/Chapter02_Hospital.unity", true),
+                new EditorBuildSettingsScene(Scenes + "/Chapter02_Stronghold.unity", true),
                 new EditorBuildSettingsScene(Scenes + "/Chapter03_Warehouse.unity", true),
                 new EditorBuildSettingsScene(Scenes + "/Ending.unity", true),
             };

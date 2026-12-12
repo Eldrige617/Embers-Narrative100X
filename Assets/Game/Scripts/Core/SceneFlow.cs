@@ -16,7 +16,11 @@ namespace Embers.Core
         public const string Boot = "Boot";
         public const string Prologue = "Prologue";
         public const string Chapter01 = "Chapter01_Parking";
+        public const string Chapter01Casino = "Chapter01_Casino";
+        public const string Chapter02Shop = "Chapter02_Shop";
+        public const string Chapter02Storehouse = "Chapter02_Storehouse";
         public const string Chapter02 = "Chapter02_Hospital";
+        public const string Chapter02Stronghold = "Chapter02_Stronghold";
         public const string Chapter03 = "Chapter03_Warehouse";
         public const string Ending = "Ending";
 
@@ -26,7 +30,11 @@ namespace Embers.Core
             {
                 case "Prologue": return Prologue;
                 case "Chapter01_Parking": return Chapter01;
+                case "Chapter01_Casino": return Chapter01Casino;
+                case "Chapter02_Shop": return Chapter02Shop;
+                case "Chapter02_Storehouse": return Chapter02Storehouse;
                 case "Chapter02_Hospital": return Chapter02;
+                case "Chapter02_Stronghold": return Chapter02Stronghold;
                 case "Chapter03_Warehouse": return Chapter03;
                 case "Ending": return Ending;
                 default: return Boot;
@@ -38,8 +46,11 @@ namespace Embers.Core
             switch (chapterId)
             {
                 case "Prologue": return Chapter01;
-                case "Chapter01_Parking": return Chapter02;
-                case "Chapter02_Hospital": return Chapter03;
+                case "Chapter01_Parking": return Chapter02Shop;
+                case "Chapter02_Shop": return Chapter02Storehouse;
+                case "Chapter02_Storehouse": return Chapter02;
+                case "Chapter02_Hospital": return Chapter02Stronghold;
+                case "Chapter02_Stronghold": return Chapter03;
                 case "Chapter03_Warehouse": return Ending;
                 default: return Boot;
             }

@@ -119,7 +119,11 @@ Assets/Game/
 │   ├── Boot.unity
 │   ├── Prologue.unity
 │   ├── Chapter01_Parking.unity
+│   ├── Chapter01_Casino.unity
+│   ├── Chapter02_Shop.unity
+│   ├── Chapter02_Storehouse.unity
 │   ├── Chapter02_Hospital.unity
+│   ├── Chapter02_Stronghold.unity
 │   ├── Chapter03_Warehouse.unity
 │   └── Ending.unity
 ├── Scripts/
@@ -271,6 +275,9 @@ GameManager.Instance.Toast("获得证据：手写密信");
 - [ ] 打开 Boot，Play，Console 无红色报错。
 - [ ] 点“开始新游戏”，先进入 Prologue，看完序章后自动进入 Chapter01。
 - [ ] 序章 HUD 隐藏、不可操作，看完自动进第一章。
+- [ ] 第一章左侧暗门可进赌场后台，拿收条后回停车场。
+- [ ] 第二章按 小店 → 货仓 → 医院 → 据点 顺序推进。
+- [ ] 第三章鬼哥/龙套必出；信任 ≥ 50 时阿七/红姐到场。
 - [ ] 三章 A/D 能走动、Space 能跳跃；第一章检查点可激活，死亡后回最近检查点。
 - [ ] 先和鬼哥说话后，储物箱才可交互；开箱后回探索，走到梁警官面前按 E。
 - [ ] 第二章走到阿七面前按 E 开始对话；结束后回探索，再到梁警官面前按 E。

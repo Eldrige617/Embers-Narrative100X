@@ -15,8 +15,20 @@ EditorBuildSettings:
     path: Assets/Game/Scenes/Chapter01_Parking.unity
     guid: 55dce76201c422d4e9318e4a1695bd7e
   - enabled: 1
+    path: Assets/Game/Scenes/Chapter01_Casino.unity
+    guid: 1087192234bdb174fb35eff62b2d510c
+  - enabled: 1
+    path: Assets/Game/Scenes/Chapter02_Shop.unity
+    guid: 8527fd57d05fa4144afb3e35ac78c553
+  - enabled: 1
+    path: Assets/Game/Scenes/Chapter02_Storehouse.unity
+    guid: c9acf6184fe78dd46a0093e748855594
+  - enabled: 1
     path: Assets/Game/Scenes/Chapter02_Hospital.unity
     guid: cd1da13a39a5f8147b028f920aa91730
+  - enabled: 1
+    path: Assets/Game/Scenes/Chapter02_Stronghold.unity
+    guid: 75a923c82e35d8645b0ab152d499f451
   - enabled: 1
     path: Assets/Game/Scenes/Chapter03_Warehouse.unity
     guid: c7645b1b8c60a52418f035657afd037f
