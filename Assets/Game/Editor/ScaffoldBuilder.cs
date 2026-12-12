@@ -1844,13 +1844,7 @@ namespace Embers.EditorTools
             CreatePrologueActor("赌场_龙套", s["gang"], new Vector3(4.6f, -3.2f, 0f),
                 new Color(0.75f, 0.7f, 0.62f, 0.9f), 4, 2.0f);
 
-            CreateDecorSprite("赌场_筹码", s["casino_chips"], new Vector3(-2.6f, -2.9f, 0f), 0.42f);
-            CreateDecorSprite("赌场_骰子", s["casino_dice"], new Vector3(-1.8f, -2.7f, 0f), 0.34f);
-            CreateDecorSprite("赌场_扑克", s["casino_cards"], new Vector3(0.2f, -2.75f, 0f), 0.42f);
-            CreateDecorSprite("赌场_麻将", s["casino_mahjong"], new Vector3(1.0f, -2.8f, 0f), 0.38f);
-            CreateDecorSprite("赌场_酒杯", s["casino_glass"], new Vector3(3.0f, -2.6f, 0f), 0.32f);
-            CreateDecorSprite("赌场_烟灰缸", s["casino_ashtray"], new Vector3(4.0f, -2.7f, 0f), 0.34f);
-
+            // 背景已经画了完整桌面道具，不再叠加独立筹码/骰子/酒杯，避免层叠杂乱。
             CreateEvidencePickup("赌场_收条", s["papers"], new Vector3(-3.8f, -2.6f, 0f),
                 story, motor, "receipt", "按 E 拿起收条");
             CreateSceneDoor("Casino_Exit", s["platform"], new Vector3(8.4f, -3.2f, 0f),
@@ -1861,16 +1855,6 @@ namespace Embers.EditorTools
             follow.minX = -0.2f;
             follow.maxX = 0.2f;
             follow.fixedY = 1.2f;
-        }
-
-        private static void CreateDecorSprite(string name, Sprite sprite, Vector3 position, float scale)
-        {
-            var go = new GameObject(name, typeof(SpriteRenderer));
-            go.transform.position = position;
-            go.transform.localScale = Vector3.one * scale;
-            var sr = go.GetComponent<SpriteRenderer>();
-            sr.sprite = sprite;
-            sr.sortingOrder = 3;
         }
 
         private static void CreateEvidencePickup(string name, Sprite sprite, Vector3 position,
