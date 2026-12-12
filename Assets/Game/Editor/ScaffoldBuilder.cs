@@ -861,6 +861,8 @@ namespace Embers.EditorTools
             var root = new GameObject("Player");
             root.tag = "Player";
             root.layer = 6;
+            // 按 BETA 要求：玩家整体放大到 3 倍以上。
+            root.transform.localScale = Vector3.one * 3.38f;
 
             var playerLabel = root.AddComponent<NpcNameLabel>();
             playerLabel.displayName = "沈烬";
@@ -1599,7 +1601,6 @@ namespace Embers.EditorTools
             BindNpcInteractable(liang, story, motor, "liang", "按 E 和梁警官说话", "crate_opened", "先打开储物箱，再和梁警官说话。");
 
             CreateCheckpoint("Checkpoint_A", 4f, -3.2f, "cp01", s);
-            CreateCheckpoint("Checkpoint_B", 17f, -3.2f, "cp02", s);
 
             var crate = new GameObject("StorageBox", typeof(SpriteRenderer), typeof(BoxCollider2D), typeof(Interactable));
             crate.transform.position = new Vector3(28f, -2.42f, 0f);
@@ -1666,7 +1667,8 @@ namespace Embers.EditorTools
             player.name = "Player";
             player.transform.position = new Vector3(-6.5f, -3.2f, 0f);
             var motor = player.GetComponent<PlayerMotor2D>();
-            motor.groundMask = 1 << 11;
+            // 按 BETA 要求：第三章玩家不检测地面。
+            motor.groundMask = 0;
 
             var liang = BuildNpc("梁警官", "梁警官", new Vector3(-3.8f, -3.2f, 0f));
             BindNpcInteractable(liang, story, motor, "liang_pre", "按 E 和梁警官说话", "");
@@ -1677,13 +1679,13 @@ namespace Embers.EditorTools
 
             // 目标流程：鬼哥/龙套必出；阿七/红姐按信任值条件出场。
             CreatePrologueActor("NPC_鬼哥", s["gui"], new Vector3(-8.2f, -3.2f, 0f),
-                new Color(0.7f, 0.66f, 0.6f, 0.95f), 4);
+                new Color(0.7f, 0.66f, 0.6f, 0.95f), 4, 3.22f);
             CreatePrologueActor("帮派龙套", s["gang"], new Vector3(6.8f, -3.2f, 0f),
-                new Color(0.55f, 0.5f, 0.45f, 0.95f), 4);
+                new Color(0.55f, 0.5f, 0.45f, 0.95f), 4, 3.22f);
             var qi = CreatePrologueActor("NPC_阿七", s["qi"], new Vector3(-1.2f, -3.2f, 0f),
-                new Color(0.85f, 0.8f, 0.72f, 1f), 4);
+                new Color(0.85f, 0.8f, 0.72f, 1f), 4, 3.22f);
             var hong = CreatePrologueActor("NPC_红姐", s["hong"], new Vector3(1.2f, -3.2f, 0f),
-                new Color(0.9f, 0.72f, 0.7f, 1f), 4);
+                new Color(0.9f, 0.72f, 0.7f, 1f), 4, 3.22f);
             var castGo = new GameObject("Chapter03_Cast");
             var cast = castGo.AddComponent<Chapter03Cast>();
             cast.qi = qi;
@@ -1709,10 +1711,11 @@ namespace Embers.EditorTools
                 new Color(0.06f, 0.06f, 0.08f, 0.96f), 4);
         }
 
-        private static GameObject CreatePrologueActor(string name, Sprite sprite, Vector3 position, Color color, int sortingOrder)
+        private static GameObject CreatePrologueActor(string name, Sprite sprite, Vector3 position, Color color, int sortingOrder, float rootScale = 1f)
         {
             var root = new GameObject(name);
             root.transform.position = position;
+            root.transform.localScale = Vector3.one * rootScale;
             var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer));
             spriteGo.transform.SetParent(root.transform, false);
             spriteGo.transform.localScale = Vector3.one * 0.14f;
@@ -1751,9 +1754,9 @@ namespace Embers.EditorTools
         private static void BuildStrongholdActors(Dictionary<string, Sprite> s)
         {
             CreatePrologueActor("据点_龙套_1", s["gang"], new Vector3(-4.2f, -3.2f, 0f),
-                new Color(0.55f, 0.5f, 0.45f, 0.9f), 4);
+                new Color(0.55f, 0.5f, 0.45f, 0.9f), 4, 3.22f);
             CreatePrologueActor("据点_龙套_2", s["gang"], new Vector3(4.6f, -3.2f, 0f),
-                new Color(0.45f, 0.42f, 0.4f, 0.9f), 4);
+                new Color(0.45f, 0.42f, 0.4f, 0.9f), 4, 3.22f);
         }
 
         private static void BuildCasinoExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
@@ -1771,7 +1774,7 @@ namespace Embers.EditorTools
             var zhou = BuildNpc("周伯", "周伯", new Vector3(2.0f, -3.2f, 0f));
             BindNpcInteractable(zhou, story, motor, "zhou", "按 E 和周伯说话", "");
             CreatePrologueActor("赌场_龙套", s["gang"], new Vector3(4.6f, -3.2f, 0f),
-                new Color(0.75f, 0.7f, 0.62f, 0.9f), 4);
+                new Color(0.75f, 0.7f, 0.62f, 0.9f), 4, 3.22f);
 
             CreateEvidencePickup("赌场_收条", s["papers"], new Vector3(-3.8f, -2.6f, 0f),
                 story, motor, "receipt", "按 E 拿起收条");
@@ -1858,6 +1861,8 @@ namespace Embers.EditorTools
         {
             var root = new GameObject("NPC_" + name);
             root.transform.position = position;
+            // 按 BETA 要求：场景 NPC 整体放大到 3 倍以上。
+            root.transform.localScale = Vector3.one * 3.22f;
 
             var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer), typeof(Animator));
             spriteGo.transform.SetParent(root.transform, false);
@@ -1901,7 +1906,7 @@ namespace Embers.EditorTools
         {
             var ground = new GameObject(name, typeof(SpriteRenderer), typeof(BoxCollider2D));
             ground.layer = 11;
-            ground.transform.position = new Vector3(x, -3.7f, 0f);
+            ground.transform.position = new Vector3(x, -6.5f, 0f);
             ground.transform.localScale = new Vector3(width / 5.12f, 1f, 1f);
             var sr = ground.GetComponent<SpriteRenderer>();
             sr.sprite = s["platform"];
@@ -1943,6 +1948,7 @@ namespace Embers.EditorTools
         {
             var root = new GameObject(name, typeof(BoxCollider2D), typeof(Interactable));
             root.transform.position = new Vector3(x, groundY, 0f);
+            root.transform.localScale = Vector3.one * 3.22f;
             var col = root.GetComponent<BoxCollider2D>();
             col.isTrigger = true;
             col.size = new Vector2(1.8f, 2.4f);

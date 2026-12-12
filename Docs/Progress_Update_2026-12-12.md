@@ -1,5 +1,7 @@
 # 《余烬》阶段性推进记录
 
+> 注：之后又按用户要求应用了 BETA 场景四条调整（地面下移、人物 ×3、第三章 groundMask=0、删除 Checkpoint_B），当前版本不是正常可玩版。详见 [BETA_Scene_Requirements.md](BETA_Scene_Requirements.md)。
+
 - 日期：2026-12-12
 - 工程：`D:\Unity 2D\Narrative`
 - 阶段目标：用现有美术资源，把目标流程中能落地的部分先做出来
