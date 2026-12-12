@@ -62,7 +62,42 @@ namespace Embers.EditorTools
 
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
-                Debug.Log("[Embers] Scaffold build complete. Scenes: Boot, Chapter01_Parking, Chapter02_Hospital, Chapter03_Warehouse, Ending");
+                Debug.Log("[Embers] Scaffold build complete. Scenes: Boot, Prologue, Chapter01_Parking, Chapter02_Hospital, Chapter03_Warehouse, Ending");
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+        }
+
+        [MenuItem("Embers/1b. Build Prologue Only", priority = 2)]
+        // 只生成序章场景与序章/第一章剧情资产，不触碰现有三章场景。
+        public static void BuildPrologueOnly()
+        {
+            try
+            {
+                EnsureFolders();
+                var s = ImportArt();
+
+                var prologue = BuildPrologue(s);
+                var chapter01 = BuildChapter01(s);
+                EditorUtility.SetDirty(prologue);
+                EditorUtility.SetDirty(chapter01);
+                AssetDatabase.SaveAssets();
+
+                var uiPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/UIRoot.prefab");
+                var gmPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "/GameManager.prefab");
+                if (uiPrefab == null || gmPrefab == null)
+                    throw new Exception("缺少 UIRoot/GameManager Prefab，请先跑一次完整 Build Scaffold 或手动补齐。");
+
+                BuildScene("Prologue", s["study"], "Prologue", false, false, false, uiPrefab, gmPrefab, null, s);
+                ConfigureBuildSettings();
+
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+                Debug.Log("[Embers] Prologue build complete: Boot, Prologue, Chapter01...");
+                if (Application.isBatchMode) EditorApplication.Exit(0);
             }
             catch (Exception e)
             {
@@ -80,7 +115,7 @@ namespace Embers.EditorTools
             if (AssetDatabase.LoadAssetAtPath<EvidenceCatalog>(Data + "/EvidenceCatalog.asset") == null)
                 errors.Add("Missing EvidenceCatalog");
 
-            foreach (var chapter in new[] { "Chapter01_Parking", "Chapter02_Hospital", "Chapter03_Warehouse" })
+            foreach (var chapter in new[] { "Prologue", "Chapter01_Parking", "Chapter02_Hospital", "Chapter03_Warehouse" })
             {
                 var asset = AssetDatabase.LoadAssetAtPath<StoryChapter>(Root + "/Resources/Story/" + chapter + ".asset");
                 if (asset == null) errors.Add("Missing story: " + chapter);
@@ -88,7 +123,7 @@ namespace Embers.EditorTools
                 else ValidateStoryGraph(asset, errors);
             }
 
-            foreach (var scene in new[] { "Boot", "Chapter01_Parking", "Chapter02_Hospital", "Chapter03_Warehouse", "Ending" })
+            foreach (var scene in new[] { "Boot", "Prologue", "Chapter01_Parking", "Chapter02_Hospital", "Chapter03_Warehouse", "Ending" })
             {
                 if (AssetDatabase.LoadAssetAtPath<SceneAsset>(Scenes + "/" + scene + ".unity") == null)
                     errors.Add("Missing scene: " + scene);
@@ -130,7 +165,7 @@ namespace Embers.EditorTools
 
             if (errors.Count == 0)
             {
-                Debug.Log("[Embers] Validation passed: 5 scenes, 3 chapters, evidence catalog, state logic.");
+                Debug.Log("[Embers] Validation passed: 6 scenes, 4 chapters, evidence catalog, state logic.");
                 if (Application.isBatchMode) EditorApplication.Exit(0);
             }
             else
@@ -317,10 +352,11 @@ namespace Embers.EditorTools
         private static Dictionary<string, StoryChapter> BuildChapters(Dictionary<string, Sprite> s)
         {
             var chapters = new Dictionary<string, StoryChapter>();
+            chapters["Prologue"] = BuildPrologue(s);
             chapters["Chapter01_Parking"] = BuildChapter01(s);
             chapters["Chapter02_Hospital"] = BuildChapter02(s);
             chapters["Chapter03_Warehouse"] = BuildChapter03(s);
-            Debug.Log("[Embers] BuildChapters: " + (chapters["Chapter01_Parking"] != null) + "/" + (chapters["Chapter02_Hospital"] != null) + "/" + (chapters["Chapter03_Warehouse"] != null));
+            Debug.Log("[Embers] BuildChapters: " + (chapters["Prologue"] != null) + "/" + (chapters["Chapter01_Parking"] != null) + "/" + (chapters["Chapter02_Hospital"] != null) + "/" + (chapters["Chapter03_Warehouse"] != null));
             return chapters;
         }
 
@@ -333,6 +369,7 @@ namespace Embers.EditorTools
             ch.location = location;
             ch.objective = objective;
             ch.startNodeId = "start";
+            ch.introNodeId = "";
             ch.nodes = new List<StoryNode>();
             return ch;
         }
@@ -362,20 +399,36 @@ namespace Embers.EditorTools
             return new StoryNode { id = id, enterGrantEvidenceIds = new List<string>() };
         }
 
+        // 序章：不可操作的书房剪影演出。播放完由 GameManager 自动进入第一章。
+        private static StoryChapter BuildPrologue(Dictionary<string, Sprite> s)
+        {
+            var ch = NewChapter("Prologue", "序章 · 残夜", "沈家老宅 · 书房 · 1990年代", "看完这一夜。");
+
+            var start = N("start");
+            start.lines.Add(L("旁白", "临州，1990年代。沈家老宅的书房，雨下了一整夜。"));
+            start.lines.Add(L("旁白", "桌上放着一把旧左轮。父亲说，那是沈家最后一件干净的东西。"));
+            start.lines.Add(L("沈父", "阿烬，记住，枪不是用来报仇的。", s["father"]));
+            start.lines.Add(L("少年沈烬", "那是用来做什么的？", s["young"]));
+            start.lines.Add(L("沈父", "用来让活着的人，还有得选。", s["father"]));
+            start.lines.Add(L("旁白", "门外传来脚步声。周伯的影子停在门缝里。"));
+            start.lines.Add(L("周伯", "大哥，和胜联的人到了。", s["zhou"]));
+            start.lines.Add(L("沈父", "让他们在楼下等。", s["father"]));
+            start.lines.Add(L("旁白", "枪响的时候，少年沈烬正躲在书柜后面。"));
+            start.lines.Add(L("旁白", "他看见父亲倒下，看见周伯的鞋从血里退开。"));
+            start.lines.Add(L("杀手", "东西找到了吗？", s["gang"]));
+            start.lines.Add(L("周伯", "没有。搜。", s["zhou"]));
+            start.lines.Add(L("少年沈烬", "……", s["young"]));
+            start.lines.Add(L("旁白", "那一夜之后，沈家只剩一个名字。"));
+            start.lines.Add(L("沈烬", "十年。现在，轮到我问一句为什么。", s["face_calm"]));
+
+            ch.nodes.Add(start);
+            EditorUtility.SetDirty(ch);
+            return ch;
+        }
+
         private static StoryChapter BuildChapter01(Dictionary<string, Sprite> s)
         {
             var ch = NewChapter("Chapter01_Parking", "第一章 · 潜伏东兴", "雨夜停车场 · 23:47", "先和鬼哥谈谈，再去仓库外开箱。");
-            ch.introNodeId = "intro";
-
-            // 开场自白：父亲被下属谋杀、沈家灭门、隐忍十年、终于找到周伯的尾巴。
-            var intro = N("intro");
-            intro.returnToExploration = true;
-            intro.lines.Add(L("旁白", "临州，1990年代。雨下了很多年。"));
-            intro.lines.Add(L("沈烬", "十年前，我父亲死在自己人的枪下。", s["face_sad"]));
-            intro.lines.Add(L("沈烬", "那天晚上，沈家满门，只剩我一个。", s["face_sad"]));
-            intro.lines.Add(L("沈烬", "我换了名字，在这座城里活了十年。", s["face_calm"]));
-            intro.lines.Add(L("沈烬", "现在，我终于找到了周伯的尾巴。", s["face_alert"]));
-            intro.lines.Add(L("旁白", "雨夜停车场。23:47。"));
 
             var ghost = N("npc_ghost");
             ghost.enterSetFlag = "ghost_talked";
@@ -455,7 +508,7 @@ namespace Embers.EditorTools
             liangCase.lines.Add(L("梁警官", "我要一个证人。别用你的方式。", s["liang"]));
             liangCase.lines.Add(L("旁白", "远处传来警笛。梁警官没有回头。"));
 
-            ch.nodes.AddRange(new[] { intro, ghost, ghostReceipt, ghostLeave, start, observe, open, end, liang, liangSubmit, liangKeep, liangCase });
+            ch.nodes.AddRange(new[] { ghost, ghostReceipt, ghostLeave, start, observe, open, end, liang, liangSubmit, liangKeep, liangCase });
             EditorUtility.SetDirty(ch);
             return ch;
         }
@@ -1254,6 +1307,7 @@ namespace Embers.EditorTools
         private static void BuildScenes(GameObject uiPrefab, GameObject gmPrefab, GameObject playerPrefab, Dictionary<string, Sprite> s)
         {
             BuildScene("Boot", s["parking"], null, true, false, false, uiPrefab, gmPrefab, playerPrefab, s);
+            BuildScene("Prologue", s["study"], "Prologue", false, false, false, uiPrefab, gmPrefab, null, s);
             BuildScene("Chapter01_Parking", s["parking"], "Chapter01_Parking", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
             BuildScene("Chapter02_Hospital", s["hospital"], "Chapter02_Hospital", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
             BuildScene("Chapter03_Warehouse", s["warehouse"], "Chapter03_Warehouse", false, false, true, uiPrefab, gmPrefab, playerPrefab, s);
@@ -1293,6 +1347,7 @@ namespace Embers.EditorTools
                 var sp = spGo.AddComponent<StoryPlayer>();
                 sp.chapterId = chapterId;
                 sp.autoStart = !exploration;
+                sp.hideHud = chapterId == "Prologue";
 
                 if (exploration && playerPrefab != null)
                 {
@@ -1302,6 +1357,10 @@ namespace Embers.EditorTools
                         BuildHospitalExploration(camGo, sp, playerPrefab, sprites);
                     else if (chapterId == "Chapter03_Warehouse")
                         BuildWarehouseExploration(camGo, sp, playerPrefab, sprites);
+                }
+                else if (chapterId == "Prologue")
+                {
+                    BuildPrologueActors(sprites);
                 }
                 else
                 {
@@ -1432,6 +1491,33 @@ namespace Embers.EditorTools
             follow.minX = -0.2f;
             follow.maxX = 0.2f;
             follow.fixedY = 0.2f;
+        }
+
+        // 序章静态剪影：不挂 Collider、不挂 Animator，只做书房里的人影。
+        private static void BuildPrologueActors(Dictionary<string, Sprite> s)
+        {
+            CreatePrologueActor("序章_沈父", s["father"], new Vector3(-2.3f, -3.2f, 0f),
+                new Color(0.55f, 0.5f, 0.45f, 0.96f), 5);
+            CreatePrologueActor("序章_少年沈烬", s["young"], new Vector3(-4.8f, -3.2f, 0f),
+                new Color(0.8f, 0.76f, 0.68f, 1f), 6);
+            CreatePrologueActor("序章_周伯剪影", s["zhou"], new Vector3(4.8f, -3.2f, 0f),
+                new Color(0.12f, 0.14f, 0.18f, 0.96f), 4);
+            CreatePrologueActor("序章_杀手", s["gang"], new Vector3(6.4f, -3.2f, 0f),
+                new Color(0.06f, 0.06f, 0.08f, 0.96f), 4);
+        }
+
+        private static void CreatePrologueActor(string name, Sprite sprite, Vector3 position, Color color, int sortingOrder)
+        {
+            var root = new GameObject(name);
+            root.transform.position = position;
+            var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer));
+            spriteGo.transform.SetParent(root.transform, false);
+            spriteGo.transform.localScale = Vector3.one * 0.14f;
+            spriteGo.transform.localPosition = new Vector3(0f, 0.75f, 0f);
+            var sr = spriteGo.GetComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = color;
+            sr.sortingOrder = sortingOrder;
         }
 
         private static void BuildNpcs(string chapterId, Dictionary<string, Sprite> s)
@@ -1600,6 +1686,7 @@ namespace Embers.EditorTools
             var list = new List<EditorBuildSettingsScene>
             {
                 new EditorBuildSettingsScene(Scenes + "/Boot.unity", true),
+                new EditorBuildSettingsScene(Scenes + "/Prologue.unity", true),
                 new EditorBuildSettingsScene(Scenes + "/Chapter01_Parking.unity", true),
                 new EditorBuildSettingsScene(Scenes + "/Chapter02_Hospital.unity", true),
                 new EditorBuildSettingsScene(Scenes + "/Chapter03_Warehouse.unity", true),

@@ -92,7 +92,7 @@ namespace Embers.UI
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.NewGame();
-                if (SceneFlow.Instance != null) SceneFlow.Instance.LoadChapter(SceneNames.Chapter01);
+                if (SceneFlow.Instance != null) SceneFlow.Instance.LoadChapter(SceneNames.Prologue);
             }
         }
     }

@@ -14,6 +14,7 @@ namespace Embers.Core
     public static class SceneNames
     {
         public const string Boot = "Boot";
+        public const string Prologue = "Prologue";
         public const string Chapter01 = "Chapter01_Parking";
         public const string Chapter02 = "Chapter02_Hospital";
         public const string Chapter03 = "Chapter03_Warehouse";
@@ -23,6 +24,7 @@ namespace Embers.Core
         {
             switch (chapterId)
             {
+                case "Prologue": return Prologue;
                 case "Chapter01_Parking": return Chapter01;
                 case "Chapter02_Hospital": return Chapter02;
                 case "Chapter03_Warehouse": return Chapter03;
@@ -35,6 +37,7 @@ namespace Embers.Core
         {
             switch (chapterId)
             {
+                case "Prologue": return Chapter01;
                 case "Chapter01_Parking": return Chapter02;
                 case "Chapter02_Hospital": return Chapter03;
                 case "Chapter03_Warehouse": return Ending;

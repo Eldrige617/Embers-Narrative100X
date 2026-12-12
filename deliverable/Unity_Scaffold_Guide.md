@@ -77,7 +77,9 @@
 
 ```
 Boot（标题）
- └─ 开始新游戏 → Chapter01_Parking
+ └─ 开始新游戏 → Prologue（序章）
+      ├─ 书房剪影演出，不可操作
+      └─ 自动进入 Chapter01_Parking
       ├─ 可走动：A/D 移动、Space 跳跃
       ├─ 靠近储物箱按 E → 观察四周 / 打开储物箱
       ├─ 获得「周伯手写密信」；可交给梁警官
@@ -115,6 +117,7 @@ Assets/Game/
 │   └── UIRoot.prefab
 ├── Scenes/
 │   ├── Boot.unity
+│   ├── Prologue.unity
 │   ├── Chapter01_Parking.unity
 │   ├── Chapter02_Hospital.unity
 │   ├── Chapter03_Warehouse.unity
@@ -266,7 +269,8 @@ GameManager.Instance.Toast("获得证据：手写密信");
 ## 10. 验收检查清单
 
 - [ ] 打开 Boot，Play，Console 无红色报错。
-- [ ] 点“开始新游戏”，进入 Chapter01，HUD 显示章节/地点/证据。
+- [ ] 点“开始新游戏”，先进入 Prologue，看完序章后自动进入 Chapter01。
+- [ ] 序章 HUD 隐藏、不可操作，看完自动进第一章。
 - [ ] 三章 A/D 能走动、Space 能跳跃；第一章检查点可激活，死亡后回最近检查点。
 - [ ] 先和鬼哥说话后，储物箱才可交互；开箱后回探索，走到梁警官面前按 E。
 - [ ] 第二章走到阿七面前按 E 开始对话；结束后回探索，再到梁警官面前按 E。

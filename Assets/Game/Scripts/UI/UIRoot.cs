@@ -35,6 +35,9 @@ namespace Embers.UI
         public EndingUI Ending { get; private set; }
         public ScreenFader Fader { get; private set; }
 
+        // 序章等不可操作片头：屏蔽 Tab/Esc，隐藏 HUD。
+        private bool cinematic;
+
         // Awake：单例保护 + 按名字查找所有面板 + 应用 TMP 中文字体。
         private void Awake()
         {
@@ -93,6 +96,7 @@ namespace Embers.UI
         // Update：Tab 证据、Esc 关闭证据/暂停；标题与结局界面屏蔽这两个键。
         private void Update()
         {
+            if (cinematic) return;
             if (TitlePanel != null && TitlePanel.activeSelf) return;
             if (EndingPanel != null && EndingPanel.activeSelf) return;
 
@@ -117,6 +121,7 @@ namespace Embers.UI
         // 显示标题：隐藏其他面板、恢复 TimeScale、播雨声。
         public void ShowTitle()
         {
+            cinematic = false;
             SetOnly(TitlePanel);
             if (Pause != null) Pause.Close();
             if (Fader != null && !SceneFlow.IsTransitioning) Fader.Clear();
@@ -127,6 +132,7 @@ namespace Embers.UI
         // 显示探索/对话：只保留 HUD，其他面板全部关闭。
         public void ShowGame()
         {
+            cinematic = false;
             if (TitlePanel != null) TitlePanel.SetActive(false);
             if (EndingPanel != null) EndingPanel.SetActive(false);
             if (DialoguePanel != null) DialoguePanel.SetActive(false);
@@ -140,6 +146,7 @@ namespace Embers.UI
         // 显示结局卡：藏 HUD，按 flag 让 EndingUI 选 A/B1/B2。
         public void ShowEnding(string flag)
         {
+            cinematic = false;
             if (TitlePanel != null) TitlePanel.SetActive(false);
             if (HUDPanel != null) HUDPanel.SetActive(false);
             if (DialoguePanel != null) DialoguePanel.SetActive(false);
@@ -169,6 +176,20 @@ namespace Embers.UI
         {
             if (HUD != null) HUD.Bind(chapter);
             ShowGame();
+        }
+
+        // 序章/片头：只留黑幕与对话框，隐藏 HUD、暂停、证据入口。
+        public void ShowCinematic()
+        {
+            cinematic = true;
+            if (TitlePanel != null) TitlePanel.SetActive(false);
+            if (EndingPanel != null) EndingPanel.SetActive(false);
+            if (DialoguePanel != null) DialoguePanel.SetActive(false);
+            if (EvidencePanel != null) EvidencePanel.SetActive(false);
+            if (PausePanel != null) PausePanel.SetActive(false);
+            if (HUDPanel != null) HUDPanel.SetActive(false);
+            if (Fader != null && !SceneFlow.IsTransitioning) Fader.Clear();
+            Time.timeScale = 1f;
         }
 
         // 探索交互提示（按 E 和鬼哥说话 / 查看储物箱）。

@@ -53,7 +53,7 @@ namespace Embers.UI
             if (UIRoot.Instance != null) UIRoot.Instance.PlayClick();
             if (GameManager.Instance == null) return;
             GameManager.Instance.NewGame();
-            if (SceneFlow.Instance != null) SceneFlow.Instance.LoadChapter(SceneNames.Chapter01);
+            if (SceneFlow.Instance != null) SceneFlow.Instance.LoadChapter(SceneNames.Prologue);
         }
 
         // 继续：恢复存档，按 currentChapter 转场。

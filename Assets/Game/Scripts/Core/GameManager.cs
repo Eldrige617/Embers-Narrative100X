@@ -83,7 +83,7 @@ namespace Embers.Core
         {
             state = new GameState();
             EnsureStarterEvidence();
-            state.currentChapter = SceneNames.Chapter01;
+            state.currentChapter = SceneNames.Prologue;
             Save();
             OnStateChanged?.Invoke();
             if (Audio != null) Audio.PlayRain();
@@ -103,7 +103,7 @@ namespace Embers.Core
             {
                 state = new GameState();
                 EnsureStarterEvidence();
-                state.currentChapter = SceneNames.Chapter01;
+                state.currentChapter = SceneNames.Prologue;
                 Save();
                 OnStateChanged?.Invoke();
                 Toast("上一条时间线已经结束。新的雨夜开始了。");

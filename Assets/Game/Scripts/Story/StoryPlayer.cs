@@ -25,6 +25,8 @@ namespace Embers.Story
         // 第一章由 Interactable 启动；二、三章保持 true 自动播放。
         public bool autoStart = true;
         public bool autoBindUi = true;
+        // 序章/片头：隐藏 HUD 与暂停/证据入口，只保留对话框。
+        public bool hideHud;
 
         private GameManager gm;
         private DialogueUI dialogue;
@@ -60,7 +62,8 @@ namespace Embers.Story
 
             if (autoBindUi && UIRoot.Instance != null)
             {
-                UIRoot.Instance.BindChapter(chapter);
+                if (hideHud) UIRoot.Instance.ShowCinematic();
+                else UIRoot.Instance.BindChapter(chapter);
                 dialogue = UIRoot.Instance.Dialogue;
             }
             if (dialogue == null)
