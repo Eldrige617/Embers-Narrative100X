@@ -872,9 +872,9 @@ namespace Embers.EditorTools
             var sr = spriteGo.GetComponent<SpriteRenderer>();
             sr.sprite = s["shen_sprite"];
             sr.sortingOrder = 5;
-            // 3.38 倍 BETA 观感，但只作用在 Sprite 上；4.137 是半高，脚底仍落在根节点。
-            spriteGo.transform.localScale = Vector3.one * 0.68952f;
-            spriteGo.transform.localPosition = new Vector3(0f, 4.13712f, 0f);
+            // 2 倍 BETA 观感；只放大 Sprite，2.448 是半高，脚底仍落在根节点。
+            spriteGo.transform.localScale = Vector3.one * 0.408f;
+            spriteGo.transform.localPosition = new Vector3(0f, 2.448f, 0f);
 
             var rb = root.AddComponent<Rigidbody2D>();
             rb.gravityScale = 2.5f;
@@ -1502,9 +1502,7 @@ namespace Embers.EditorTools
             var cam = camGo.GetComponent<Camera>();
             cam.orthographic = true;
             // 探索场景降低机位/拉远，给 3 倍 Sprite 留出空间；序章仍用 5.4。
-            cam.orthographicSize = (!string.IsNullOrEmpty(chapterId) &&
-                                    chapterId != "Prologue" &&
-                                    chapterId != "Chapter02_Stronghold") ? 6.2f : 5.4f;
+            cam.orthographicSize = 5.4f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Color.black;
             camGo.transform.position = new Vector3(0f, 0f, -10f);
@@ -1683,13 +1681,13 @@ namespace Embers.EditorTools
 
             // 目标流程：鬼哥/龙套必出；阿七/红姐按信任值条件出场。
             CreatePrologueActor("NPC_鬼哥", s["gui"], new Vector3(-8.2f, -3.2f, 0f),
-                new Color(0.7f, 0.66f, 0.6f, 0.95f), 4, 3.22f);
+                new Color(0.7f, 0.66f, 0.6f, 0.95f), 4, 2.0f);
             CreatePrologueActor("帮派龙套", s["gang"], new Vector3(6.8f, -3.2f, 0f),
-                new Color(0.55f, 0.5f, 0.45f, 0.95f), 4, 3.22f);
+                new Color(0.55f, 0.5f, 0.45f, 0.95f), 4, 2.0f);
             var qi = CreatePrologueActor("NPC_阿七", s["qi"], new Vector3(-1.2f, -3.2f, 0f),
-                new Color(0.85f, 0.8f, 0.72f, 1f), 4, 3.22f);
+                new Color(0.85f, 0.8f, 0.72f, 1f), 4, 2.0f);
             var hong = CreatePrologueActor("NPC_红姐", s["hong"], new Vector3(1.2f, -3.2f, 0f),
-                new Color(0.9f, 0.72f, 0.7f, 1f), 4, 3.22f);
+                new Color(0.9f, 0.72f, 0.7f, 1f), 4, 2.0f);
             var castGo = new GameObject("Chapter03_Cast");
             var cast = castGo.AddComponent<Chapter03Cast>();
             cast.qi = qi;
@@ -1763,9 +1761,9 @@ namespace Embers.EditorTools
         private static void BuildStrongholdActors(Dictionary<string, Sprite> s)
         {
             CreatePrologueActor("据点_龙套_1", s["gang"], new Vector3(-4.2f, -3.2f, 0f),
-                new Color(0.55f, 0.5f, 0.45f, 0.9f), 4, 3.22f);
+                new Color(0.55f, 0.5f, 0.45f, 0.9f), 4, 2.0f);
             CreatePrologueActor("据点_龙套_2", s["gang"], new Vector3(4.6f, -3.2f, 0f),
-                new Color(0.45f, 0.42f, 0.4f, 0.9f), 4, 3.22f);
+                new Color(0.45f, 0.42f, 0.4f, 0.9f), 4, 2.0f);
         }
 
         private static void BuildCasinoExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
@@ -1783,7 +1781,7 @@ namespace Embers.EditorTools
             var zhou = BuildNpc("周伯", "周伯", new Vector3(2.0f, -3.2f, 0f));
             BindNpcInteractable(zhou, story, motor, "zhou", "按 E 和周伯说话", "");
             CreatePrologueActor("赌场_龙套", s["gang"], new Vector3(4.6f, -3.2f, 0f),
-                new Color(0.75f, 0.7f, 0.62f, 0.9f), 4, 3.22f);
+                new Color(0.75f, 0.7f, 0.62f, 0.9f), 4, 2.0f);
 
             CreateEvidencePickup("赌场_收条", s["papers"], new Vector3(-3.8f, -2.6f, 0f),
                 story, motor, "receipt", "按 E 拿起收条");
@@ -1875,9 +1873,9 @@ namespace Embers.EditorTools
 
             var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer), typeof(Animator));
             spriteGo.transform.SetParent(root.transform, false);
-            // 3.22 倍 BETA 观感；3.941 是半高，脚底仍落在 NPC 根节点。
-            spriteGo.transform.localScale = Vector3.one * 0.65688f;
-            spriteGo.transform.localPosition = new Vector3(0f, 3.94128f, 0f);
+            // 2 倍 BETA 观感；只放大 Sprite，2.448 是半高，脚底仍落在 NPC 根节点。
+            spriteGo.transform.localScale = Vector3.one * 0.408f;
+            spriteGo.transform.localPosition = new Vector3(0f, 2.448f, 0f);
 
             var sr = spriteGo.GetComponent<SpriteRenderer>();
             sr.sortingOrder = 4;
@@ -1968,8 +1966,8 @@ namespace Embers.EditorTools
 
             var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer));
             spriteGo.transform.SetParent(root.transform, false);
-            spriteGo.transform.localPosition = new Vector3(0f, 3.94128f, 0f);
-            spriteGo.transform.localScale = Vector3.one * 0.65688f;
+            spriteGo.transform.localPosition = new Vector3(0f, 2.448f, 0f);
+            spriteGo.transform.localScale = Vector3.one * 0.408f;
             var sr = spriteGo.GetComponent<SpriteRenderer>();
             sr.sprite = s["gui"];
             sr.flipX = true;
