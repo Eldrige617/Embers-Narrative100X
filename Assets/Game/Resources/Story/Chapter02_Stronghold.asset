@@ -24,11 +24,6 @@ MonoBehaviour:
     enterTrustDelta: 0
     enterSetFlag: liang_final_talked
     lines:
-    - speaker: "\u65C1\u767D"
-      text: "\u3010\u5360\u4F4D\uFF1A\u5E03\u573A\u6F14\u51FA\u3011\u65E7\u5510\u697C\u5916\uFF0C\u6881\u8B66\u5B98\u628A\u8BC1\u7269\u888B\u644A\u5728\u8F66\u5C3E\u3002"
-      portrait: {fileID: 0}
-      fullscreen: {fileID: 0}
-      portraitRight: 1
     - speaker: "\u6881\u8B66\u5B98"
       text: "\u4E1C\u897F\u5E26\u6765\u4E86\u5417\uFF1F"
       portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}

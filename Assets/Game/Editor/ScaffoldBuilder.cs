@@ -732,7 +732,6 @@ namespace Embers.EditorTools
             // 最后上交证物放在布场；交付后直接进入只有沈烬/周伯的鸿门宴。
             var liangPre = N("liang_pre");
             liangPre.enterSetFlag = "liang_final_talked";
-            liangPre.lines.Add(L("旁白", "【占位：布场演出】旧唐楼外，梁警官把证物袋摊在车尾。"));
             liangPre.lines.Add(L("梁警官", "东西带来了吗？", s["liang"]));
             liangPre.lines.Add(L("沈烬", "带来了。", s["face_calm"]));
             liangPre.lines.Add(L("梁警官", "现在交，还来得及。", s["liang"]));
