@@ -95,71 +95,98 @@
 
 这是手动场景调参，不是代码或剧情功能开发。
 
-## 5. 合并策略
+## 5. 按用户要求：全部直接合并
 
-### 已合并
+2026-12-12 更新：按用户要求，原先列在“未合并”里的内容不再保守过滤，已直接采用组员 BETA 的场景与工程文件。
 
-只采用其中**安全且明确有益**的意图：
+已直接合并：
 
-- **左右边界挡墙**：在生成器里统一新增 `CreateBoundaryWall`，不再复制 `Ground_*` 对象。
-  - 第一章：x = -9.55 / 31.7
-  - 第二、三章：x = -9.55 / 9.55
-  - 高度 10，宽度 0.4，无 SpriteRenderer，不影响画面
-- 保留组员没有改到的所有现有内容：开场自白、梁警官剧情、章节探索、证物、三个结局、UI 大小、人物 1.2 倍、头顶大字。
+- Chapter01_Parking.unity、Chapter02_Hospital.unity、Chapter03_Warehouse.unity 全部使用组员版本
+- 第一章地面下移/透明、Checkpoint_B 删除
+- 玩家/NPC 的场景级 Sprite 局部 Y 与 scale 覆盖
+- 第三章玩家根节点 scale = 3.38、groundMask = 0
+- 复制 Ground_* 作为挡墙
+- 阿七 lipX = 1
+- .vscode/、Assembly-CSharp*.csproj、Embers-Unity(1)BETA.sln
+- Logs/、UserSettings/
+- ProjectSettings/SceneTemplateSettings.json
+- Library/（共 20,679 个文件，约 1.85 GB）
 
-### 未合并
+Library、.vscode、Logs、UserSettings、.csproj、.sln 通常被 .gitignore 忽略，所以只存在于本地工作目录，不会进入 Git 提交；SceneTemplateSettings.json 会正常提交。
 
-以下改动**不采用**，因为它们会破坏当前版本：
+## 6. 合并后的实际状态
 
-- 地面下移/透明：`Ground_A`、`Ground_Hospital`、`Ground_Warehouse`
-- 删除 `Checkpoint_B`
-- 玩家/NPC 的 Sprite 局部 Y 与 scale 覆盖
-- 第三章玩家根节点 scale 3.38、`groundMask = 0`
-- 复制 `Ground_*` 当挡墙
-- 阿七的 `flipX` 单独覆盖（没有足够上下文，暂不改变朝向）
-- 组员包的 `Library/`、`.vscode/`、`.csproj`、`.sln`、`Logs/`、`UserSettings/`、`SceneTemplateSettings.json`
+场景已经和组员包一致：
 
-## 6. 合并结果
+- 第一章 Checkpoint_B 不存在
+- 第一章 Ground_A 下移到 y=-5.05，Sprite alpha=0
+- 第一章存在 Ground_A (1) / Ground_A (2) 两个竖向 Collider
+- 第二章 Ground_Hospital 下移到 y=-8.02
+- 第二章玩家 Sprite scale≈0.476、localY≈2.858
+- 第二章 Ground_Hospital (1)/(2) 可见竖墙存在
+- 第三章地面 y=-9.24、长桌 y=-5.54
+- 第三章玩家根节点 scale=3.38、y=-8.74、groundMask=0
+- 第三章周伯/梁警官根节点 scale≈3.22/3.3、y=-8.74
+- 阿七 Sprite 朝向左
 
-生成器新增：
+这些是组员手动调参后的原始状态，可能造成：
 
-```csharp
-CreateBoundaryWall("Boundary_Left", -9.55f, -4f, 10f);
-CreateBoundaryWall("Boundary_Right", 31.7f, -4f, 10f);
-```
+- 玩家看不到自己或掉出画面
+- 地面/桌子在相机下方
+- 玩家无法落地（第三章 groundMask=0）
+- 少一个检查点
+- 人物比例与当前 Prefab 不一致
 
-第二、三章使用 ±9.55。
+这是按“直接全部合并”要求得到的结果，不是主线原先的稳定版本。
 
-当前版本仍保持：
+## 7. 重要：不要运行 Build Scaffold
 
-- 连续地面 `y = -3.7`
-- 两个检查点
-- 玩家/NPC `scale = 0.204`、脚底 `y = 1.224`
-- 头顶名字 `fontSize = 12`、`labelScale = 0.18`、`height = 3.62`
-- 玩家 `groundMask = 1 << 11`
+ScaffoldBuilder 仍然保留主线生成逻辑（连续地面、两个检查点、0.204 人物、头顶大字、边界墙等）。
 
-## 7. 验证
+**不要点击 Embers / 1. Build Scaffold**，否则会重新生成主线场景，把刚合并进来的组员场景覆盖掉。
 
-- `Embers / 2. Validate Scaffold`：通过
-- 5 个场景、3 章剧情、证据目录、状态逻辑均通过校验
-- 场景生成成功，Boundary_Left / Boundary_Right 已进入 Chapter01/02/03
-- 未直接覆盖任何组员场景，避免把调试数据带进主线
+如果确实要回到主线稳定版，执行：
 
-## 8. 相关文件
+`powershell
+git checkout 452b107 -- Assets/Game/Scenes/Chapter01_Parking.unity
+git checkout 452b107 -- Assets/Game/Scenes/Chapter02_Hospital.unity
+git checkout 452b107 -- Assets/Game/Scenes/Chapter03_Warehouse.unity
+`
 
-- 生成器：[ScaffoldBuilder.cs](../Assets/Game/Editor/ScaffoldBuilder.cs)
-- 边界墙生成：`CreateBoundaryWall()`
-- 场景：
-  - `Assets/Game/Scenes/Chapter01_Parking.unity`
-  - `Assets/Game/Scenes/Chapter02_Hospital.unity`
-  - `Assets/Game/Scenes/Chapter03_Warehouse.unity`
+## 8. 验证
 
-## 9. 结论
+直接合并组员场景后已执行：
 
-组员 BETA 包可以看作一次**场景手调实验**：
+`	ext
+Embers / 2. Validate Scaffold
+`
 
-- 代码、剧情、UI、动画都没有实质变化；
-- 地面、人物、检查点的改动不适合直接进主线；
-- 唯一值得保留的是“关卡左右边界挡墙”，已用生成器方式干净合并。
+结果：
 
-这样既吸收了组员的合理意图，也不会覆盖当前已经完成的字号、人物比例、开场自白和梁警官剧情。
+`	ext
+[Embers] Validation passed: 5 scenes, 3 chapters, evidence catalog, state logic.
+`
+
+注意：校验通过只代表场景/剧情资产结构完整，不代表组员场景的物理位置和可玩性正确。
+
+## 9. 相关文件
+
+- 三章场景：
+  - Assets/Game/Scenes/Chapter01_Parking.unity
+  - Assets/Game/Scenes/Chapter02_Hospital.unity
+  - Assets/Game/Scenes/Chapter03_Warehouse.unity
+- 新增工程设置：
+  - ProjectSettings/SceneTemplateSettings.json
+- 生成器（不要执行 Build Scaffold）：
+  - Assets/Game/Editor/ScaffoldBuilder.cs
+
+## 10. 结论
+
+本次按用户要求把组员 BETA 的“未合并”项全部落到了工作目录：
+
+- 场景采用组员的调试布局；
+- Library/VS 工程文件/日志/UserSettings 也复制了；
+- 代码、剧情、UI 脚本没有被组员改坏，仍是当前主线内容；
+- 但场景物理和人物位置目前是组员手调状态，建议先在 Unity 里实际 Play 检查，再决定是否逐项调回。
+
+如果之后想恢复“边界墙 + 主线场景”的稳定版，使用上面的 git checkout 452b107 -- ... 即可。
