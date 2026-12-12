@@ -498,3 +498,14 @@ Validation passed: 10 scenes, 8 chapters...
 - Animator.applyRootMotion = false，动画只切 Sprite 帧，不再拉根节点。
 - 移动角色时请移动 Player / NPC_xxx 根节点，不要移动 Sprite 子物体。
 - 验证：NPC 根节点移动后位置保持（PosSmoke）。
+
+
+---
+
+## 15. 所有场景统一整理
+
+- 所有场景根节点统一为 场景，下分 环境 / 人物 / 交互 / 区域 / 系统。
+- 第一章重复背景改名为 背景_后巷 / 背景_仓库外。
+- 赌场后台删除 6 个叠加道具，只保留背景自带桌面。
+- 所有场景重新生成，10 个场景逐一加载测试通过。
+- Validation passed: 10 scenes, 8 chapters...

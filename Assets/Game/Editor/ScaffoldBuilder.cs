@@ -1609,8 +1609,56 @@ namespace Embers.EditorTools
             if (boot) new GameObject("BootController").AddComponent<BootController>();
             if (ending) new GameObject("EndingController").AddComponent<EndingController>();
 
+            OrganizeSceneHierarchy();
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, Scenes + "/" + name + ".unity");
+        }
+
+        // 所有场景统一挂到“场景”根下，按环境/人物/交互/区域/系统分组。
+        private static void OrganizeSceneHierarchy()
+        {
+            var scene = SceneManager.GetActiveScene();
+            var sceneRoot = new GameObject("场景").transform;
+            var groups = new Dictionary<string, Transform>();
+
+            Transform Group(string name)
+            {
+                if (groups.TryGetValue(name, out var existing)) return existing;
+                var go = new GameObject(name);
+                go.transform.SetParent(sceneRoot, false);
+                groups[name] = go.transform;
+                return go.transform;
+            }
+
+            var roots = scene.GetRootGameObjects();
+            foreach (var go in roots)
+            {
+                if (go == null || go.transform == sceneRoot) continue;
+                if (go.name == "GameManager" || go.name == "UIRoot") continue;
+
+                string group = null;
+                var n = go.name;
+                if (n.StartsWith("Background") || n.StartsWith("背景") ||
+                    n.StartsWith("Ground") || n.StartsWith("Boundary"))
+                    group = "环境";
+                else if (n == "Player" || n.StartsWith("NPC_") || n.StartsWith("序章_") ||
+                         n == "GhostNPC" || n == "赌场_龙套" || n == "帮派龙套" ||
+                         n.StartsWith("据点_"))
+                    group = "人物";
+                else if (n.StartsWith("Checkpoint") || n == "StorageBox" ||
+                         n == "Parking_CasinoDoor" || n == "Casino_Exit" ||
+                         n == "Link_Exit" || n == "赌场_收条")
+                    group = "交互";
+                else if (n.StartsWith("区域_"))
+                    group = "区域";
+                else if (n == "Main Camera" || n == "StoryPlayer" ||
+                         n == "BootController" || n == "EndingController" ||
+                         n == "Chapter03_Cast")
+                    group = "系统";
+
+                if (group != null) go.transform.SetParent(Group(group), true);
+            }
         }
 
         // 第一章探索层：三段地面/两个坑/两个检查点/鬼哥/储物箱/相机。
@@ -1619,7 +1667,7 @@ namespace Embers.EditorTools
             // 三块背景：停车场 → 后巷 → 仓库外，保证走到最右侧仍有画面。
             for (int i = 1; i <= 2; i++)
             {
-                var bg = new GameObject(i == 1 ? "Background_RoomB" : "Background_RoomC", typeof(SpriteRenderer));
+                var bg = new GameObject(i == 1 ? "背景_后巷" : "背景_仓库外", typeof(SpriteRenderer));
                 var bgsr = bg.GetComponent<SpriteRenderer>();
                 bgsr.sprite = s["parking"];
                 bgsr.color = Color.white;

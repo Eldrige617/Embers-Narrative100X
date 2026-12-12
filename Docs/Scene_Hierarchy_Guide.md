@@ -186,3 +186,36 @@ Background
 | Chapter02_Hospital | 区域_梁警官_医院 | 地点：走廊，目标：和梁警官说话 |
 | Chapter02_Shop / Storehouse | 区域_过渡 | 地点/目标由场景参数决定 |
 | Chapter02_Stronghold | 区域_布场 | 地点：旧唐楼外，目标：把证据交给梁警官 |
+
+
+---
+
+## 6. 所有场景统一分组（2026-12-12）
+
+现在每个场景的根层级统一为：
+
+`	ext
+场景
+├─ 环境      Background / 背景_后巷 / 背景_仓库外 / Ground_* / Boundary_*
+├─ 人物      Player / NPC_* / GhostNPC / 序章_* / 赌场_龙套 / 帮派龙套
+├─ 交互      Checkpoint_* / StorageBox / 门 / 收条
+├─ 区域      区域_后巷 / 区域_仓库外 / 区域_梁警官_* / 区域_过渡 / 区域_布场
+└─ 系统      Main Camera / StoryPlayer / BootController / EndingController / Chapter03_Cast
+`
+
+GameManager、UIRoot 保持独立根节点，不放进“场景”组。
+
+第一章背景改名：
+
+`	ext
+Background_RoomB → 背景_后巷
+Background_RoomC → 背景_仓库外
+`
+
+所有 10 个场景已重新生成并验证可加载：
+
+`	ext
+Prologue / Chapter01_Parking / Chapter01_Casino / Chapter02_Shop /
+Chapter02_Storehouse / Chapter02_Hospital / Chapter02_Stronghold /
+Chapter03_Warehouse / Ending / Boot
+`
