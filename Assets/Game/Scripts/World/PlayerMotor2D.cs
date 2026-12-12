@@ -15,6 +15,7 @@ namespace Embers.World
     /// 最小 2D 平台移动：A/D 或方向键，Space 跳跃；用于探索层脚手架。
     /// 正式版可在此基础上替换成完整角色控制器/动画状态机。
     /// </summary>
+    [SelectionBase]
     [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
     public class PlayerMotor2D : MonoBehaviour
     {

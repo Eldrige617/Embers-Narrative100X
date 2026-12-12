@@ -946,6 +946,7 @@ namespace Embers.EditorTools
             var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
                 "Assets/Game/Animation/少年沈烬/沈状态机.controller");
             if (controller != null) animator.runtimeAnimatorController = controller;
+            animator.applyRootMotion = false;
             var animation = spriteGo.AddComponent<PlayerAnimationController>();
             animation.animator = animator;
             animation.playerMotor = motor;
@@ -1666,9 +1667,9 @@ namespace Embers.EditorTools
             inter.player = motor;
             inter.startNodeId = "start";
 
-            CreateRoomZone("Room_B", 12.2f, "后巷 · 23:58", "找到鬼哥的储物箱。");
-            CreateRoomZone("Room_C", 22.6f, "仓库外 · 00:06", "找到鬼哥的储物箱。");
-            CreateRoomZone("Room_Liang", 29.2f, "仓库外 · 00:10", "和梁警官说话。");
+            CreateRoomZone("区域_后巷", 12.2f, "后巷 · 23:58", "找到鬼哥的储物箱。");
+            CreateRoomZone("区域_仓库外", 22.6f, "仓库外 · 00:06", "找到鬼哥的储物箱。");
+            CreateRoomZone("区域_梁警官_停车场", 29.2f, "仓库外 · 00:10", "和梁警官说话。");
 
             var follow = camGo.AddComponent<CameraFollow2D>();
             follow.target = player.transform;
@@ -1696,7 +1697,7 @@ namespace Embers.EditorTools
 
             var liang = BuildNpc("梁警官", "梁警官", new Vector3(5.0f, -3.2f, 0f));
             BindNpcInteractable(liang, story, motor, "liang", "按 E 和梁警官说话", "qi_talked", "先和阿七谈谈。");
-            CreateRoomZone("Room_Liang", 4.2f, "走廊 · 02:40", "和梁警官说话。");
+            CreateRoomZone("区域_梁警官_医院", 4.2f, "走廊 · 02:40", "和梁警官说话。");
 
             var follow = camGo.AddComponent<CameraFollow2D>();
             follow.target = player.transform;
@@ -1746,6 +1747,7 @@ namespace Embers.EditorTools
         {
             var root = new GameObject(name);
             root.transform.position = position;
+            root.AddComponent<SceneActorMarker>();
             // BETA 观感但可玩：根节点保持 1，只放大 Sprite 并重新对齐脚底。
             root.transform.localScale = Vector3.one;
             var gameVisual = rootScale > 1.01f;
@@ -1778,7 +1780,7 @@ namespace Embers.EditorTools
 
             CreateSceneDoor("Link_Exit", s["platform"], new Vector3(8.4f, -3.2f, 0f),
                 nextScene, "按 E 继续", "继续前进", nextScene);
-            CreateRoomZone("Room_Link", 0f, location, objective);
+            CreateRoomZone("区域_过渡", 0f, location, objective);
 
             var follow = camGo.AddComponent<CameraFollow2D>();
             follow.target = player.transform;
@@ -1816,7 +1818,7 @@ namespace Embers.EditorTools
             cast.qi = qi;
             cast.hong = hong;
 
-            CreateRoomZone("Room_Stronghold", -2f, "和胜联 · 旧唐楼外", "把证据交给梁警官。");
+            CreateRoomZone("区域_布场", -2f, "和胜联 · 旧唐楼外", "把证据交给梁警官。");
 
             var follow = camGo.AddComponent<CameraFollow2D>();
             follow.target = player.transform;
@@ -1961,6 +1963,7 @@ namespace Embers.EditorTools
             var animator = spriteGo.GetComponent<Animator>();
             var controllerPath = "Assets/Game/Animation/" + character + "/" + character + "_Idle.controller";
             animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(controllerPath);
+            animator.applyRootMotion = false;
             if (animator.runtimeAnimatorController == null)
                 Debug.LogWarning("[Embers] NPC 缺少 Idle Controller: " + controllerPath);
 

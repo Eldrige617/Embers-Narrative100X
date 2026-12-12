@@ -486,3 +486,15 @@ README.md
 [CgSmoke] store cg=True sprite=advisor_death_01
 Validation passed: 10 scenes, 8 chapters...
 `
+
+
+---
+
+## 14. 场景层级整理
+
+- Room_B/Room_C/Room_梁 是 HUD 区域触发器，不是美术。
+- 已重命名为 区域_后巷、区域_仓库外、区域_梁警官_停车场、区域_梁警官_医院、区域_过渡、区域_布场。
+- 给 Player/NPC/静态人物根节点加 [SelectionBase]，点角色优先选中根节点。
+- Animator.applyRootMotion = false，动画只切 Sprite 帧，不再拉根节点。
+- 移动角色时请移动 Player / NPC_xxx 根节点，不要移动 Sprite 子物体。
+- 验证：NPC 根节点移动后位置保持（PosSmoke）。

@@ -12,6 +12,7 @@
 - 标题 → 序章 · 残夜 → 第一章 → 第二章 → 第三章 → 三种结局的窄流程已跑通。
 - **BETA 观感可玩版**：背景自带地面负责画面，自建地面 Sprite 透明只保留 Collider；人物 Sprite 2 倍并位于画面下半区；头顶名字改为 Canvas UI 标签；第三章地面检测和两个检查点保留。详见 [Docs/BETA_Scene_Requirements.md](Docs/BETA_Scene_Requirements.md)。
 - **新增美术已接入**：角色立绘、老幕僚死亡 4 帧、序章剪影、章节卡、赌场道具；详见 [Flow_Placeholders.md](Docs/Flow_Placeholders.md)。
+- **场景层级说明**：见 [Docs/Scene_Hierarchy_Guide.md](Docs/Scene_Hierarchy_Guide.md)。区域_* 是 HUD 区域触发器，人物请移动根节点而不是 Sprite 子物体。
 - **流程占位符清单**：见 [Docs/Flow_Placeholders.md](Docs/Flow_Placeholders.md)。缺少的美术已用 【占位：...】 文字标出。
 - **本次推进记录**：见 [Docs/Progress_Update_2026-12-12.md](Docs/Progress_Update_2026-12-12.md)。已恢复稳定场景，并加入序章、赌场后台、第二章场景链、第三章条件人物。
 - **美术素材整合记录**：见 [Docs/ArtPack_Integration.md](Docs/ArtPack_Integration.md)。

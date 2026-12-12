@@ -11,6 +11,7 @@ using UnityEngine;
 namespace Embers.World
 {
     /// <summary>把角色世界坐标投影到屏幕，在 Canvas 顶部绘制名字。</summary>
+    [SelectionBase]
     public class NpcNameLabel : MonoBehaviour
     {
         public string displayName = "";
