@@ -861,8 +861,8 @@ namespace Embers.EditorTools
             var root = new GameObject("Player");
             root.tag = "Player";
             root.layer = 6;
-            // 按 BETA 要求：玩家整体放大到 3 倍以上。
-            root.transform.localScale = Vector3.one * 3.38f;
+            // BETA 观感但可玩：只放大 Sprite，不缩放根节点/Collider。
+            root.transform.localScale = Vector3.one;
 
             var playerLabel = root.AddComponent<NpcNameLabel>();
             playerLabel.displayName = "沈烬";
@@ -872,9 +872,9 @@ namespace Embers.EditorTools
             var sr = spriteGo.GetComponent<SpriteRenderer>();
             sr.sprite = s["shen_sprite"];
             sr.sortingOrder = 5;
-            spriteGo.transform.localScale = Vector3.one * 0.204f;
-            // 动画帧是 840×1200、中心 pivot；1.224 = 半高，脚底落在 Player 根节点。
-            spriteGo.transform.localPosition = new Vector3(0f, 1.224f, 0f);
+            // 3.38 倍 BETA 观感，但只作用在 Sprite 上；4.137 是半高，脚底仍落在根节点。
+            spriteGo.transform.localScale = Vector3.one * 0.68952f;
+            spriteGo.transform.localPosition = new Vector3(0f, 4.13712f, 0f);
 
             var rb = root.AddComponent<Rigidbody2D>();
             rb.gravityScale = 2.5f;
@@ -1501,7 +1501,10 @@ namespace Embers.EditorTools
             camGo.tag = "MainCamera";
             var cam = camGo.GetComponent<Camera>();
             cam.orthographic = true;
-            cam.orthographicSize = 5.4f;
+            // 探索场景降低机位/拉远，给 3 倍 Sprite 留出空间；序章仍用 5.4。
+            cam.orthographicSize = (!string.IsNullOrEmpty(chapterId) &&
+                                    chapterId != "Prologue" &&
+                                    chapterId != "Chapter02_Stronghold") ? 8.5f : 5.4f;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Color.black;
             camGo.transform.position = new Vector3(0f, 0f, -10f);
@@ -1584,26 +1587,27 @@ namespace Embers.EditorTools
             // 连续地面：去掉深坑，保留检查点；玩家可以一路走到章末的梁警官。
             CreateGround("Ground_A", 11.2f, 41.6f, s);
             // 从组员 BETA 场景里保留的合理意图：左右边界加不可见挡墙，防止走出关卡。
-            CreateBoundaryWall("Boundary_Left", -9.55f, -4f, 10f);
-            CreateBoundaryWall("Boundary_Right", 31.7f, -4f, 10f);
+            CreateBoundaryWall("Boundary_Left", -9.55f, -7f, 13f);
+            CreateBoundaryWall("Boundary_Right", 31.7f, -7f, 13f);
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
             player.name = "Player";
-            player.transform.position = new Vector3(-6.5f, -3.2f, 0f);
+            player.transform.position = new Vector3(-6.5f, -6.0f, 0f);
             var motor = player.GetComponent<PlayerMotor2D>();
             motor.groundMask = 1 << 11;
 
-            CreateNpc("GhostNPC", -0.5f, -3.2f, story, motor, s);
-            CreateSceneDoor("Parking_CasinoDoor", s["platform"], new Vector3(-8.2f, -3.2f, 0f),
+            CreateNpc("GhostNPC", -0.5f, -6.0f, story, motor, s);
+            CreateSceneDoor("Parking_CasinoDoor", s["platform"], new Vector3(-8.2f, -6.0f, 0f),
                 "Chapter01_Casino", "按 E 进入赌场后台", "赌场后台");
 
-            var liang = BuildNpc("梁警官", "梁警官", new Vector3(30.2f, -3.2f, 0f));
+            var liang = BuildNpc("梁警官", "梁警官", new Vector3(30.2f, -6.0f, 0f));
             BindNpcInteractable(liang, story, motor, "liang", "按 E 和梁警官说话", "crate_opened", "先打开储物箱，再和梁警官说话。");
 
-            CreateCheckpoint("Checkpoint_A", 4f, -3.2f, "cp01", s);
+            CreateCheckpoint("Checkpoint_A", 4f, -6.0f, "cp01", s);
+            CreateCheckpoint("Checkpoint_B", 17f, -6.0f, "cp02", s);
 
             var crate = new GameObject("StorageBox", typeof(SpriteRenderer), typeof(BoxCollider2D), typeof(Interactable));
-            crate.transform.position = new Vector3(28f, -2.42f, 0f);
+            crate.transform.position = new Vector3(28f, -5.4f, 0f);
             crate.transform.localScale = Vector3.one * 0.65f;
             var csr = crate.GetComponent<SpriteRenderer>();
             csr.sprite = s["crate"];
@@ -1626,27 +1630,27 @@ namespace Embers.EditorTools
             follow.target = player.transform;
             follow.minX = -0.2f;
             follow.maxX = 22f;
-            follow.fixedY = 0.2f;
+            follow.fixedY = -2.0f;
         }
 
         private static void BuildHospitalExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
         {
             CreateGround("Ground_Hospital", 0f, 19.2f, s);
-            CreateBoundaryWall("Boundary_Left", -9.55f, -4f, 10f);
-            CreateBoundaryWall("Boundary_Right", 9.55f, -4f, 10f);
+            CreateBoundaryWall("Boundary_Left", -9.55f, -7f, 13f);
+            CreateBoundaryWall("Boundary_Right", 9.55f, -7f, 13f);
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
             player.name = "Player";
-            player.transform.position = new Vector3(-6.5f, -3.2f, 0f);
+            player.transform.position = new Vector3(-6.5f, -6.0f, 0f);
             var motor = player.GetComponent<PlayerMotor2D>();
             motor.groundMask = 1 << 11;
 
-            var qi = BuildNpc("阿七", "阿七", new Vector3(-3.8f, -3.2f, 0f));
+            var qi = BuildNpc("阿七", "阿七", new Vector3(-3.8f, -6.0f, 0f));
             BindNpcInteractable(qi, story, motor, "start", "按 E 和阿七说话", "");
 
-            BuildNpc("红姐", "红姐", new Vector3(0.6f, -3.2f, 0f));
+            BuildNpc("红姐", "红姐", new Vector3(0.6f, -6.0f, 0f));
 
-            var liang = BuildNpc("梁警官", "梁警官", new Vector3(5.0f, -3.2f, 0f));
+            var liang = BuildNpc("梁警官", "梁警官", new Vector3(5.0f, -6.0f, 0f));
             BindNpcInteractable(liang, story, motor, "liang", "按 E 和梁警官说话", "qi_talked", "先和阿七谈谈。");
             CreateRoomZone("Room_Liang", 4.2f, "走廊 · 02:40", "和梁警官说话。");
 
@@ -1654,37 +1658,37 @@ namespace Embers.EditorTools
             follow.target = player.transform;
             follow.minX = -0.2f;
             follow.maxX = 0.2f;
-            follow.fixedY = 0.2f;
+            follow.fixedY = -2.0f;
         }
 
         private static void BuildWarehouseExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
         {
             CreateGround("Ground_Warehouse", 0f, 19.2f, s);
-            CreateBoundaryWall("Boundary_Left", -9.55f, -4f, 10f);
-            CreateBoundaryWall("Boundary_Right", 9.55f, -4f, 10f);
+            CreateBoundaryWall("Boundary_Left", -9.55f, -7f, 13f);
+            CreateBoundaryWall("Boundary_Right", 9.55f, -7f, 13f);
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
             player.name = "Player";
-            player.transform.position = new Vector3(-6.5f, -3.2f, 0f);
+            player.transform.position = new Vector3(-6.5f, -6.0f, 0f);
             var motor = player.GetComponent<PlayerMotor2D>();
-            // 按 BETA 要求：第三章玩家不检测地面。
-            motor.groundMask = 0;
+            // 可玩版恢复地面检测；BETA 观感靠机位和 Sprite 尺寸保留。
+            motor.groundMask = 1 << 11;
 
-            var liang = BuildNpc("梁警官", "梁警官", new Vector3(-3.8f, -3.2f, 0f));
+            var liang = BuildNpc("梁警官", "梁警官", new Vector3(-3.8f, -6.0f, 0f));
             BindNpcInteractable(liang, story, motor, "liang_pre", "按 E 和梁警官说话", "");
 
-            var zhou = BuildNpc("周伯", "周伯", new Vector3(3.8f, -3.2f, 0f));
+            var zhou = BuildNpc("周伯", "周伯", new Vector3(3.8f, -6.0f, 0f));
             BindNpcInteractable(zhou, story, motor, "start", "按 E 入席", "liang_final_talked", "先去和梁警官谈谈。");
             CreateRoomZone("Room_Table", 1.5f, "鸿门宴 · 内厅", "和周伯对话。");
 
             // 目标流程：鬼哥/龙套必出；阿七/红姐按信任值条件出场。
-            CreatePrologueActor("NPC_鬼哥", s["gui"], new Vector3(-8.2f, -3.2f, 0f),
+            CreatePrologueActor("NPC_鬼哥", s["gui"], new Vector3(-8.2f, -6.0f, 0f),
                 new Color(0.7f, 0.66f, 0.6f, 0.95f), 4, 3.22f);
-            CreatePrologueActor("帮派龙套", s["gang"], new Vector3(6.8f, -3.2f, 0f),
+            CreatePrologueActor("帮派龙套", s["gang"], new Vector3(6.8f, -6.0f, 0f),
                 new Color(0.55f, 0.5f, 0.45f, 0.95f), 4, 3.22f);
-            var qi = CreatePrologueActor("NPC_阿七", s["qi"], new Vector3(-1.2f, -3.2f, 0f),
+            var qi = CreatePrologueActor("NPC_阿七", s["qi"], new Vector3(-1.2f, -6.0f, 0f),
                 new Color(0.85f, 0.8f, 0.72f, 1f), 4, 3.22f);
-            var hong = CreatePrologueActor("NPC_红姐", s["hong"], new Vector3(1.2f, -3.2f, 0f),
+            var hong = CreatePrologueActor("NPC_红姐", s["hong"], new Vector3(1.2f, -6.0f, 0f),
                 new Color(0.9f, 0.72f, 0.7f, 1f), 4, 3.22f);
             var castGo = new GameObject("Chapter03_Cast");
             var cast = castGo.AddComponent<Chapter03Cast>();
@@ -1695,7 +1699,7 @@ namespace Embers.EditorTools
             follow.target = player.transform;
             follow.minX = -0.2f;
             follow.maxX = 0.2f;
-            follow.fixedY = 0.2f;
+            follow.fixedY = -2.0f;
         }
 
         // 序章静态剪影：不挂 Collider、不挂 Animator，只做书房里的人影。
@@ -1715,11 +1719,16 @@ namespace Embers.EditorTools
         {
             var root = new GameObject(name);
             root.transform.position = position;
-            root.transform.localScale = Vector3.one * rootScale;
+            // BETA 观感但可玩：根节点保持 1，只放大 Sprite 并重新对齐脚底。
+            root.transform.localScale = Vector3.one;
+            var gameVisual = rootScale > 1.01f;
+            var visualScale = gameVisual ? 0.204f * rootScale : 0.14f;
+            var visualY = gameVisual ? 6f * visualScale : 0.75f;
+
             var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer));
             spriteGo.transform.SetParent(root.transform, false);
-            spriteGo.transform.localScale = Vector3.one * 0.14f;
-            spriteGo.transform.localPosition = new Vector3(0f, 0.75f, 0f);
+            spriteGo.transform.localScale = Vector3.one * visualScale;
+            spriteGo.transform.localPosition = new Vector3(0f, visualY, 0f);
             var sr = spriteGo.GetComponent<SpriteRenderer>();
             sr.sprite = sprite;
             sr.color = color;
@@ -1731,16 +1740,16 @@ namespace Embers.EditorTools
             Dictionary<string, Sprite> s, string nextScene, string location, string objective)
         {
             CreateGround("Ground_Link", 0f, 19.2f, s);
-            CreateBoundaryWall("Boundary_Left", -9.55f, -4f, 10f);
-            CreateBoundaryWall("Boundary_Right", 9.55f, -4f, 10f);
+            CreateBoundaryWall("Boundary_Left", -9.55f, -7f, 13f);
+            CreateBoundaryWall("Boundary_Right", 9.55f, -7f, 13f);
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
             player.name = "Player";
-            player.transform.position = new Vector3(-6.5f, -3.2f, 0f);
+            player.transform.position = new Vector3(-6.5f, -6.0f, 0f);
             var motor = player.GetComponent<PlayerMotor2D>();
             motor.groundMask = 1 << 11;
 
-            CreateSceneDoor("Link_Exit", s["platform"], new Vector3(8.4f, -3.2f, 0f),
+            CreateSceneDoor("Link_Exit", s["platform"], new Vector3(8.4f, -6.0f, 0f),
                 nextScene, "按 E 继续", "继续前进", nextScene);
             CreateRoomZone("Room_Link", 0f, location, objective);
 
@@ -1748,7 +1757,7 @@ namespace Embers.EditorTools
             follow.target = player.transform;
             follow.minX = -0.2f;
             follow.maxX = 0.2f;
-            follow.fixedY = 0.2f;
+            follow.fixedY = -2.0f;
         }
 
         private static void BuildStrongholdActors(Dictionary<string, Sprite> s)
@@ -1762,30 +1771,30 @@ namespace Embers.EditorTools
         private static void BuildCasinoExploration(GameObject camGo, StoryPlayer story, GameObject playerPrefab, Dictionary<string, Sprite> s)
         {
             CreateGround("Ground_Casino", 0f, 19.2f, s);
-            CreateBoundaryWall("Boundary_Left", -9.55f, -4f, 10f);
-            CreateBoundaryWall("Boundary_Right", 9.55f, -4f, 10f);
+            CreateBoundaryWall("Boundary_Left", -9.55f, -7f, 13f);
+            CreateBoundaryWall("Boundary_Right", 9.55f, -7f, 13f);
 
             var player = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab);
             player.name = "Player";
-            player.transform.position = new Vector3(-6.5f, -3.2f, 0f);
+            player.transform.position = new Vector3(-6.5f, -6.0f, 0f);
             var motor = player.GetComponent<PlayerMotor2D>();
             motor.groundMask = 1 << 11;
 
-            var zhou = BuildNpc("周伯", "周伯", new Vector3(2.0f, -3.2f, 0f));
+            var zhou = BuildNpc("周伯", "周伯", new Vector3(2.0f, -6.0f, 0f));
             BindNpcInteractable(zhou, story, motor, "zhou", "按 E 和周伯说话", "");
-            CreatePrologueActor("赌场_龙套", s["gang"], new Vector3(4.6f, -3.2f, 0f),
+            CreatePrologueActor("赌场_龙套", s["gang"], new Vector3(4.6f, -6.0f, 0f),
                 new Color(0.75f, 0.7f, 0.62f, 0.9f), 4, 3.22f);
 
-            CreateEvidencePickup("赌场_收条", s["papers"], new Vector3(-3.8f, -2.6f, 0f),
+            CreateEvidencePickup("赌场_收条", s["papers"], new Vector3(-3.8f, -5.4f, 0f),
                 story, motor, "receipt", "按 E 拿起收条");
-            CreateSceneDoor("Casino_Exit", s["platform"], new Vector3(8.4f, -3.2f, 0f),
+            CreateSceneDoor("Casino_Exit", s["platform"], new Vector3(8.4f, -6.0f, 0f),
                 "Chapter01_Parking", "按 E 回到停车场", "后台出口");
 
             var follow = camGo.AddComponent<CameraFollow2D>();
             follow.target = player.transform;
             follow.minX = -0.2f;
             follow.maxX = 0.2f;
-            follow.fixedY = 0.2f;
+            follow.fixedY = -2.0f;
         }
 
         private static void CreateEvidencePickup(string name, Sprite sprite, Vector3 position,
@@ -1861,13 +1870,14 @@ namespace Embers.EditorTools
         {
             var root = new GameObject("NPC_" + name);
             root.transform.position = position;
-            // 按 BETA 要求：场景 NPC 整体放大到 3 倍以上。
-            root.transform.localScale = Vector3.one * 3.22f;
+            // BETA 观感但可玩：只放大 Sprite，不缩放根节点/Collider。
+            root.transform.localScale = Vector3.one;
 
             var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer), typeof(Animator));
             spriteGo.transform.SetParent(root.transform, false);
-            spriteGo.transform.localScale = Vector3.one * 0.204f;
-            spriteGo.transform.localPosition = new Vector3(0f, 1.224f, 0f);
+            // 3.22 倍 BETA 观感；3.941 是半高，脚底仍落在 NPC 根节点。
+            spriteGo.transform.localScale = Vector3.one * 0.65688f;
+            spriteGo.transform.localPosition = new Vector3(0f, 3.94128f, 0f);
 
             var sr = spriteGo.GetComponent<SpriteRenderer>();
             sr.sortingOrder = 4;
@@ -1948,7 +1958,7 @@ namespace Embers.EditorTools
         {
             var root = new GameObject(name, typeof(BoxCollider2D), typeof(Interactable));
             root.transform.position = new Vector3(x, groundY, 0f);
-            root.transform.localScale = Vector3.one * 3.22f;
+            root.transform.localScale = Vector3.one;
             var col = root.GetComponent<BoxCollider2D>();
             col.isTrigger = true;
             col.size = new Vector2(1.8f, 2.4f);
@@ -1956,8 +1966,8 @@ namespace Embers.EditorTools
 
             var spriteGo = new GameObject("Sprite", typeof(SpriteRenderer));
             spriteGo.transform.SetParent(root.transform, false);
-            spriteGo.transform.localPosition = new Vector3(0f, 1.224f, 0f);
-            spriteGo.transform.localScale = Vector3.one * 0.204f;
+            spriteGo.transform.localPosition = new Vector3(0f, 3.94128f, 0f);
+            spriteGo.transform.localScale = Vector3.one * 0.65688f;
             var sr = spriteGo.GetComponent<SpriteRenderer>();
             sr.sprite = s["gui"];
             sr.flipX = true;
@@ -2036,12 +2046,6 @@ namespace Embers.EditorTools
         }
     }
 }
-
-
-
-
-
-
 
 
 

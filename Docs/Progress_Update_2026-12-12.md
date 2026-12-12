@@ -1,6 +1,6 @@
 # 《余烬》阶段性推进记录
 
-> 注：之后又按用户要求应用了 BETA 场景四条调整（地面下移、人物 ×3、第三章 groundMask=0、删除 Checkpoint_B），当前版本不是正常可玩版。详见 [BETA_Scene_Requirements.md](BETA_Scene_Requirements.md)。
+> 注：之后按用户要求做了 BETA 观感可玩版：低机位、低地面、大人物，但恢复根节点/Collider、第三章 groundMask、两个检查点。详见 [BETA_Scene_Requirements.md](BETA_Scene_Requirements.md)。
 
 - 日期：2026-12-12
 - 工程：`D:\Unity 2D\Narrative`
