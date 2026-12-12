@@ -198,7 +198,7 @@ Background
 场景
 ├─ 环境      Background / 背景_后巷 / 背景_仓库外 / Ground_* / Boundary_*
 ├─ 人物      Player / NPC_* / GhostNPC / 序章_* / 赌场_龙套 / 帮派龙套
-├─ 交互      Checkpoint_* / StorageBox / 门 / 收条
+├─ 交互      StorageBox / 门 / 收条
 ├─ 区域      区域_后巷 / 区域_仓库外 / 区域_梁警官_* / 区域_过渡 / 区域_布场
 └─ 系统      Main Camera / StoryPlayer / BootController / EndingController / Chapter03_Cast
 `

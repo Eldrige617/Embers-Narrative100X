@@ -1696,9 +1696,7 @@ namespace Embers.EditorTools
             var liang = BuildNpc("梁警官", "梁警官", new Vector3(30.2f, -3.2f, 0f));
             BindNpcInteractable(liang, story, motor, "liang", "按 E 和梁警官说话", "crate_opened", "先打开储物箱，再和梁警官说话。");
 
-            CreateCheckpoint("Checkpoint_A", 4f, -3.2f, "cp01", s);
-            CreateCheckpoint("Checkpoint_B", 17f, -3.2f, "cp02", s);
-
+            // 第一章不使用检查点；死亡后回到本章出生点。
             var crate = new GameObject("StorageBox", typeof(SpriteRenderer), typeof(BoxCollider2D), typeof(Interactable));
             crate.transform.position = new Vector3(28f, -2.42f, 0f);
             crate.transform.localScale = Vector3.one * 0.65f;
@@ -2092,28 +2090,6 @@ namespace Embers.EditorTools
 
             var label = root.AddComponent<NpcNameLabel>();
             label.displayName = "鬼哥";
-        }
-
-        private static void CreateCheckpoint(string name, float x, float groundY, string id, Dictionary<string, Sprite> s)
-        {
-            var go = new GameObject(name, typeof(SpriteRenderer), typeof(BoxCollider2D), typeof(Checkpoint));
-            go.transform.position = new Vector3(x, groundY + 0.88f, 0f);
-            go.transform.localScale = Vector3.one * 0.9f;
-            var sr = go.GetComponent<SpriteRenderer>();
-            sr.sprite = s["checkpoint"];
-            sr.sortingOrder = 3;
-            var col = go.GetComponent<BoxCollider2D>();
-            col.isTrigger = true;
-            col.size = new Vector2(1.8f, 2.2f);
-
-            var respawn = new GameObject("RespawnPoint");
-            respawn.transform.SetParent(go.transform, false);
-            respawn.transform.localPosition = new Vector3(0f, -0.88f / 0.9f, 0f);
-
-            var cp = go.GetComponent<Checkpoint>();
-            cp.id = id;
-            cp.respawnPoint = respawn.transform;
-            cp.lamp = sr;
         }
 
         private static void CreateRoomZone(string name, float x, string location, string objective)
