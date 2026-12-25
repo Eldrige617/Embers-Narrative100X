@@ -25,6 +25,8 @@ namespace Embers.Story
         // 第一章由 Interactable 启动；二、三章保持 true 自动播放。
         public bool autoStart = true;
         public bool autoBindUi = true;
+        // 对峙返回时由 ConfrontationStoryReturn 设置，避免重播本章 intro。
+        public bool suppressIntro;
         // 序章/片头：隐藏 HUD 与暂停/证据入口，只保留对话框。
         public bool hideHud;
 
@@ -80,7 +82,7 @@ namespace Embers.Story
 
             if (autoStart)
                 BeginAtNode(chapter.startNodeId);
-            else if (!string.IsNullOrEmpty(chapter.introNodeId))
+            else if (!suppressIntro && !string.IsNullOrEmpty(chapter.introNodeId))
                 BeginAtNode(chapter.introNodeId);
         }
 
@@ -246,11 +248,13 @@ namespace Embers.Story
             if (dialogue != null) dialogue.Hide();
             if (UIRoot.Instance != null)
             {
-                UIRoot.Instance.ShowGame();
+                // 固定镜头章节结束节点也不能短暂恢复 HUD 或玩家控制。
+                if (hideHud) UIRoot.Instance.ShowCinematic();
+                else UIRoot.Instance.ShowGame();
                 UIRoot.Instance.HidePrompt();
             }
             var player = FindObjectOfType<PlayerMotor2D>();
-            if (player != null) player.SetControl(true);
+            if (player != null) player.SetControl(!hideHud);
         }
 
         // 整章结束：隐藏对话并交给 GameManager 处理场景流转。
@@ -261,4 +265,6 @@ namespace Embers.Story
         }
     }
 }
+
+
 

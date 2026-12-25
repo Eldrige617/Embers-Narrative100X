@@ -16,7 +16,12 @@ namespace Embers.World
         public float smooth = 4f;
         public float minX = -0.5f;
         public float maxX = 0.5f;
-        public float fixedY = 0.2f;
+        public float fixedY;
+        void Start()
+        {
+            // 计算 Y 固定值。
+            fixedY = transform.position.y;
+        }
 
         // LateUpdate：等玩家移动完再平滑跟随，只跟 X。
         private void LateUpdate()

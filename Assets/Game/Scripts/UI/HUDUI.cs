@@ -1,119 +1,199 @@
-// ============================================================
-// 《余烬》EMBERS · Unity 2D 叙事原型
-// 文件：HUDUI.cs
-// 职责：探索/对话 HUD：章节、地点、证据数、目标、交互提示。
-// 说明：常驻在 UIRoot 下；章节绑定与区域提示都走这里。
-// ============================================================
+using System.Collections;
 using Embers.Core;
 using Embers.Data;
 using UnityEngine;
 using TMPro;
-using UnityEngine.UI;
 
 namespace Embers.UI
 {
+    /// <summary>探索 HUD：轻量章节信息、短暂地点牌、目标和世界位置交互提示。</summary>
     public class HUDUI : MonoBehaviour
     {
-        // HUD 上的四块文本 + 交互提示。
         private TMP_Text chapterText;
         private TMP_Text locationText;
         private TMP_Text evidenceText;
         private TMP_Text objectiveText;
         private StoryChapter chapter;
-        private GameObject promptPanel;
-        private TMP_Text promptText;
+        private WorldInteractionPrompt interactionPrompt;
+        private CanvasGroup locationGroup;
+        private CanvasGroup hintGroup;
+        private CanvasGroup objectiveGroup;
+        private Coroutine locationRoutine;
+        private Coroutine hintRoutine;
+        private Coroutine objectiveRoutine;
+        private string pendingLocation = "";
+        private string pendingObjective = "";
 
-        // Awake：按名字绑定文本；交互提示默认隐藏。
         private void Awake()
         {
             chapterText = FindText("ChapterText");
             locationText = FindText("LocationText");
             evidenceText = FindText("EvidenceText");
             objectiveText = FindText("ObjectiveText");
+
             var prompt = transform.Find("PromptPanel");
-            if (prompt != null)
-            {
-                promptPanel = prompt.gameObject;
-                var label = prompt.Find("PromptText");
-                if (label != null) promptText = label.GetComponent<TMP_Text>();
-                promptPanel.SetActive(false);
-            }
+            if (prompt != null) interactionPrompt = prompt.GetComponent<WorldInteractionPrompt>();
+            var location = transform.Find("LocationCard");
+            if (location != null) locationGroup = location.GetComponent<CanvasGroup>();
+            var hint = FindTransform("HintText");
+            if (hint != null) hintGroup = hint.GetComponent<CanvasGroup>();
+            var objective = transform.Find("ObjectiveBox");
+            if (objective != null) objectiveGroup = objective.GetComponent<CanvasGroup>();
+            if (interactionPrompt != null) interactionPrompt.Hide();
         }
 
-        // 靠近 NPC/储物箱时显示“按 E ...”。
-        public void ShowPrompt(string value)
-        {
-            if (promptPanel == null) return;
-            if (promptText != null) promptText.text = value;
-            promptPanel.SetActive(true);
-        }
-
-        // 离开触发器时收起提示。
-        public void HidePrompt()
-        {
-            if (promptPanel != null) promptPanel.SetActive(false);
-        }
-
-        // 区域触发器更新地点/目标。
-        public void SetLocation(string location, string objective)
-        {
-            if (locationText != null) locationText.text = location;
-            if (objectiveText != null)
-                objectiveText.text = string.IsNullOrEmpty(objective) ? "" : "目标：" + objective;
-        }
-
-        // 订阅状态变化；证据数会随获得/提交自动刷新。
         private void OnEnable()
         {
             if (GameManager.Instance != null) GameManager.Instance.OnStateChanged += Refresh;
             Refresh();
+            ShowLocationCard();
+            RestartHint();
         }
 
-        // 面板关闭时退订，避免重复刷新。
         private void OnDisable()
         {
             if (GameManager.Instance != null) GameManager.Instance.OnStateChanged -= Refresh;
         }
 
-        private TMP_Text FindText(string name)
+        public void ShowPrompt(string value)
         {
-            // 先按路径找；部分 HUD 元素在子面板下，再按叶子名递归兜底。
-            var t = transform.Find(name);
-            if (t != null) return t.GetComponent<TMP_Text>();
-
-            var leaf = name;
-            int slash = name.LastIndexOf('/');
-            if (slash >= 0) leaf = name.Substring(slash + 1);
-            foreach (var child in GetComponentsInChildren<TMP_Text>(true))
-            {
-                if (child.name == leaf) return child;
-            }
-            return null;
+            ShowPrompt(value, null);
         }
 
-        // 新章节开始时写入标题、地点、目标。
+        public void ShowPrompt(string value, Transform target)
+        {
+            if (interactionPrompt == null) return;
+            interactionPrompt.Show(CleanPrompt(value), target);
+        }
+
+        public void HidePrompt()
+        {
+            if (interactionPrompt != null) interactionPrompt.Hide();
+        }
+
+        private static string CleanPrompt(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return "互动";
+            string result = value.Trim();
+            if (result.StartsWith("按 E")) result = result.Substring(3).TrimStart();
+            else if (result.StartsWith("按E")) result = result.Substring(2).TrimStart();
+            return string.IsNullOrEmpty(result) ? "互动" : result;
+        }
+
+        public void SetLocation(string location, string objective)
+        {
+            pendingLocation = location ?? "";
+            pendingObjective = objective ?? "";
+            if (locationText != null) locationText.text = pendingLocation;
+            SetObjective(pendingObjective);
+            ShowLocationCard();
+        }
+
+        private void SetObjective(string objective)
+        {
+            if (objectiveText == null) return;
+            string next = string.IsNullOrEmpty(objective) ? "" : objective;
+            if (objectiveText.text == next) return;
+            objectiveText.text = next;
+            if (objectiveRoutine != null) StopCoroutine(objectiveRoutine);
+            if (isActiveAndEnabled) objectiveRoutine = StartCoroutine(ObjectivePulse());
+        }
+
         public void Bind(StoryChapter storyChapter)
         {
             chapter = storyChapter;
             if (chapterText != null) chapterText.text = chapter != null ? chapter.title : "";
-            if (locationText != null) locationText.text = chapter != null ? chapter.location : "";
-            if (objectiveText != null)
-                objectiveText.text = chapter != null && !string.IsNullOrEmpty(chapter.objective)
-                    ? "目标：" + chapter.objective
-                    : "";
+            SetLocation(chapter != null ? chapter.location : "", chapter != null ? chapter.objective : "");
             Refresh();
         }
 
-        // 刷新证据数量（00 格式）与当前章节信息。
         public void Refresh()
         {
             if (evidenceText == null || GameManager.Instance == null) return;
             var state = GameManager.Instance.State;
             int count = state != null ? state.evidenceOwned.Count : 0;
-            int stage = state != null ? state.EvidenceStage : 0;
-            evidenceText.text = "证据 " + count.ToString("00") + " · 阶段 " + stage + "/3    TAB 查看";
+            evidenceText.text = "证据  " + count.ToString("00") + "    TAB";
+        }
+
+        private void ShowLocationCard()
+        {
+            if (locationGroup == null || !isActiveAndEnabled) return;
+            if (locationRoutine != null) StopCoroutine(locationRoutine);
+            locationRoutine = StartCoroutine(LocationRoutine());
+        }
+
+        private IEnumerator LocationRoutine()
+        {
+            locationGroup.alpha = 0f;
+            float t = 0f;
+            while (t < 0.22f)
+            {
+                t += Time.unscaledDeltaTime;
+                locationGroup.alpha = Mathf.Clamp01(t / 0.22f);
+                yield return null;
+            }
+            locationGroup.alpha = 1f;
+            yield return new WaitForSecondsRealtime(2.8f);
+            t = 0f;
+            while (t < 0.55f)
+            {
+                t += Time.unscaledDeltaTime;
+                locationGroup.alpha = 1f - Mathf.Clamp01(t / 0.55f);
+                yield return null;
+            }
+            locationGroup.alpha = 0f;
+            locationRoutine = null;
+        }
+
+        private void RestartHint()
+        {
+            if (hintGroup == null || !isActiveAndEnabled) return;
+            if (hintRoutine != null) StopCoroutine(hintRoutine);
+            hintRoutine = StartCoroutine(HintRoutine());
+        }
+
+        private IEnumerator HintRoutine()
+        {
+            hintGroup.alpha = 0.86f;
+            yield return new WaitForSecondsRealtime(7f);
+            float t = 0f;
+            while (t < 0.8f)
+            {
+                t += Time.unscaledDeltaTime;
+                hintGroup.alpha = 0.86f * (1f - Mathf.Clamp01(t / 0.8f));
+                yield return null;
+            }
+            hintGroup.alpha = 0f;
+            hintRoutine = null;
+        }
+
+        private IEnumerator ObjectivePulse()
+        {
+            if (objectiveGroup == null) yield break;
+            objectiveGroup.alpha = 1f;
+            yield return new WaitForSecondsRealtime(2.2f);
+            float t = 0f;
+            while (t < 0.5f)
+            {
+                t += Time.unscaledDeltaTime;
+                objectiveGroup.alpha = Mathf.Lerp(1f, 0.84f, Mathf.Clamp01(t / 0.5f));
+                yield return null;
+            }
+            objectiveGroup.alpha = 0.84f;
+            objectiveRoutine = null;
+        }
+
+        private Transform FindTransform(string name)
+        {
+            foreach (var child in GetComponentsInChildren<Transform>(true))
+                if (child.name == name) return child;
+            return null;
+        }
+
+        private TMP_Text FindText(string name)
+        {
+            var found = FindTransform(name);
+            return found != null ? found.GetComponent<TMP_Text>() : null;
         }
     }
 }
-
-

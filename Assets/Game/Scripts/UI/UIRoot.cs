@@ -80,6 +80,7 @@ namespace Embers.UI
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.OnToast += OnToast;
+                GameManager.Instance.OnEvidenceAdded += OnEvidenceAdded;
             }
         }
 
@@ -89,6 +90,7 @@ namespace Embers.UI
             if (GameManager.Instance != null)
             {
                 GameManager.Instance.OnToast -= OnToast;
+                GameManager.Instance.OnEvidenceAdded -= OnEvidenceAdded;
             }
             if (Instance == this) Instance = null;
         }
@@ -192,10 +194,15 @@ namespace Embers.UI
             Time.timeScale = 1f;
         }
 
-        // 探索交互提示（按 E 和鬼哥说话 / 查看储物箱）。
+        // 无目标调用保留底部提示；场景物件使用世界位置跟随版本。
         public void ShowPrompt(string text)
         {
             if (HUD != null) HUD.ShowPrompt(text);
+        }
+
+        public void ShowPrompt(string text, Transform target)
+        {
+            if (HUD != null) HUD.ShowPrompt(text, target);
         }
 
         // 离开触发器或进入对话时收起提示。
@@ -243,7 +250,13 @@ namespace Embers.UI
         // 把 GameManager 的 Toast 事件转给 ToastUI。
         private void OnToast(string message)
         {
+            if (!string.IsNullOrEmpty(message) && message.StartsWith("获得证据：")) return;
             if (ToastUI != null) ToastUI.Show(message);
+        }
+
+        private void OnEvidenceAdded(EvidenceDefinition definition)
+        {
+            if (ToastUI != null) ToastUI.ShowEvidence(definition);
         }
     }
 }

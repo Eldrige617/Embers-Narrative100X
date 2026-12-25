@@ -22,7 +22,7 @@ MonoBehaviour:
   - id: start
     enterGrantEvidenceIds: []
     enterTrustDelta: 0
-    enterSetFlag: 
+    enterSetFlag: warehouse_intro_done
     lines:
     - speaker: "\u65C1\u767D"
       text: "\u9E3F\u95E8\u5BB4\u4ED3\u5E93\u3002\u957F\u684C\u3002\u4E24\u628A\u6905\u5B50\u3002\u4E00\u76CF\u540A\u706F\u3002"
@@ -50,9 +50,9 @@ MonoBehaviour:
       fullscreen: {fileID: 0}
       portraitRight: 1
     choices: []
-    nextNodeId: final
+    nextNodeId: 
     enterSfx: 
-    returnToExploration: 0
+    returnToExploration: 1
   - id: final
     enterGrantEvidenceIds: []
     enterTrustDelta: 0

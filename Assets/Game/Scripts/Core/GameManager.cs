@@ -191,6 +191,14 @@ namespace Embers.Core
             Save();
         }
 
+        // 清除一次性流程标记；状态没有变化时不重复写存档。
+        public void ClearFlag(string flag)
+        {
+            if (!state.ClearFlag(flag)) return;
+            OnStateChanged?.Invoke();
+            Save();
+        }
+
         // B2 条件：信任 ≥ 50 + 左轮已上交 + 持有三件必要证据。
         // 最终选择会统一提交证据，所以这里检查“持有”，不要求提前提交。
         public bool CanUnlockB2()
@@ -264,3 +272,4 @@ namespace Embers.Core
         }
     }
 }
+

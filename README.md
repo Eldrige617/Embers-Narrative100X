@@ -1,3 +1,5 @@
+> **2026-12-25 合并说明**：已用组员最终版 余烬 最终.zip 替换工程，保留组员新增的幽灵/梁/周对峙卡牌与医院自动演出，并按用户选择恢复检查点、4帧待机动画和组员场景布局；同时保留本地 SceneTestWindow、groundMask=2048 修复和场景分组。详见 [Docs/Teammate_Final_Merge.md](Docs/Teammate_Final_Merge.md)。下方 README 中的场景数量/旧流程描述可能仍是组员原稿，以合并记录为准。
+
 # 余烬 · EMBERS
 
 > Narrative 100X · Assignment 8 · Group X  
@@ -10,10 +12,8 @@
 这是一个**可玩的 Unity 垂直切片**，不是完整游戏：
 
 - 标题 → 序章 · 残夜 → 第一章 → 第二章 → 第三章 → 三种结局的窄流程已跑通。
-- **BETA 观感可玩版**：背景自带地面负责画面，自建地面 Sprite 透明只保留 Collider；人物 Sprite 2 倍并位于画面下半区；头顶名字改为 Canvas UI 标签；第三章地面检测正常；第一章不再使用检查点。详见 [Docs/BETA_Scene_Requirements.md](Docs/BETA_Scene_Requirements.md)。
+- **BETA 观感可玩版**：背景自带地面负责画面，自建地面 Sprite 透明只保留 Collider；人物 Sprite 2 倍并位于画面下半区；头顶名字改为 Canvas UI 标签；第三章地面检测和两个检查点保留。详见 [Docs/BETA_Scene_Requirements.md](Docs/BETA_Scene_Requirements.md)。
 - **新增美术已接入**：角色立绘、老幕僚死亡 4 帧、序章剪影、章节卡、赌场道具；详见 [Flow_Placeholders.md](Docs/Flow_Placeholders.md)。
-- **场景测试窗口**：Embers / 测试 / 场景测试窗口，可跳过剧情直接播放任意场景；见 [Docs/Scene_Test_Window.md](Docs/Scene_Test_Window.md)。
-- **场景层级说明**：见 [Docs/Scene_Hierarchy_Guide.md](Docs/Scene_Hierarchy_Guide.md)。区域_* 是 HUD 区域触发器，人物请移动根节点而不是 Sprite 子物体。
 - **流程占位符清单**：见 [Docs/Flow_Placeholders.md](Docs/Flow_Placeholders.md)。缺少的美术已用 【占位：...】 文字标出。
 - **本次推进记录**：见 [Docs/Progress_Update_2026-12-12.md](Docs/Progress_Update_2026-12-12.md)。已恢复稳定场景，并加入序章、赌场后台、第二章场景链、第三章条件人物。
 - **美术素材整合记录**：见 [Docs/ArtPack_Integration.md](Docs/ArtPack_Integration.md)。
@@ -48,7 +48,7 @@
 | `A` / `D` 或方向键 | 第一章走动 |
 | `Space` | 第一章跳跃；对话中推进 / 补全打字机 |
 | `E` | 靠近鬼哥 / 储物箱时交互 |
-| `R` | 探索中回到本章出生点；对话中重置当前节点 |
+| `R` | 探索中回到最近检查点；对话中重置当前节点 |
 | 鼠标左键 | 推进对话 |
 | `1` / `2` / `3` 或点击 | 选择选项 |
 | `Tab` | 证据公文包 |
@@ -64,7 +64,7 @@ Boot（标题）
        └─ 自动进入 Chapter01_Parking
             ├─ 停车场：走到鬼哥面前，按 E
             ├─ 鬼哥：警告 / 可选「收条」→ ghost_talked → 返回探索
-            ├─ 后巷
+            ├─ 后巷 / 检查点
             ├─ 仓库外：按 E 打开储物箱，拿密信
             ├─ 回到探索，走到仓库外梁警官面前按 E
             ├─ 梁：交信 / 留信；告知周伯异常，请你协助收集证据
@@ -101,7 +101,7 @@ Assets/Game/
     ├── Data/            # StoryChapter / EvidenceDefinition / EvidenceCatalog
     ├── Story/           # StoryPlayer / BootController / EndingController
     ├── UI/              # UIRoot / HUD / Dialogue / Evidence / Pause / Ending / FontProvider
-    └── World/           # PlayerMotor2D / Interactable / DeathZone / CameraFollow2D
+    └── World/           # PlayerMotor2D / Interactable / Checkpoint / DeathZone / CameraFollow2D
 ```
 
 ## 编辑器工具
@@ -114,7 +114,7 @@ Assets/Game/
 ## 已验证
 
 - `Embers / 2. Validate Scaffold`：5 场景、3 章、证据目录、状态逻辑、UI 节点全部通过。
-- 运行时冒烟：Boot → Chapter01 玩家/鬼哥/储物箱正常；鬼哥对话结束回探索；储物箱可开启；死亡后回出生点，`deaths +1`。
+- 运行时冒烟：Boot → Chapter01 玩家/鬼哥/储物箱/检查点/死亡区正常；鬼哥对话结束回探索；储物箱可开启；死亡后回检查点，`deaths +1`。
 
 ## 交付物
 

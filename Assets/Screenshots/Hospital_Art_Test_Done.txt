@@ -1,0 +1,1 @@
+PASS: hospital floor, horizontal movement, bed exclusion, right boundary and UI verified.

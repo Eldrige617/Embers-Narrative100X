@@ -246,11 +246,15 @@ namespace Embers.EditorTools
                     "TitlePanel/NewGameButton", "TitlePanel/ContinueButton", "TitlePanel/QuitButton",
                     "HUDPanel/ChapterText", "HUDPanel/EvidenceText",
                     "DialoguePanel/NameText", "DialoguePanel/BodyText", "DialoguePanel/Choices/Choice0",
-                    "EvidencePanel/Row0/Name", "EvidencePanel/Row3/Stamp", "EvidencePanel/CloseButton", "PausePanel/ResumeButton", "EndingPanel/EndingTitle", "Toast/ToastText"
+                    "EvidencePanel/Row0/Name", "EvidencePanel/Row3/Stamp", "EvidencePanel/CloseButton", "PausePanel/ResumeButton", "EndingPanel/EndingTitle"
                 })
                 {
                     if (uiPrefab.transform.Find(path) == null) errors.Add("UIRoot missing: " + path);
                 }
+                // 组员版的 ToastText 被放进 NoticeGroup；两种层级都接受。
+                if (uiPrefab.transform.Find("Toast/ToastText") == null &&
+                    uiPrefab.transform.Find("Toast/NoticeGroup/ToastText") == null)
+                    errors.Add("UIRoot missing: Toast/ToastText");
                 if (uiPrefab.GetComponent<UIRoot>() == null) errors.Add("UIRoot component missing");
             }
 
@@ -457,7 +461,7 @@ namespace Embers.EditorTools
         {
             var letter = MakeEvidence("Evidence_Letter", "letter", "周伯手写密信", "周伯勾结外部势力、策划山联内乱的手写密信。", "鬼哥储物箱", true, 1);
             var ledger = MakeEvidence("Evidence_Ledger", "ledger", "财务账本残页", "周伯挪用山联资产、收买内线的账目残页。", "红姐交付", true, 2);
-            var tape = MakeEvidence("Evidence_Tape", "tape", "目击证人录音磁带", "老幕僚录下的周伯酒后自白。", "和胜联据点", true, 3);
+            var tape = MakeEvidence("Evidence_Tape", "tape", "目击证人录音磁带", "老幕僚录下的周伯酒后自白。", "永昌泰医院 · 红姐交付", true, 3);
             var revolver = MakeEvidence("Evidence_Revolver", "revolver", "父亲旧左轮", "沈父遗物，也是本案凶器。上交或扣下，决定结局。", "随身携带", true, 4);
             var receipt = MakeEvidence("Evidence_Receipt", "receipt", "鬼哥收受好处的收条", "揭露鬼哥与周伯利益交易的收条。", "赌场后台", false, 5);
             var roster = MakeEvidence("Evidence_Roster", "roster", "帮派人员花名册", "周伯团伙骨干名单。", "红姐情报", false, 6);
@@ -797,8 +801,7 @@ namespace Embers.EditorTools
             hide.nextNodeId = "submit";
 
             var submit = N("submit");
-            submit.enterGrantEvidenceIds.Add("ledger");
-            submit.enterGrantEvidenceIds.Add("tape");
+            // 账本和磁带由医院导演在整段主线结束后统一发放，避免对话未结束就提前入包。
             submit.lines.Add(L("旁白", "红姐把账本和磁带放在床头柜上，没进门。"));
             submit.lines.Add(L("沈烬", "山联的账。还有老幕僚死前录的那段话。", s["face_calm"]));
             submit.lines.Add(L("旁白", "证据先收好。走廊尽头，梁警官还在等。"));
@@ -946,7 +949,6 @@ namespace Embers.EditorTools
             var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
                 "Assets/Game/Animation/少年沈烬/沈状态机.controller");
             if (controller != null) animator.runtimeAnimatorController = controller;
-            animator.applyRootMotion = false;
             var animation = spriteGo.AddComponent<PlayerAnimationController>();
             animation.animator = animator;
             animation.playerMotor = motor;
@@ -1609,56 +1611,8 @@ namespace Embers.EditorTools
             if (boot) new GameObject("BootController").AddComponent<BootController>();
             if (ending) new GameObject("EndingController").AddComponent<EndingController>();
 
-            OrganizeSceneHierarchy();
-
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, Scenes + "/" + name + ".unity");
-        }
-
-        // 所有场景统一挂到“场景”根下，按环境/人物/交互/区域/系统分组。
-        private static void OrganizeSceneHierarchy()
-        {
-            var scene = SceneManager.GetActiveScene();
-            var sceneRoot = new GameObject("场景").transform;
-            var groups = new Dictionary<string, Transform>();
-
-            Transform Group(string name)
-            {
-                if (groups.TryGetValue(name, out var existing)) return existing;
-                var go = new GameObject(name);
-                go.transform.SetParent(sceneRoot, false);
-                groups[name] = go.transform;
-                return go.transform;
-            }
-
-            var roots = scene.GetRootGameObjects();
-            foreach (var go in roots)
-            {
-                if (go == null || go.transform == sceneRoot) continue;
-                if (go.name == "GameManager" || go.name == "UIRoot") continue;
-
-                string group = null;
-                var n = go.name;
-                if (n.StartsWith("Background") || n.StartsWith("背景") ||
-                    n.StartsWith("Ground") || n.StartsWith("Boundary"))
-                    group = "环境";
-                else if (n == "Player" || n.StartsWith("NPC_") || n.StartsWith("序章_") ||
-                         n == "GhostNPC" || n == "赌场_龙套" || n == "帮派龙套" ||
-                         n.StartsWith("据点_"))
-                    group = "人物";
-                else if (n.StartsWith("Checkpoint") || n == "StorageBox" ||
-                         n == "Parking_CasinoDoor" || n == "Casino_Exit" ||
-                         n == "Link_Exit" || n == "赌场_收条")
-                    group = "交互";
-                else if (n.StartsWith("区域_"))
-                    group = "区域";
-                else if (n == "Main Camera" || n == "StoryPlayer" ||
-                         n == "BootController" || n == "EndingController" ||
-                         n == "Chapter03_Cast")
-                    group = "系统";
-
-                if (group != null) go.transform.SetParent(Group(group), true);
-            }
         }
 
         // 第一章探索层：三段地面/两个坑/两个检查点/鬼哥/储物箱/相机。
@@ -1667,7 +1621,7 @@ namespace Embers.EditorTools
             // 三块背景：停车场 → 后巷 → 仓库外，保证走到最右侧仍有画面。
             for (int i = 1; i <= 2; i++)
             {
-                var bg = new GameObject(i == 1 ? "背景_后巷" : "背景_仓库外", typeof(SpriteRenderer));
+                var bg = new GameObject(i == 1 ? "Background_RoomB" : "Background_RoomC", typeof(SpriteRenderer));
                 var bgsr = bg.GetComponent<SpriteRenderer>();
                 bgsr.sprite = s["parking"];
                 bgsr.color = Color.white;
@@ -1696,7 +1650,9 @@ namespace Embers.EditorTools
             var liang = BuildNpc("梁警官", "梁警官", new Vector3(30.2f, -3.2f, 0f));
             BindNpcInteractable(liang, story, motor, "liang", "按 E 和梁警官说话", "crate_opened", "先打开储物箱，再和梁警官说话。");
 
-            // 第一章不使用检查点；死亡后回到本章出生点。
+            CreateCheckpoint("Checkpoint_A", 4f, -3.2f, "cp01", s);
+            CreateCheckpoint("Checkpoint_B", 17f, -3.2f, "cp02", s);
+
             var crate = new GameObject("StorageBox", typeof(SpriteRenderer), typeof(BoxCollider2D), typeof(Interactable));
             crate.transform.position = new Vector3(28f, -2.42f, 0f);
             crate.transform.localScale = Vector3.one * 0.65f;
@@ -1713,9 +1669,9 @@ namespace Embers.EditorTools
             inter.player = motor;
             inter.startNodeId = "start";
 
-            CreateRoomZone("区域_后巷", 12.2f, "后巷 · 23:58", "找到鬼哥的储物箱。");
-            CreateRoomZone("区域_仓库外", 22.6f, "仓库外 · 00:06", "找到鬼哥的储物箱。");
-            CreateRoomZone("区域_梁警官_停车场", 29.2f, "仓库外 · 00:10", "和梁警官说话。");
+            CreateRoomZone("Room_B", 12.2f, "后巷 · 23:58", "找到鬼哥的储物箱。");
+            CreateRoomZone("Room_C", 22.6f, "仓库外 · 00:06", "找到鬼哥的储物箱。");
+            CreateRoomZone("Room_Liang", 29.2f, "仓库外 · 00:10", "和梁警官说话。");
 
             var follow = camGo.AddComponent<CameraFollow2D>();
             follow.target = player.transform;
@@ -1743,7 +1699,7 @@ namespace Embers.EditorTools
 
             var liang = BuildNpc("梁警官", "梁警官", new Vector3(5.0f, -3.2f, 0f));
             BindNpcInteractable(liang, story, motor, "liang", "按 E 和梁警官说话", "qi_talked", "先和阿七谈谈。");
-            CreateRoomZone("区域_梁警官_医院", 4.2f, "走廊 · 02:40", "和梁警官说话。");
+            CreateRoomZone("Room_Liang", 4.2f, "走廊 · 02:40", "和梁警官说话。");
 
             var follow = camGo.AddComponent<CameraFollow2D>();
             follow.target = player.transform;
@@ -1793,7 +1749,6 @@ namespace Embers.EditorTools
         {
             var root = new GameObject(name);
             root.transform.position = position;
-            root.AddComponent<SceneActorMarker>();
             // BETA 观感但可玩：根节点保持 1，只放大 Sprite 并重新对齐脚底。
             root.transform.localScale = Vector3.one;
             var gameVisual = rootScale > 1.01f;
@@ -1826,7 +1781,7 @@ namespace Embers.EditorTools
 
             CreateSceneDoor("Link_Exit", s["platform"], new Vector3(8.4f, -3.2f, 0f),
                 nextScene, "按 E 继续", "继续前进", nextScene);
-            CreateRoomZone("区域_过渡", 0f, location, objective);
+            CreateRoomZone("Room_Link", 0f, location, objective);
 
             var follow = camGo.AddComponent<CameraFollow2D>();
             follow.target = player.transform;
@@ -1864,7 +1819,7 @@ namespace Embers.EditorTools
             cast.qi = qi;
             cast.hong = hong;
 
-            CreateRoomZone("区域_布场", -2f, "和胜联 · 旧唐楼外", "把证据交给梁警官。");
+            CreateRoomZone("Room_Stronghold", -2f, "和胜联 · 旧唐楼外", "把证据交给梁警官。");
 
             var follow = camGo.AddComponent<CameraFollow2D>();
             follow.target = player.transform;
@@ -1890,7 +1845,13 @@ namespace Embers.EditorTools
             CreatePrologueActor("赌场_龙套", s["gang"], new Vector3(4.6f, -3.2f, 0f),
                 new Color(0.75f, 0.7f, 0.62f, 0.9f), 4, 2.0f);
 
-            // 背景已经画了完整桌面道具，不再叠加独立筹码/骰子/酒杯，避免层叠杂乱。
+            CreateDecorSprite("赌场_筹码", s["casino_chips"], new Vector3(-2.6f, -2.9f, 0f), 0.42f);
+            CreateDecorSprite("赌场_骰子", s["casino_dice"], new Vector3(-1.8f, -2.7f, 0f), 0.34f);
+            CreateDecorSprite("赌场_扑克", s["casino_cards"], new Vector3(0.2f, -2.75f, 0f), 0.42f);
+            CreateDecorSprite("赌场_麻将", s["casino_mahjong"], new Vector3(1.0f, -2.8f, 0f), 0.38f);
+            CreateDecorSprite("赌场_酒杯", s["casino_glass"], new Vector3(3.0f, -2.6f, 0f), 0.32f);
+            CreateDecorSprite("赌场_烟灰缸", s["casino_ashtray"], new Vector3(4.0f, -2.7f, 0f), 0.34f);
+
             CreateEvidencePickup("赌场_收条", s["papers"], new Vector3(-3.8f, -2.6f, 0f),
                 story, motor, "receipt", "按 E 拿起收条");
             CreateSceneDoor("Casino_Exit", s["platform"], new Vector3(8.4f, -3.2f, 0f),
@@ -1901,6 +1862,16 @@ namespace Embers.EditorTools
             follow.minX = -0.2f;
             follow.maxX = 0.2f;
             follow.fixedY = 1.2f;
+        }
+
+        private static void CreateDecorSprite(string name, Sprite sprite, Vector3 position, float scale)
+        {
+            var go = new GameObject(name, typeof(SpriteRenderer));
+            go.transform.position = position;
+            go.transform.localScale = Vector3.one * scale;
+            var sr = go.GetComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.sortingOrder = 3;
         }
 
         private static void CreateEvidencePickup(string name, Sprite sprite, Vector3 position,
@@ -1993,7 +1964,6 @@ namespace Embers.EditorTools
             var animator = spriteGo.GetComponent<Animator>();
             var controllerPath = "Assets/Game/Animation/" + character + "/" + character + "_Idle.controller";
             animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(controllerPath);
-            animator.applyRootMotion = false;
             if (animator.runtimeAnimatorController == null)
                 Debug.LogWarning("[Embers] NPC 缺少 Idle Controller: " + controllerPath);
 
@@ -2090,6 +2060,28 @@ namespace Embers.EditorTools
 
             var label = root.AddComponent<NpcNameLabel>();
             label.displayName = "鬼哥";
+        }
+
+        private static void CreateCheckpoint(string name, float x, float groundY, string id, Dictionary<string, Sprite> s)
+        {
+            var go = new GameObject(name, typeof(SpriteRenderer), typeof(BoxCollider2D), typeof(Checkpoint));
+            go.transform.position = new Vector3(x, groundY + 0.88f, 0f);
+            go.transform.localScale = Vector3.one * 0.9f;
+            var sr = go.GetComponent<SpriteRenderer>();
+            sr.sprite = s["checkpoint"];
+            sr.sortingOrder = 3;
+            var col = go.GetComponent<BoxCollider2D>();
+            col.isTrigger = true;
+            col.size = new Vector2(1.8f, 2.2f);
+
+            var respawn = new GameObject("RespawnPoint");
+            respawn.transform.SetParent(go.transform, false);
+            respawn.transform.localPosition = new Vector3(0f, -0.88f / 0.9f, 0f);
+
+            var cp = go.GetComponent<Checkpoint>();
+            cp.id = id;
+            cp.respawnPoint = respawn.transform;
+            cp.lamp = sr;
         }
 
         private static void CreateRoomZone(string name, float x, string location, string objective)

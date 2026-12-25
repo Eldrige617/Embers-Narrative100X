@@ -70,6 +70,7 @@ NPC Sprite localY = 2.448
 ```text
 玩家根节点 y = -3.2
 NPC 根节点 y = -3.2
+Checkpoint_A/B y = -3.2
 储物箱 y = -2.42
 赌场收条 y = -2.6
 ```
@@ -143,7 +144,7 @@ found=周伯(True) 梁警官(True) 沈烬(True)
 
 ---
 
-## 5. 第三章与死亡重生
+## 5. 第三章与检查点
 
 ### 第三章
 
@@ -153,9 +154,14 @@ found=周伯(True) 梁警官(True) 沈烬(True)
 motor.groundMask = 1 << 11;
 ```
 
-### 第一章检查点
+### 检查点
 
-第一章不使用检查点；死亡后回到本章出生点。
+`Checkpoint_B` 恢复：
+
+```text
+Checkpoint_A x=4, y=-3.2
+Checkpoint_B x=17, y=-3.2
+```
 
 ---
 
@@ -170,7 +176,7 @@ motor.groundMask = 1 << 11;
 | 相机 | 5.4 | **5.4** |
 | 名字 | 世界空间 TMP，易被遮 | **Canvas UI 标签** |
 | 第三章 groundMask | 0 | **1 << 11** |
-| 第一章检查点 | 有 | **不使用** |
+| Checkpoint_B | 删除 | **恢复** |
 
 保留：
 
@@ -183,7 +189,7 @@ motor.groundMask = 1 << 11;
 
 - 正常移动/跳跃
 - 正常地面检测
-- 死亡后回本章出生点
+- 两个检查点
 - 名字可见
 
 ---
@@ -237,6 +243,6 @@ Assets/Game/Scenes/Chapter03_Warehouse.unity
 - **2 倍人物**位于画面下半区
 - **Canvas 名字标签**显示在头顶
 - 第三章正常检测地面
-- 死亡后回本章出生点都在
+- 两个检查点都在
 
 这版保留了 BETA 的大人物观感，同时恢复了正常可玩性和头顶名字。

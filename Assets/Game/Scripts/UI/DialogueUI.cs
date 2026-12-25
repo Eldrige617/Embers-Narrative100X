@@ -21,6 +21,7 @@ namespace Embers.UI
         private TMP_Text nameText;
         private TMP_Text bodyText;
         private Image portrait;
+        private CanvasGroup portraitGroup;
         private Image fullscreenCg;
         private GameObject choicesRoot;
         private TMP_Text continueHint;
@@ -37,6 +38,8 @@ namespace Embers.UI
             nameText = FindText("NameText");
             bodyText = FindText("BodyText");
             portrait = FindImage("PortraitFrame/Portrait");
+            var portraitFrame = transform.Find("PortraitFrame");
+            if (portraitFrame != null) portraitGroup = portraitFrame.GetComponent<CanvasGroup>();
             continueHint = FindText("ContinueHint");
 
             // 全屏 CG 放在 Canvas 最底层：序章剪影/死亡演出/章节卡。
@@ -85,6 +88,7 @@ namespace Embers.UI
         public void ShowLine(StoryLine line)
         {
             gameObject.SetActive(true);
+            if (bodyText != null) bodyText.gameObject.SetActive(true);
             if (choicesRoot != null) choicesRoot.SetActive(false);
             if (continueHint != null) continueHint.gameObject.SetActive(false);
 
@@ -94,6 +98,7 @@ namespace Embers.UI
                 portrait.sprite = line.portrait;
                 portrait.enabled = line.portrait != null;
                 portrait.preserveAspect = true;
+                if (portraitGroup != null) portraitGroup.alpha = line.portrait != null ? 1f : 0f;
             }
             if (fullscreenCg != null)
             {
@@ -138,6 +143,7 @@ namespace Embers.UI
             if (typing != null) StopCoroutine(typing);
             IsTyping = false;
             if (continueHint != null) continueHint.gameObject.SetActive(false);
+            if (bodyText != null) bodyText.gameObject.SetActive(false);
             if (choicesRoot == null) return;
             choicesRoot.SetActive(true);
 
@@ -154,7 +160,7 @@ namespace Embers.UI
                 bool locked = choice.requiresB2 && GameManager.Instance != null && !GameManager.Instance.CanUnlockB2();
                 if (label != null)
                 {
-                    label.text = (i + 1).ToString("00") + "   " + choice.text + (locked ? "   [条件不足]" : "");
+                    label.text = (i + 1).ToString("00") + "   " + choice.text + (locked ? "   [需要完整证据链与信任]" : "");
                     label.color = locked ? new Color(0.55f, 0.5f, 0.44f) : new Color(0.91f, 0.87f, 0.79f);
                 }
 
@@ -193,5 +199,6 @@ namespace Embers.UI
         }
     }
 }
+
 
 

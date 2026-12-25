@@ -1,9 +1,3 @@
-// ============================================================
-// 《余烬》EMBERS · Unity 2D 叙事原型
-// 文件：SceneDoor.cs
-// 职责：靠近后按 E 切换到另一个场景（如停车场 ↔ 赌场后台）。
-// 说明：不负责剧情状态；只做场景跳转，状态由 GameManager 持有。
-// ============================================================
 using Embers.Core;
 using Embers.UI;
 using UnityEngine;
@@ -14,7 +8,6 @@ namespace Embers.World
     public class SceneDoor : MonoBehaviour
     {
         public string targetScene;
-        // 可选：过渡场景跳转时同步存档章节，避免“继续”读回上一张地图。
         public string targetChapter;
         public string prompt = "按 E 进入";
         public string requiredFlag;
@@ -54,7 +47,7 @@ namespace Embers.World
         {
             if (!other.CompareTag("Player")) return;
             inside = true;
-            if (UIRoot.Instance != null) UIRoot.Instance.ShowPrompt(prompt);
+            if (UIRoot.Instance != null) UIRoot.Instance.ShowPrompt(prompt, transform);
         }
 
         private void OnTriggerExit2D(Collider2D other)

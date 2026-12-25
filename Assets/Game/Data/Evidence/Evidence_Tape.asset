@@ -15,6 +15,6 @@ MonoBehaviour:
   id: tape
   displayName: "\u76EE\u51FB\u8BC1\u4EBA\u5F55\u97F3\u78C1\u5E26"
   description: "\u8001\u5E55\u50DA\u5F55\u4E0B\u7684\u5468\u4F2F\u9152\u540E\u81EA\u767D\u3002"
-  source: "\u548C\u80DC\u8054\u636E\u70B9"
+  source: "\u6C38\u660C\u6CF0\u533B\u9662 \xB7 \u7EA2\u59D0\u4EA4\u4ED8"
   required: 1
   order: 3

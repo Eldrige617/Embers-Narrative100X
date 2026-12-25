@@ -180,9 +180,7 @@ MonoBehaviour:
     enterSfx: 
     returnToExploration: 0
   - id: submit
-    enterGrantEvidenceIds:
-    - ledger
-    - tape
+    enterGrantEvidenceIds: []
     enterTrustDelta: 0
     enterSetFlag: 
     lines:

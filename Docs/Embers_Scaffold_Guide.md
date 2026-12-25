@@ -38,7 +38,7 @@
 | A / D 或方向键 | 第一章走动 |
 | Space | 第一章跳跃；对话中推进/补全文本 |
 | E | 靠近鬼哥/阿七/周伯/梁警官/储物箱时交互 |
-| R | 探索中回本章出生点；对话中重置当前节点 |
+| R | 探索中回最近检查点；对话中重置当前节点 |
 | 鼠标左键 | 推进对话 |
 | 鼠标点击选项 / 1 2 3 | 选择选项 |
 | Tab | 打开/关闭证据公文包 |
@@ -159,7 +159,7 @@ Assets/Game/
 - Assets/Game/Prefabs/Player.prefab：Rigidbody2D + BoxCollider2D + SpriteRenderer（使用 char_shen_sprite）。
 - Chapter01_Parking 已加入连续 Ground、Player、StorageBox、梁警官、两个 Checkpoint、RoomZone；StoryPlayer.autoStart = false，由鬼哥/储物箱/梁警官交互启动。
 - Chapter02/03 已加入单屏 Ground、Player、可对话 NPC；对话结束后回到探索，再找梁警官/周伯继续。
-- 第一章不使用检查点；死亡会淡出，GameState.deaths +1，再从本章出生点淡入。第一章已经没有深坑。
+- 检查点会记录重生点并点亮灯；死亡会淡出，GameState.deaths +1，再从最近检查点淡入。第一章已经没有深坑。
 - 第二章/第三章已套用同一套探索结构；角色头顶名字用 NpcNameLabel 生成。
 
 ### 任务 C｜UI 动效与适配（约 0.5 天）
@@ -278,7 +278,7 @@ GameManager.Instance.Toast("获得证据：手写密信");
 - [ ] 第一章左侧暗门可进赌场后台，拿收条后回停车场。
 - [ ] 第二章按 小店 → 货仓 → 医院 → 据点 顺序推进。
 - [ ] 第三章鬼哥/龙套必出；信任 ≥ 50 时阿七/红姐到场。
-- [ ] 三章 A/D 能走动、Space 能跳跃；第一章死亡后回本章出生点。
+- [ ] 三章 A/D 能走动、Space 能跳跃；第一章检查点可激活，死亡后回最近检查点。
 - [ ] 先和鬼哥说话后，储物箱才可交互；开箱后回探索，走到梁警官面前按 E。
 - [ ] 第二章走到阿七面前按 E 开始对话；结束后回探索，再到梁警官面前按 E。
 - [ ] 第三章先和梁警官谈，再走到周伯面前按 E 入席。

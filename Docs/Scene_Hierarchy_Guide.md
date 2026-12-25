@@ -1,6 +1,6 @@
 # 场景层级与位置/动画调整说明
 
-- 日期：2026-12-12
+- 日期：2026-12-12（2026-12-25 合并组员最终版后更新）
 - 适用：`D:\Unity 2D\Narrative`
 
 ---
@@ -198,9 +198,9 @@ Background
 场景
 ├─ 环境      Background / 背景_后巷 / 背景_仓库外 / Ground_* / Boundary_*
 ├─ 人物      Player / NPC_* / GhostNPC / 序章_* / 赌场_龙套 / 帮派龙套
-├─ 交互      StorageBox / 门 / 收条
+├─ 交互      Checkpoint_* / StorageBox / 门 / 收条
 ├─ 区域      区域_后巷 / 区域_仓库外 / 区域_梁警官_* / 区域_过渡 / 区域_布场
-└─ 系统      Main Camera / StoryPlayer / BootController / EndingController / Chapter03_Cast
+└─ 系统      Main Camera / StoryPlayer / BootController / EndingController / Chapter03_Cast / ConfrontationStoryReturn / HospitalCinematicDirector / WorldInteractionPrompt
 `
 
 GameManager、UIRoot 保持独立根节点，不放进“场景”组。
@@ -212,10 +212,13 @@ Background_RoomB → 背景_后巷
 Background_RoomC → 背景_仓库外
 `
 
-所有 10 个场景已重新生成并验证可加载：
+所有原 10 个场景（以及对峙 3 场景）已验证可加载：
 
 `	ext
 Prologue / Chapter01_Parking / Chapter01_Casino / Chapter02_Shop /
 Chapter02_Storehouse / Chapter02_Hospital / Chapter02_Stronghold /
 Chapter03_Warehouse / Ending / Boot
+Confrontation_01_Ghost / Confrontation_02_Liang / Confrontation_03_Zhou
 `
+
+3 个对峙场景保持组员原始层级，不套用“场景/环境/人物”分组；原 10 个场景保留分组。

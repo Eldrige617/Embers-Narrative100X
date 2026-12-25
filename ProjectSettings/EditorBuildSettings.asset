@@ -35,4 +35,13 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Game/Scenes/Ending.unity
     guid: 75826fe1a81ab9b48a35766d4184e145
+  - enabled: 1
+    path: Assets/Game/Scenes/Confrontation/Confrontation_01_Ghost.unity
+    guid: 4ba7e368e00fc354b908cfa9a0511386
+  - enabled: 1
+    path: Assets/Game/Scenes/Confrontation/Confrontation_02_Liang.unity
+    guid: 8fa90026176870948ab7bdbdb71342a9
+  - enabled: 1
+    path: Assets/Game/Scenes/Confrontation/Confrontation_03_Zhou.unity
+    guid: 33ad8af1aa1bc914885142be0bb56fe3
   m_configObjects: {}

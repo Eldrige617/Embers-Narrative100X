@@ -31,6 +31,9 @@ namespace Embers.EditorTools
             "Chapter02_Hospital",
             "Chapter02_Stronghold",
             "Chapter03_Warehouse",
+            "Confrontation_01_Ghost",
+            "Confrontation_02_Liang",
+            "Confrontation_03_Zhou",
             "Ending"
         };
 
@@ -159,6 +162,9 @@ namespace Embers.EditorTools
             }
             if (preset == Preset.第二章布场 || preset == Preset.第三章)
             {
+                state.SetFlag("ghost_talked");
+                state.SetFlag("ghost_confrontation_complete");
+                state.SetFlag("hospital_main_evidence_received");
                 state.SetFlag("liang_final_talked");
             }
             if (preset == Preset.结局A) state.SetFlag("ending_a");
@@ -184,6 +190,9 @@ namespace Embers.EditorTools
                 case "Chapter02_Hospital": return "Chapter02_Hospital";
                 case "Chapter02_Stronghold": return "Chapter02_Stronghold";
                 case "Chapter03_Warehouse": return "Chapter03_Warehouse";
+                case "Confrontation_01_Ghost": return "Confrontation_01_Ghost";
+                case "Confrontation_02_Liang": return "Confrontation_02_Liang";
+                case "Confrontation_03_Zhou": return "Confrontation_03_Zhou";
                 case "Ending": return "Ending";
                 default: return "Boot";
             }

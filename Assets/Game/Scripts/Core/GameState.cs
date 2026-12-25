@@ -9,6 +9,18 @@ using System.Collections.Generic;
 
 namespace Embers.Core
 {
+    // 单个对手的对峙进度：每张牌每场只能用一次，出牌次数与结果都可存档。
+    [Serializable]
+    public class ConfrontationRecord
+    {
+        public string opponentId;
+        public int score;
+        public int playsUsed;
+        public bool resolved;
+        public bool success;
+        public List<string> usedEvidenceIds = new List<string>();
+    }
+
     /// <summary>
     /// 全局剧情状态。纯数据类，不依赖场景，便于存档与编辑器测试。
     /// </summary>
@@ -29,6 +41,21 @@ namespace Embers.Core
         public List<string> flags = new List<string>();
         // 死亡次数；暂停界面显示。
         public int deaths;
+        // 鬼哥、梁警官、周伯的对峙进度；旧存档没有该列表时会自动初始化。
+        public List<ConfrontationRecord> confrontations = new List<ConfrontationRecord>();
+
+        public ConfrontationRecord GetConfrontation(string opponentId)
+        {
+            if (confrontations == null) confrontations = new List<ConfrontationRecord>();
+            var record = confrontations.Find(item => item != null && item.opponentId == opponentId);
+            if (record == null)
+            {
+                record = new ConfrontationRecord { opponentId = opponentId };
+                confrontations.Add(record);
+            }
+            if (record.usedEvidenceIds == null) record.usedEvidenceIds = new List<string>();
+            return record;
+        }
 
         // 证据阶段：0 未拿到密信，1 拿到密信，3 拿到账本+磁带。
         // 目标流程里的 0→1 与 2→3 用这个派生值展示，不额外存一份容易失同步的字段。
@@ -88,6 +115,12 @@ namespace Embers.Core
             if (!string.IsNullOrEmpty(flag) && !flags.Contains(flag)) flags.Add(flag);
         }
 
+        // 清除一次性流程标记，例如医院卡牌对峙的待完成状态。
+        public bool ClearFlag(string flag)
+        {
+            return !string.IsNullOrEmpty(flag) && flags.Remove(flag);
+        }
+
         // 清空全部进度；保留给测试/新游戏使用。
         public void Reset()
         {
@@ -98,6 +131,8 @@ namespace Embers.Core
             revolverHandedIn = false;
             flags.Clear();
             deaths = 0;
+            if (confrontations != null) confrontations.Clear();
         }
     }
 }
+
