@@ -99,7 +99,7 @@ namespace Embers.Confrontation
                 darkCard ? new Color(0.78f, 0.65f, 0.43f) : new Color(0.30f, 0.22f, 0.13f);
             if (statusText != null)
             {
-                statusText.text = handedIn ? "已上交" : used ? "本场已用" : owned ? "可出示" : "尚未持有";
+                statusText.text = handedIn ? "已上交" : used ? "这场用过" : owned ? "能出" : "还没拿到";
                 statusText.color = used || handedIn ? new Color(0.88f, 0.48f, 0.30f) : owned
                     ? darkCard ? new Color(0.48f, 0.84f, 0.70f) : new Color(0.12f, 0.38f, 0.27f)
                     : new Color(0.55f, 0.55f, 0.52f);

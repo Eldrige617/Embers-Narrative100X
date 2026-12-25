@@ -101,7 +101,7 @@ namespace Embers.UI
 
             if (optionalLine != null)
             {
-                var sb = new StringBuilder("可选证据：");
+                var sb = new StringBuilder("额外证据：");
                 sb.Append(optional.Count > 0 ? string.Join("  /  ", optional) : "无");
                 optionalLine.text = sb.ToString();
             }
@@ -110,7 +110,7 @@ namespace Embers.UI
             {
                 noteText.text = gm.CanUnlockB2()
                     ? "证据链完整。\n鸿门宴上，你可以选择配合警方。"
-                    : "还差一些东西。\n信任、证据，或者那把左轮。";
+                    : "还差点东西。\n要么是信任，要么是证据，要么是那把左轮。";
             }
         }
 

@@ -160,7 +160,7 @@ namespace Embers.UI
                 bool locked = choice.requiresB2 && GameManager.Instance != null && !GameManager.Instance.CanUnlockB2();
                 if (label != null)
                 {
-                    label.text = (i + 1).ToString("00") + "   " + choice.text + (locked ? "   [需要完整证据链与信任]" : "");
+                    label.text = (i + 1).ToString("00") + "   " + choice.text + (locked ? "   [证据链和信任还不够]" : "");
                     label.color = locked ? new Color(0.55f, 0.5f, 0.44f) : new Color(0.91f, 0.87f, 0.79f);
                 }
 
@@ -171,7 +171,7 @@ namespace Embers.UI
                     if (UIRoot.Instance != null) UIRoot.Instance.PlayClick();
                     if (locked && GameManager.Instance != null)
                     {
-                        GameManager.Instance.Toast("证据链或信任不足。");
+                        GameManager.Instance.Toast("证据还不够，信任也不够。");
                         return;
                     }
                     choicesRoot.SetActive(false);

@@ -667,17 +667,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0bfebbc57d443ca49871fcb95d195ac9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  prompt: "\u6309 E \u5165\u5E2D"
+  prompt: "\u6309 E \u5750\u4E0B\u6765"
   startNodeId: start
   requiredFlag: 
-  requiredFlagHint: "\u5148\u548C\u9B3C\u54E5\u8C08\u8C08\u3002"
+  requiredFlagHint: "\u5148\u53BB\u627E\u9B3C\u54E5\u804A\u804A\u3002"
   storyPlayer: {fileID: 1467545605}
   player: {fileID: 681021339}
   disableAfterUse: 1
   confrontationAfterUse: 1
   skipDialogueAndLaunchConfrontation: 0
   dialogueCompletedFlag: warehouse_intro_done
-  confrontationPrompt: "\u6309 E \u5411\u5468\u4F2F\u51FA\u793A\u8BC1\u636E"
+  confrontationPrompt: "\u6309 E \u628A\u8BC1\u636E\u4EAE\u7ED9\u5468\u4F2F"
   opponentId: zhou
   confrontationScene: Confrontation_03_Zhou
   returnSceneName: Chapter03_Warehouse

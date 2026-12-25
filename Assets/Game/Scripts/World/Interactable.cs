@@ -16,10 +16,10 @@ namespace Embers.World
     public class Interactable : MonoBehaviour
     {
         [Header("Dialogue")]
-        public string prompt = "按 E 查看";
+        public string prompt = "按 E 看看";
         public string startNodeId = "start";
         public string requiredFlag;
-        public string requiredFlagHint = "先和鬼哥谈谈。";
+        public string requiredFlagHint = "先去找鬼哥聊聊。";
         public StoryPlayer storyPlayer;
         public PlayerMotor2D player;
         public bool disableAfterUse = true;
@@ -28,7 +28,7 @@ namespace Embers.World
         public bool confrontationAfterUse;
         public bool skipDialogueAndLaunchConfrontation;
         public string dialogueCompletedFlag;
-        public string confrontationPrompt = "按 E 出示证据";
+        public string confrontationPrompt = "按 E 把证据亮出来";
         public string opponentId;
         public string confrontationScene;
         public string returnSceneName;

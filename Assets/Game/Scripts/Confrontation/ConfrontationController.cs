@@ -206,22 +206,22 @@ namespace Embers.Confrontation
             var reaction = definition.GetReaction(evidenceId);
             if (reaction == null)
             {
-                ui.ShowReaction("这张牌尚未配置对当前角色的效果。");
+                ui.ShowReaction("这张证据对他还没什么用。");
                 return;
             }
             if (IsRevolverHandedIn(evidenceId))
             {
-                ui.ShowReaction("左轮已经交给梁警官，不能再作为特殊牌出示。");
+                ui.ShowReaction("左轮已经交给梁警官了，不能再拿出来。");
                 return;
             }
             if (!OwnsEvidence(evidenceId))
             {
-                ui.ShowReaction("你还没有这件证据。先在探索流程中找到它。");
+                ui.ShowReaction("这件证据你还没拿到。先去前面找找。");
                 return;
             }
             if (record.usedEvidenceIds.Contains(evidenceId))
             {
-                ui.ShowReaction("这件证据在本场已经出示过，换一张或结束对峙。");
+                ui.ShowReaction("这张在这场已经亮过了，换一张，或者结束对质。");
                 return;
             }
             if (record.playsUsed >= definition.maxPlays)
@@ -317,7 +317,7 @@ namespace Embers.Confrontation
             }
             ui.resultPanel.SetActive(false);
             ui.dialogueText.text = definition.openingText;
-            ui.reactionText.text = "本场已重置。选择一张证据开始对峙。";
+            ui.reactionText.text = "这场重开了。选一张证据开始吧。";
             ui.Refresh();
         }
 
@@ -359,7 +359,7 @@ namespace Embers.Confrontation
         {
             if (endingFlag == "ending_b2" && !CanChooseB2())
             {
-                ui.ShowReaction("警方路线尚未解锁：检查压制、布场、信任、证据链和左轮状态。 ");
+                ui.ShowReaction("警方线还没打开：看看压制、布场、信任、证据链和左轮状态。");
                 return;
             }
             SetFlag(endingFlag);

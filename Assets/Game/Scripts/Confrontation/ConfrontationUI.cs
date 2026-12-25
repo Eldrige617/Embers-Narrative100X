@@ -57,12 +57,12 @@ namespace Embers.Confrontation
                 stageTitleText.text = "";
                 stageTitleText.gameObject.SetActive(false);
             }
-            modeText.text = "独立测试 · 不写入旧存档";
+            modeText.text = "测试模式 · 不动存档";
             modeText.color = new Color(0.94f, 0.72f, 0.36f);
             modeText.gameObject.SetActive(controller.TestMode);
             psychologyLabelText.text = definition.psychologyLabel;
             dialogueText.text = definition.openingText;
-            reactionText.text = "选择一张证据。每次出示都会消耗一个行动机会。";
+            reactionText.text = "选一张证据。每出示一次，就少一次行动机会。";
             resultPanel.SetActive(false);
             resetButton.gameObject.SetActive(controller.TestMode);
 
@@ -90,9 +90,9 @@ namespace Embers.Confrontation
             if (firstOwned != null) ShowEvidenceDetails(firstOwned);
             else
             {
-                detailTitleText.text = "暂无可出示证据";
-                detailBodyText.text = "先在前置剧情中取得证物，再回到这里建立证据链。";
-                reactionText.text = "当前公文包中没有可用于这场对峙的证据。";
+                detailTitleText.text = "手上没证据能出示";
+                detailBodyText.text = "先去前面的剧情里拿到证物，再回来把证据链补上。";
+                reactionText.text = "这会儿公文包里没有能拿来对峙的证据。";
             }
             if (controller.IsResolved)
                 ShowResult(controller.IsSuccess, controller.IsSuccess ? definition.successText : definition.failureText);
@@ -103,7 +103,7 @@ namespace Embers.Confrontation
             if (controller == null) return;
             var definition = controller.Definition;
             scoreText.text = controller.Score + " / " + definition.targetScore;
-            playsText.text = "剩余行动  " + Mathf.Max(0, definition.maxPlays - controller.PlaysUsed) + " / " + definition.maxPlays;
+            playsText.text = "还能出牌  " + Mathf.Max(0, definition.maxPlays - controller.PlaysUsed) + " / " + definition.maxPlays;
             psychologyFill.fillAmount = Mathf.Clamp01((float)controller.Score / definition.targetScore);
             foreach (var card in cards)
             {
@@ -141,7 +141,7 @@ namespace Embers.Confrontation
         {
             if (card == null) return;
             detailTitleText.text = card.nameText.text + "  /  " + card.category;
-            detailBodyText.text = "来源：" + card.source + "\n" + card.description;
+            detailBodyText.text = "出处：" + card.source + "\n" + card.description;
         }
 
         public void NotifyCardHover()
@@ -158,27 +158,27 @@ namespace Embers.Confrontation
         public void ShowResult(bool success, string body)
         {
             resultPanel.SetActive(true);
-            resultTitleText.text = success ? "对峙成立" : "对峙未成立";
+            resultTitleText.text = success ? "对质成功" : "没压住";
             resultBodyText.text = body;
             bool isZhou = controller.Definition.opponentId == "zhou";
             cooperateButton.gameObject.SetActive(isZhou);
             revengeButton.gameObject.SetActive(isZhou);
             betrayButton.gameObject.SetActive(isZhou);
             nextButton.gameObject.SetActive(!isZhou);
-            nextButtonText.text = controller.HasStoryReturn ? "返回剧情，继续故事" : "继续下一场对峙";
+            nextButtonText.text = controller.HasStoryReturn ? "回去，继续剧情" : "去下一场对峙";
             if (isZhou)
             {
                 cooperateButton.interactable = controller.CanChooseB2();
-                cooperateButtonText.text = controller.CanChooseB2() ? "交出证据，配合警方" : "配合警方（条件未齐）";
+                cooperateButtonText.text = controller.CanChooseB2() ? "交出证据，配合警方" : "配合警方（条件还不够）";
                 resultHintText.text = controller.CanChooseB2()
-                    ? "证据链、压制、警方布场、信任与左轮状态均已满足。"
-                    : "B2 需要：压制成功＋警方布场＋原证据链＋信任≥50＋左轮已上交。";
+                    ? "证据链、压制、警方布场、信任和左轮都齐了。"
+                    : "B2 还差：压制、警方布场、原证据链、信任≥50、左轮已上交。";
             }
             else if (controller.HasStoryReturn)
                 resultHintText.text = success
-                    ? "证据与对峙结果已保存，返回原场景继续剧情。"
-                    : "当前证据链不足；保留对峙结果，返回原场景继续后续剧情。";
-            else resultHintText.text = success ? "结果已写入剧情标记，可继续下一场。" : "可以重试，或带着当前结果继续。";
+                    ? "证据和对峙结果都保存了，回原场景继续。"
+                    : "证据链还不够；结果先留着，回原场景继续后面的剧情。";
+            else resultHintText.text = success ? "结果已经记下了，可以继续下一场。" : "可以重来，也可以带着现在的结果继续。";
             Refresh();
         }
 
@@ -189,7 +189,7 @@ namespace Embers.Confrontation
             revengeButton.gameObject.SetActive(false);
             betrayButton.gameObject.SetActive(false);
             nextButton.gameObject.SetActive(true);
-            nextButtonText.text = "返回第一场重新测试";
+            nextButtonText.text = "回第一场重新试";
             if (endingFlag == "ending_b2")
             {
                 resultTitleText.text = "结局预览 / 生火";
@@ -197,15 +197,15 @@ namespace Embers.Confrontation
             }
             else if (endingFlag == "ending_b1")
             {
-                resultTitleText.text = "结局预览 / 余烬";
-                resultBodyText.text = "左轮改变了对峙的方向。证据仍在，但你选择了私刑。";
+                resultTitleText.text = "结局预览 / 灰烬";
+                resultBodyText.text = "左轮改变了对峙的方向。证据仍在，但你选了私刑。";
             }
             else
             {
-                resultTitleText.text = "结局预览 / 熄雨";
+                resultTitleText.text = "结局预览 / 余烬";
                 resultBodyText.text = "你出卖了愿意站在你身边的人，雨夜里只剩交易。";
             }
-            resultHintText.text = "测试模式仅预览，不覆盖原存档；正式模式会进入原 Ending 场景。";
+            resultHintText.text = "测试模式只预览，不动原存档；正式模式会进结局场景。";
         }
     }
 }

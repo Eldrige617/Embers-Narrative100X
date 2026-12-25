@@ -320,17 +320,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0bfebbc57d443ca49871fcb95d195ac9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  prompt: "\u6309 E \u62FF\u8D77\u6536\u6761"
+  prompt: "\u6309 E \u6536\u597D\u6536\u6761"
   startNodeId: receipt
   requiredFlag: 
-  requiredFlagHint: "\u5148\u548C\u9B3C\u54E5\u8C08\u8C08\u3002"
+  requiredFlagHint: "\u5148\u53BB\u627E\u9B3C\u54E5\u804A\u804A\u3002"
   storyPlayer: {fileID: 928340629}
   player: {fileID: 681021339}
   disableAfterUse: 1
   confrontationAfterUse: 0
   skipDialogueAndLaunchConfrontation: 0
   dialogueCompletedFlag: 
-  confrontationPrompt: "\u6309 E \u51FA\u793A\u8BC1\u636E"
+  confrontationPrompt: "\u6309 E \u4EAE\u51FA\u8BC1\u636E"
   opponentId: 
   confrontationScene: 
   returnSceneName: 
@@ -775,14 +775,14 @@ MonoBehaviour:
   prompt: "\u6309 E \u548C\u5468\u4F2F\u8BF4\u8BDD"
   startNodeId: zhou
   requiredFlag: 
-  requiredFlagHint: "\u5148\u548C\u9B3C\u54E5\u8C08\u8C08\u3002"
+  requiredFlagHint: "\u5148\u53BB\u627E\u9B3C\u54E5\u804A\u804A\u3002"
   storyPlayer: {fileID: 928340629}
   player: {fileID: 681021339}
   disableAfterUse: 1
   confrontationAfterUse: 0
   skipDialogueAndLaunchConfrontation: 0
   dialogueCompletedFlag: 
-  confrontationPrompt: "\u6309 E \u51FA\u793A\u8BC1\u636E"
+  confrontationPrompt: "\u6309 E \u4EAE\u51FA\u8BC1\u636E"
   opponentId: 
   confrontationScene: 
   returnSceneName: 
@@ -1318,9 +1318,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   targetScene: Chapter01_Parking
   targetChapter: 
-  prompt: "\u6309 E \u56DE\u5230\u505C\u8F66\u573A"
+  prompt: "\u6309 E \u56DE\u505C\u8F66\u573A"
   requiredFlag: 
-  requiredFlagHint: "\u73B0\u5728\u8FD8\u8FDB\u4E0D\u53BB\u3002"
+  requiredFlagHint: "\u73B0\u5728\u8FDB\u4E0D\u53BB\u3002"
 --- !u!61 &1196309783
 BoxCollider2D:
   m_ObjectHideFlags: 0

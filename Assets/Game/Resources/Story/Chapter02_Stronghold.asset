@@ -40,12 +40,12 @@ MonoBehaviour:
       fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u6881\u8B66\u5B98"
-      text: "\u4EA4\u51FA\u53BB\u4E4B\u540E\uFF0C\u5C31\u4E0D\u80FD\u518D\u62FF\u5B83\u505A\u7B79\u7801\u3002"
+      text: "\u4EA4\u51FA\u53BB\u4E4B\u540E\uFF0C\u5C31\u4E0D\u80FD\u518D\u62FF\u5B83\u5F53\u7B79\u7801\u4E86\u3002"
       portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
       fullscreen: {fileID: 0}
       portraitRight: 1
     choices:
-    - text: "\u628A\u8BC1\u636E\u548C\u5DE6\u8F6E\u90FD\u4EA4\u7ED9\u6881\u8B66\u5B98\u3002"
+    - text: "\u8BC1\u636E\u548C\u5DE6\u8F6E\u90FD\u4EA4\u7ED9\u6881\u8B66\u5B98\u3002"
       nextNodeId: liang_pre_give
       trustDelta: 10
       submitEvidenceIds:
@@ -55,7 +55,7 @@ MonoBehaviour:
       submitRevolver: 1
       setFlag: 
       requiresB2: 0
-    - text: "\u53EA\u4EA4\u8BC1\u636E\uFF0C\u5DE6\u8F6E\u7559\u4E0B\u3002"
+    - text: "\u53EA\u4EA4\u8BC1\u636E\uFF0C\u5DE6\u8F6E\u7559\u7740\u3002"
       nextNodeId: liang_pre_evidence
       trustDelta: 5
       submitEvidenceIds:
@@ -65,7 +65,7 @@ MonoBehaviour:
       submitRevolver: 0
       setFlag: 
       requiresB2: 0
-    - text: "\u4EC0\u4E48\u90FD\u4E0D\u4EA4\u3002"
+    - text: "\u5148\u4EC0\u4E48\u90FD\u4E0D\u4EA4\u3002"
       nextNodeId: liang_pre_keep
       trustDelta: -5
       submitEvidenceIds: []
@@ -100,7 +100,7 @@ MonoBehaviour:
     enterSetFlag: 
     lines:
     - speaker: "\u65C1\u767D"
-      text: "\u6881\u8B66\u5B98\u6536\u4E0B\u8BC1\u636E\uFF0C\u5DE6\u8F6E\u4ECD\u7559\u5728\u6C88\u70EC\u8EAB\u4E0A\u3002"
+      text: "\u6881\u8B66\u5B98\u6536\u4E0B\u8BC1\u636E\uFF0C\u5DE6\u8F6E\u8FD8\u7559\u5728\u6C88\u70EC\u8EAB\u4E0A\u3002"
       portrait: {fileID: 0}
       fullscreen: {fileID: 0}
       portraitRight: 1
@@ -143,12 +143,12 @@ MonoBehaviour:
       fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u6C88\u70EC"
-      text: "\u6211\u4F1A\u628A\u6700\u540E\u4E00\u6B65\u7559\u7ED9\u4F60\u3002"
+      text: "\u6700\u540E\u4E00\u6B65\uFF0C\u6211\u7559\u7ED9\u4F60\u3002"
       portrait: {fileID: 21300000, guid: 9182fc90b1477804f9eda6394c3ac44c, type: 3}
       fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u65C1\u767D"
-      text: "\u8B66\u65B9\u652F\u63F4\u5DF2\u5C31\u4F4D\u3002\u65E7\u5510\u697C\u7684\u95E8\u5728\u96E8\u91CC\u6162\u6162\u6253\u5F00\u3002"
+      text: "\u8B66\u65B9\u652F\u63F4\u5DF2\u7ECF\u5230\u4F4D\u3002\u65E7\u5510\u697C\u7684\u95E8\u5728\u96E8\u91CC\u6162\u6162\u6253\u5F00\u3002"
       portrait: {fileID: 0}
       fullscreen: {fileID: 0}
       portraitRight: 1
@@ -162,17 +162,17 @@ MonoBehaviour:
     enterSetFlag: 
     lines:
     - speaker: "\u6881\u8B66\u5B98"
-      text: "\u8FD9\u4E9B\u8FD8\u4E0D\u8DB3\u4EE5\u8BA9\u6211\u62FF\u6574\u961F\u4EBA\u7684\u5B89\u5168\u4E0B\u6CE8\u3002"
+      text: "\u8FD9\u4E9B\u4E1C\u897F\uFF0C\u8FD8\u4E0D\u591F\u8BA9\u6211\u62FF\u6574\u961F\u4EBA\u7684\u5B89\u5168\u53BB\u8D4C\u3002"
       portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
       fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u6881\u8B66\u5B98"
-      text: "\u4F60\u4ECD\u7136\u53EF\u4EE5\u8FDB\u53BB\uFF0C\u4F46\u8B66\u65B9\u65E0\u6CD5\u6309\u539F\u8BA1\u5212\u652F\u63F4\u4F60\u3002"
+      text: "\u4F60\u7167\u6837\u53EF\u4EE5\u8FDB\u53BB\uFF0C\u4F46\u8B66\u65B9\u6CA1\u6CD5\u6309\u539F\u8BA1\u5212\u652F\u63F4\u4F60\u3002"
       portrait: {fileID: 21300000, guid: f36ac918048aa374f956df372a86d9de, type: 3}
       fullscreen: {fileID: 0}
       portraitRight: 1
     - speaker: "\u65C1\u767D"
-      text: "\u8BC1\u636E\u94FE\u4ECD\u7136\u7F3A\u53E3\u3002\u63A5\u4E0B\u6765\u7684\u9009\u62E9\uFF0C\u53EA\u80FD\u7531\u6C88\u70EC\u81EA\u5DF1\u627F\u62C5\u3002"
+      text: "\u8BC1\u636E\u94FE\u8FD8\u6709\u7F3A\u53E3\u3002\u540E\u9762\u7684\u9009\u62E9\uFF0C\u53EA\u80FD\u7531\u6C88\u70EC\u81EA\u5DF1\u627F\u62C5\u3002"
       portrait: {fileID: 0}
       fullscreen: {fileID: 0}
       portraitRight: 1

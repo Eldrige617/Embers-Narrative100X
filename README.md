@@ -1,3 +1,4 @@
+- **文本口语化**：剧情、选项、对峙和部分 UI 提示已改成更自然的口语；见 [Docs/Dialogue_Localization.md](Docs/Dialogue_Localization.md)。
 - **音效接入**：已接入 CC0 脚步、门、纸张、磁带、公文包、警笛、心跳、UI、对峙成功/失败、城市/室内环境与音乐床；见 [Docs/Audio_Integration.md](Docs/Audio_Integration.md)。
 
 > **2026-12-25 合并说明**：已用组员最终版 余烬 最终.zip 替换工程，保留组员新增的幽灵/梁/周对峙卡牌与医院自动演出，并按用户选择恢复检查点、4帧待机动画和组员场景布局；同时保留本地 SceneTestWindow、groundMask=2048 修复和场景分组。详见 [Docs/Teammate_Final_Merge.md](Docs/Teammate_Final_Merge.md)。下方 README 中的场景数量/旧流程描述可能仍是组员原稿，以合并记录为准。

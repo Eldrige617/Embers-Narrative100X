@@ -282,9 +282,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   targetScene: Chapter02_Storehouse
   targetChapter: Chapter02_Storehouse
-  prompt: "\u6309 E \u7EE7\u7EED"
+  prompt: "\u6309 E \u7EE7\u7EED\u8D70"
   requiredFlag: 
-  requiredFlagHint: "\u73B0\u5728\u8FD8\u8FDB\u4E0D\u53BB\u3002"
+  requiredFlagHint: "\u73B0\u5728\u8FDB\u4E0D\u53BB\u3002"
 --- !u!61 &111191424
 BoxCollider2D:
   m_ObjectHideFlags: 0
