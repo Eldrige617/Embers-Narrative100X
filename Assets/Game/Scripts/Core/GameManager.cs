@@ -144,6 +144,11 @@ namespace Embers.Core
             }
 
             if (!state.AddEvidence(id)) return false;
+            if (Audio != null)
+            {
+                if (id == "tape") Audio.PlayTape();
+                else if (id != "revolver") Audio.PlayPaperPickup();
+            }
             OnEvidenceAdded?.Invoke(def);
             OnStateChanged?.Invoke();
             if (notify) Toast("获得证据：" + def.displayName);

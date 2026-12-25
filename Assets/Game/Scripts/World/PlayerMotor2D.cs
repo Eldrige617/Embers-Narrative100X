@@ -41,6 +41,7 @@ namespace Embers.World
         private Rigidbody2D rb;
         private float coyote;
         private float buffer;
+        private float stepTimer;
         private bool grounded;
         private float horizontal;
         private Vector3 spawn;
@@ -112,6 +113,22 @@ namespace Embers.World
             grounded = IsGrounded();
             if (grounded) coyote = coyoteTime;
             else coyote = Mathf.Max(0f, coyote - Time.deltaTime);
+
+            // 湿地面脚步：只在接地移动时播放，音量由 AudioDirector 控制。
+            if (grounded && Mathf.Abs(horizontal) > 0.01f)
+            {
+                stepTimer -= Time.deltaTime;
+                if (stepTimer <= 0f)
+                {
+                    stepTimer = 0.34f;
+                    if (GameManager.Instance != null && GameManager.Instance.Audio != null)
+                        GameManager.Instance.Audio.PlayFootstep();
+                }
+            }
+            else
+            {
+                stepTimer = 0f;
+            }
 
             if (Input.GetKeyDown(KeyCode.Space)) buffer = jumpBuffer;
             else buffer = Mathf.Max(0f, buffer - Time.deltaTime);

@@ -35,6 +35,8 @@ namespace Embers.World
 
             loading = true;
             if (UIRoot.Instance != null) UIRoot.Instance.HidePrompt();
+            if (GameManager.Instance != null && GameManager.Instance.Audio != null)
+                GameManager.Instance.Audio.PlayDoor();
             if (!string.IsNullOrEmpty(targetChapter) && GameManager.Instance != null)
             {
                 GameManager.Instance.State.currentChapter = targetChapter;

@@ -163,6 +163,9 @@ namespace Embers.Confrontation
                 record = manager.State.GetConfrontation(definition.opponentId);
             }
             ui.Bind(this);
+            // 对峙场景有自己的雨声；停掉章节探索的环境底噪，避免叠加。
+            if (GameManager.Instance != null && GameManager.Instance.Audio != null)
+                GameManager.Instance.Audio.StopSceneBed();
             if (ambienceSource != null && ambienceLoop != null)
             {
                 ambienceSource.clip = ambienceLoop;

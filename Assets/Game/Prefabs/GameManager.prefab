@@ -56,6 +56,7 @@ MonoBehaviour:
     revolverHandedIn: 0
     flags: []
     deaths: 0
+    confrontations: []
 --- !u!114 &118450771552524992
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -86,8 +87,27 @@ MonoBehaviour:
   rainLoop: {fileID: 8300000, guid: 9ce3e9ae18ecac447b9c3f191ee846d2, type: 3}
   gunshot: {fileID: 8300000, guid: 4900d0db57663fb41ae36edcdc96de19, type: 3}
   uiClick: {fileID: 8300000, guid: 54509ccc1e0508748aaabe21c30e2cd0, type: 3}
+  uiHover: {fileID: 8300000, guid: 5a683e4a2855b3f499d7d20fb622057b, type: 3}
+  cityAmbience: {fileID: 8300000, guid: 9ff4568201a26a543948ec9fdb66b2b2, type: 3}
+  roomTone: {fileID: 8300000, guid: de677fa6e8bdcb4489ff955f902aa32d, type: 3}
+  musicBed: {fileID: 8300000, guid: 0a9a27d34ded7fb40bb2f4d1e2642a8d, type: 3}
+  footstepClips:
+  - {fileID: 8300000, guid: 02cf68fd85162ee419233d77eca88687, type: 3}
+  - {fileID: 8300000, guid: 8cba77af79818b740816f4c11ccd7404, type: 3}
+  - {fileID: 8300000, guid: d250d102731568343945106fb92b9586, type: 3}
+  - {fileID: 8300000, guid: e8ab39c5425423d449e20ff87265fe98, type: 3}
+  doorOpen: {fileID: 8300000, guid: 88f8514c01982a74cbaa26652024dabc, type: 3}
+  paperPickup: {fileID: 8300000, guid: fb9c6f7a5940094449e0f04fcf5962ec, type: 3}
+  tapeInsert: {fileID: 8300000, guid: 799d15ff786f304469983c426dd13f39, type: 3}
+  briefcaseLatch: {fileID: 8300000, guid: 691ed1ab1dfd4de4f822b04b08424d5b, type: 3}
+  siren: {fileID: 8300000, guid: 2576aece5cb5edf4784e70cd3e4a0204, type: 3}
+  heartbeat: {fileID: 8300000, guid: 10681231e9c9ced4e99fad606fcab0cd, type: 3}
+  success: {fileID: 8300000, guid: a026d9d2d14a0e44bb7a44cd53d83d17, type: 3}
+  failure: {fileID: 8300000, guid: de41f59e13647ac41b7ceb4bc75a3e45, type: 3}
   ambience: {fileID: 0}
   sfx: {fileID: 0}
+  bed: {fileID: 0}
+  music: {fileID: 0}
 --- !u!82 &3970965351717202827
 AudioSource:
   m_ObjectHideFlags: 0

@@ -128,7 +128,11 @@ namespace Embers.UI
             if (Pause != null) Pause.Close();
             if (Fader != null && !SceneFlow.IsTransitioning) Fader.Clear();
             Time.timeScale = 1f;
-            if (GameManager.Instance != null) GameManager.Instance.Audio.PlayRain();
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.Audio.StopSceneBed();
+                GameManager.Instance.Audio.PlayRain();
+            }
         }
 
         // 显示探索/对话：只保留 HUD，其他面板全部关闭。
@@ -159,6 +163,7 @@ namespace Embers.UI
                 EndingPanel.SetActive(true);
                 if (Ending != null) Ending.Show(flag);
             }
+            if (GameManager.Instance != null) GameManager.Instance.Audio.StopSceneBed();
             Time.timeScale = 1f;
         }
 

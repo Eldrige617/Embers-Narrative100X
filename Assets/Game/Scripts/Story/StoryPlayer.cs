@@ -10,6 +10,7 @@ using Embers.Data;
 using Embers.UI;
 using Embers.World;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Embers.Story
 {
@@ -79,6 +80,9 @@ namespace Embers.Story
                 enabled = false;
                 return;
             }
+
+            if (gm.Audio != null)
+                gm.Audio.PlaySceneBed(SceneManager.GetActiveScene().name);
 
             if (autoStart)
                 BeginAtNode(chapter.startNodeId);

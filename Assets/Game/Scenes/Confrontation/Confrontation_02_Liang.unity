@@ -941,10 +941,10 @@ MonoBehaviour:
   testRevolverAlreadyHandedIn: 0
   sfxSource: {fileID: 2112033908}
   cardSfx: {fileID: 8300000, guid: 2d01818e50436a241afa8cc52441b36a, type: 3}
-  cardHoverSfx: {fileID: 8300000, guid: c453c071ffe122c45915bfc565005d6c, type: 3}
-  briefcaseOpenSfx: {fileID: 0}
-  successSfx: {fileID: 0}
-  failureSfx: {fileID: 0}
+  cardHoverSfx: {fileID: 8300000, guid: 53c1c9c0ce72ce84e8c18207e35bf2bb, type: 3}
+  briefcaseOpenSfx: {fileID: 8300000, guid: 691ed1ab1dfd4de4f822b04b08424d5b, type: 3}
+  successSfx: {fileID: 8300000, guid: a026d9d2d14a0e44bb7a44cd53d83d17, type: 3}
+  failureSfx: {fileID: 8300000, guid: de41f59e13647ac41b7ceb4bc75a3e45, type: 3}
   revolverSfx: {fileID: 8300000, guid: 4900d0db57663fb41ae36edcdc96de19, type: 3}
   ambienceSource: {fileID: 2112033907}
   ambienceLoop: {fileID: 8300000, guid: 9ce3e9ae18ecac447b9c3f191ee846d2, type: 3}
