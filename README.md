@@ -1,3 +1,4 @@
+- **粤语AI台本**：184 条粤语口语化台词 + 角色/AI 语音分配；见 [Docs/Cantonese_Voice_Script.md](Docs/Cantonese_Voice_Script.md)。
 - **文本口语化**：剧情、选项、对峙和部分 UI 提示已改成更自然的口语；见 [Docs/Dialogue_Localization.md](Docs/Dialogue_Localization.md)。
 - **音效接入**：已接入 CC0 脚步、门、纸张、磁带、公文包、警笛、心跳、UI、对峙成功/失败、城市/室内环境与音乐床；见 [Docs/Audio_Integration.md](Docs/Audio_Integration.md)。
 
